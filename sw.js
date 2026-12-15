@@ -1,4 +1,4 @@
-const SW_VERSION = "lil-sw-v2";
+const SW_VERSION = "lil-sw-v3";
 const SHELL_CACHE = "lil-shell-v1";
 const DATA_CACHE = "lil-data-v1";
 const MEDIA_CACHE = "lil-media-v1";
@@ -35,7 +35,8 @@ function isExternalImageRequest(url) {
 function isExternalAudioRequest(url) {
   return (
     url.hostname === "lucifer-maxwell.github.io" &&
-    url.pathname.startsWith("/lessons-in-love-audio/audio/")
+    (url.pathname.startsWith("/lessons-in-love-audio/audio/") ||
+      url.pathname.startsWith("/lessons-in-love-audio-lite/audio/"))
   );
 }
 

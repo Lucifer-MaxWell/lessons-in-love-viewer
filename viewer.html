@@ -1332,7 +1332,12 @@
   .mobile-menu-backdrop.show { display: block; }
   .mobile-menu-sheet { display: none; }
 
-  /* Optional Fullscreen Mode */
+  @media (min-width: 861px) {
+    .mobile-only-fs { display: none !important; }
+    .stage-caption-right { display: none !important; }
+  }
+
+  /* Optional Fullscreen Mode (Mobile Only) */
   .floating-fs-bar {
     display: none;
     position: fixed;
@@ -1362,15 +1367,15 @@
     border-color: var(--accent);
     color: #fff;
   }
-  body.app-fullscreen .topbar,
-  body.app-fullscreen .submenu-bar,
-  body.app-fullscreen .mobile-bottom-nav,
-  body.app-fullscreen .event-header,
-  body.app-fullscreen .sidebar { display: none !important; }
-  body.app-fullscreen .floating-fs-bar { display: inline-flex; }
-  body.app-fullscreen .script-scroll { padding-bottom: 64px; }
 
   @media (max-width: 860px) {
+    body.app-fullscreen .topbar,
+    body.app-fullscreen .submenu-bar,
+    body.app-fullscreen .mobile-bottom-nav,
+    body.app-fullscreen .event-header,
+    body.app-fullscreen .sidebar { display: none !important; }
+    body.app-fullscreen .floating-fs-bar { display: inline-flex; }
+    body.app-fullscreen .script-scroll { padding-bottom: 64px; }
     .topbar {
       height: 44px;
       padding: 0 8px;
@@ -1578,16 +1583,19 @@
     .event-header {
       padding: 4px 8px;
       gap: 6px;
-      justify-content: flex-end;
+      justify-content: center;
       min-height: 0;
     }
     .event-header-title { display: none !important; }
     #btnBookmarkEvent,
     #btnExpandAllBranches,
-    #btnCollapseAllBranches { display: none !important; }
+    #btnCollapseAllBranches,
+    #btnPrevEv,
+    #btnNextEv { display: none !important; }
+    body.mobile-pane-script.mobile-visuals-on .event-header { display: none !important; }
     .event-nav-btns {
       width: 100%;
-      justify-content: space-between;
+      justify-content: center;
       gap: 6px;
     }
     .event-nav-btns .btn { padding: 3px 9px; font-size: 11px; }
@@ -1702,7 +1710,7 @@
   <div class="topbar-right">
     <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 挂载本地目录</button>
     <input type="file" id="inpLocalDirFallback" webkitdirectory multiple style="display:none;" />
-    <button class="btn" id="btnToggleFullscreen" title="进入或退出全屏省空间模式">⛶<span class="btn-fs-label"> 全屏</span></button>
+    <button class="btn mobile-only-fs" id="btnToggleFullscreen" title="进入或退出全屏省空间模式">⛶<span class="btn-fs-label"> 全屏</span></button>
     <button class="btn primary" id="btnExitZen" style="display:none;" title="退出沉浸阅读模式 (Esc)">🧘 退出沉浸</button>
     <button class="btn primary" id="btnToggleMenuBar" title="收起或展开上方分类菜单栏">⚙️ 菜单栏 ▲</button>
     <div class="nav-history-group" aria-label="历史导航">
@@ -1744,6 +1752,11 @@
         <div class="menu-item-row">
           <label class="toggle-pill on" id="pillSound">
             <input type="checkbox" id="chkSound" checked /> 🔊 剧情音效 (SFX)
+          </label>
+        </div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillPreloadMedia" title="阅读停顿时在后台自动缓冲后续画面、BGM 与音效">
+            <input type="checkbox" id="chkPreloadMedia" checked /> ⚡ 预加载后续画面与音频
           </label>
         </div>
         <div class="menu-divider"></div>
@@ -1902,6 +1915,12 @@
           </div>
         </div>
         <div class="menu-item-row">
+          <div class="menu-btn-pair">
+            <button class="menu-action-btn" id="btnPrevEvMenu" type="button">← 上一事件</button>
+            <button class="menu-action-btn" id="btnNextEvMenu" type="button">下一事件 →</button>
+          </div>
+        </div>
+        <div class="menu-item-row">
           <button class="menu-action-btn" id="btnCopyActiveLine" type="button"><span>📋 复制当前台词</span></button>
         </div>
         <div class="menu-divider"></div>
@@ -1909,7 +1928,7 @@
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnToggleZen" type="button"><span>🧘 进入沉浸阅读模式</span></button>
         </div>
-        <div class="menu-item-row">
+        <div class="menu-item-row mobile-only-fs">
           <button class="menu-action-btn" id="btnToggleFullscreenMenu" type="button"><span>⛶ 进入全屏省空间模式</span></button>
         </div>
         <div class="menu-divider"></div>
@@ -2235,7 +2254,15 @@
       </button>
     </div>
 
-    <div class="mount-status-txt" id="mountModalStatus" style="margin-bottom:12px;">当前：在线图床与音频仓</div>
+    <div class="mount-status-txt" id="mountModalStatus" style="margin-bottom:10px;">当前：在线图床与音频仓</div>
+
+    <div class="menu-item-row" style="margin-bottom:10px; padding:6px 9px; background:var(--bg); border:1px solid var(--border); border-radius:8px;">
+      <span style="font-size:12px; color:var(--text); white-space:nowrap;">🎵 在线音频音质</span>
+      <select class="ctl-select" id="selAudioQuality" style="max-width:290px;">
+        <option value="lite" selected>⚡ 透明压缩音频 Opus (默认·省流提速，听感一致)</option>
+        <option value="original">🎼 原版音频仓 (原始高码率 MP3 / WAV)</option>
+      </select>
+    </div>
 
     <div class="mount-guide-box">
       <strong>📍 选择文件夹时请选以下任一路径：</strong>
@@ -2273,13 +2300,14 @@
   <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
 </nav>
 
-<div class="floating-fs-bar" id="floatingFsBar">
+<div class="floating-fs-bar mobile-only-fs" id="floatingFsBar">
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
   <button class="floating-fs-btn" id="btnFloatingExitFs" type="button" title="退出全屏模式 (Esc)">✕ 退出全屏</button>
 </div>
 
 <script src="./viewer_data/catalog.js"></script>
 <script src="./viewer_data/music_catalog.js"></script>
+<script src="./viewer_data/audio_lite_map.js"></script>
 <script>
 (function () {
   const CAT = window.__LIL_CATALOG__;
@@ -2346,6 +2374,8 @@
     cgLang: "en", // "zh" | "en"
     enableMusic: true,
     enableSound: true,
+    preloadMedia: true,
+    audioQuality: "lite", // "lite" | "original"
     volume: 0.15,
     sfxVolume: 0.15,
     showLogic: true,
@@ -2559,6 +2589,8 @@
       cgLang: state.cgLang,
       enableMusic: Boolean(state.enableMusic),
       enableSound: Boolean(state.enableSound),
+      preloadMedia: Boolean(state.preloadMedia),
+      audioQuality: state.audioQuality,
       volume: Number(state.volume.toFixed(3)),
       sfxVolume: Number(state.sfxVolume.toFixed(3)),
       showLogic: Boolean(state.showLogic),
@@ -2594,7 +2626,7 @@
     if (!raw || typeof raw !== "object") raw = {};
 
     const boolKeys = [
-      "showVisuals", "enableMusic", "enableSound", "showLogic",
+      "showVisuals", "enableMusic", "enableSound", "preloadMedia", "showLogic",
       "showBranches", "showVars", "showMediaNodes", "showFlow",
       "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "mrShowBg",
     ];
@@ -2606,6 +2638,8 @@
         if (localStorage.getItem("lil_menubar_collapsed_v1") === "1") state.menuBarCollapsed = true;
       } catch (_) {}
     }
+
+    if (raw.audioQuality === "lite" || raw.audioQuality === "original") state.audioQuality = raw.audioQuality;
 
     if (raw.cgLang === "zh" || raw.cgLang === "en") state.cgLang = raw.cgLang;
     if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
@@ -2654,6 +2688,7 @@
       ["chkVisuals", "pillVisuals", state.showVisuals],
       ["chkMusic", "pillMusic", state.enableMusic],
       ["chkSound", "pillSound", state.enableSound],
+      ["chkPreloadMedia", "pillPreloadMedia", state.preloadMedia],
       ["chkLogic", "pillLogic", state.showLogic],
       ["chkSync", "pillSync", state.syncScroll],
       ["chkShowBranches", "pillShowBranches", state.showBranches],
@@ -2667,6 +2702,8 @@
       syncPillStyle(chkId, pillId);
     }
     document.getElementById("selCgLang").value = state.cgLang;
+    const aqSel = document.getElementById("selAudioQuality");
+    if (aqSel) aqSel.value = state.audioQuality;
     document.getElementById("selLang").value = state.lang;
     document.getElementById("selBonus").value = state.bonusFilter;
     document.getElementById("selSyncAnchor").value = state.syncAnchorRatio.toFixed(2);
@@ -2726,9 +2763,26 @@
   const ASSET_CFG = Object.assign({
     imageBase: "https://anchorfly.github.io/lessons-in-love-pic/pic/",
     audioBase: "https://lucifer-maxwell.github.io/lessons-in-love-audio/audio/",
+    audioLiteBase: "https://lucifer-maxwell.github.io/lessons-in-love-audio-lite/audio/",
     guiBase: "./assets/gui/",
     tlImageBase: "",
   }, window.__LIL_ASSET_CFG__ || {});
+
+  const SUPPORTS_OPUS_WEBM = (() => {
+    try {
+      const a = document.createElement("audio");
+      return Boolean(a && typeof a.canPlayType === "function" && a.canPlayType('audio/webm; codecs="opus"'));
+    } catch (_) {
+      return false;
+    }
+  })();
+
+  const AUDIO_LITE_LOOKUP = new Map();
+  if (window.__LIL_AUDIO_LITE_MAP__ && typeof window.__LIL_AUDIO_LITE_MAP__ === "object") {
+    for (const [origRel, liteRel] of Object.entries(window.__LIL_AUDIO_LITE_MAP__)) {
+      AUDIO_LITE_LOOKUP.set(origRel.toLowerCase(), liteRel);
+    }
+  }
 
   const IS_LOCAL_HOST =
     location.protocol === "file:" ||
@@ -2752,7 +2806,13 @@
       return ASSET_CFG.guiBase + url.slice("../game/gui/".length);
     }
     if (url.startsWith("../game/")) {
-      return ASSET_CFG.audioBase + url.slice("../game/".length);
+      const rel = url.slice("../game/".length);
+      if (state.audioQuality === "lite" && SUPPORTS_OPUS_WEBM) {
+        const mapped = (window.__LIL_AUDIO_LITE_MAP__ && window.__LIL_AUDIO_LITE_MAP__[rel])
+          || AUDIO_LITE_LOOKUP.get(rel.toLowerCase());
+        if (mapped) return ASSET_CFG.audioLiteBase + mapped;
+      }
+      return ASSET_CFG.audioBase + rel;
     }
     return url;
   }
@@ -3581,6 +3641,7 @@
 
   function switchAppMode(mode, opts = {}) {
     closeAllMenuPopovers();
+    preloadGen++;
     if (opts.recordHistory !== false && !state.isHistoryNav) {
       syncCurrentHistoryPosition();
     }
@@ -3822,6 +3883,7 @@
     const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
     rightPane.classList.toggle("hidden", isZen || !anyRight);
     rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
+    document.body.classList.toggle("mobile-visuals-on", Boolean(state.showVisuals));
 
     document.body.classList.remove(
       "mobile-pane-script", "mobile-pane-dir", "mobile-pane-inspector",
@@ -3993,6 +4055,7 @@
 
   window.addEventListener("resize", () => {
     if (activeMobilePortal && !isMobileViewport()) closeAllMenuPopovers();
+    if (state.fullscreenMode && !isMobileViewport()) toggleFullscreenMode(false);
     updateLayoutVisibility();
   });
 
@@ -4223,6 +4286,7 @@
   // Image decode & LRU cache
   const imgCache = new Map();
   let preloadTimer = null;
+  let preloadGen = 0;
 
   function loadDecodedImage(url, onProgress = null) {
     if (!url) return Promise.reject(new Error("empty"));
@@ -4302,25 +4366,103 @@
     return prom;
   }
 
-  function preloadUpcomingVisuals(ev, fromIdx) {
-    if (!state.showVisuals || !ev || !ev.nodes) return;
-    if (preloadTimer) clearTimeout(preloadTimer);
-    preloadTimer = setTimeout(() => {
-      const queued = new Set();
-      let count = 0;
-      for (let i = Math.max(0, fromIdx + 1); i < ev.nodes.length && count < 5; i++) {
-        const n = ev.nodes[i];
-        if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
-        if ((n.k === "scene" || n.k === "show") && !n.vid) {
-          const cand = (state.cgLang === "zh" && n.tl) ? n.tl : n.src;
-          if (cand && !queued.has(cand)) {
-            queued.add(cand);
-            count++;
-            loadDecodedImage(cand).catch(() => {});
+  function collectUpcomingMediaQueues(ev, fromIdx) {
+    const imgQueue = [];
+    const sfxQueue = [];
+    const bgmQueue = [];
+    if (!ev || !ev.nodes) return { imgQueue, sfxQueue, bgmQueue };
+
+    const seenImg = new Set();
+    const seenSfx = new Set();
+    const seenBgm = new Set();
+    if (state.currentBgmSrc) seenBgm.add(state.currentBgmSrc);
+
+    for (let i = Math.max(0, fromIdx + 1); i < ev.nodes.length; i++) {
+      if (
+        (!state.showVisuals || imgQueue.length >= 6) &&
+        (!state.enableSound || sfxQueue.length >= 4) &&
+        (!state.enableMusic || bgmQueue.length >= 2)
+      ) {
+        break;
+      }
+      const n = ev.nodes[i];
+      if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
+
+      if (state.showVisuals && imgQueue.length < 6 && (n.k === "scene" || n.k === "show") && !n.vid) {
+        const cand = (state.cgLang === "zh" && n.tl) ? n.tl : n.src;
+        if (cand && !seenImg.has(cand) && !imgCache.has(cand)) {
+          seenImg.add(cand);
+          imgQueue.push(cand);
+        }
+      } else if (n.k === "audio" && n.ac !== "stop" && n.src) {
+        if (n.ch === "sound" && state.enableSound && sfxQueue.length < 4 && !seenSfx.has(n.src)) {
+          seenSfx.add(n.src);
+          sfxQueue.push(n.src);
+        } else if (n.ch === "music" && state.enableMusic && bgmQueue.length < 2 && !seenBgm.has(n.src)) {
+          seenBgm.add(n.src);
+          bgmQueue.push(n.src);
+        }
+      }
+    }
+
+    if (state.enableMusic && bgmQueue.length < 2 && state.bundleData && Array.isArray(state.bundleData.events)) {
+      const nextEv = state.bundleData.events[state.evIdx + 1];
+      if (nextEv && Array.isArray(nextEv.nodes)) {
+        for (const n of nextEv.nodes) {
+          if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
+          if (n.k === "audio" && n.ch === "music" && n.ac !== "stop" && n.src) {
+            if (!seenBgm.has(n.src)) bgmQueue.push(n.src);
+            break;
           }
         }
       }
-    }, 65);
+    }
+
+    return { imgQueue, sfxQueue, bgmQueue };
+  }
+
+  function scheduleUpcomingMediaPreload(ev, fromIdx) {
+    if (preloadTimer) {
+      clearTimeout(preloadTimer);
+      preloadTimer = null;
+    }
+    if (!state.preloadMedia || state.appMode !== "reader" || !ev || !ev.nodes) return;
+    if (!state.showVisuals && !state.enableMusic && !state.enableSound) return;
+
+    const gen = ++preloadGen;
+    preloadTimer = setTimeout(() => {
+      preloadTimer = null;
+      if (gen !== preloadGen || state.appMode !== "reader" || !state.preloadMedia) return;
+
+      const { imgQueue, sfxQueue, bgmQueue } = collectUpcomingMediaQueues(ev, fromIdx);
+      const waitBrief = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      const runImages = async () => {
+        let idx = 0;
+        const worker = async () => {
+          while (idx < imgQueue.length && gen === preloadGen && state.preloadMedia && state.appMode === "reader") {
+            while (stageLayersState.size > 0 && gen === preloadGen) await waitBrief(120);
+            if (gen !== preloadGen) return;
+            const url = imgQueue[idx++];
+            try { await loadDecodedImage(url); } catch (_) {}
+          }
+        };
+        await Promise.all([worker(), worker()]);
+      };
+
+      const runAudio = async () => {
+        const audioQueue = [...sfxQueue, ...bgmQueue];
+        for (const src of audioQueue) {
+          if (gen !== preloadGen || !state.preloadMedia || state.appMode !== "reader") return;
+          while ((activeBgmAbortCtrl || activeMrAbortCtrl) && gen === preloadGen) await waitBrief(150);
+          if (gen !== preloadGen) return;
+          try { await resolveAudioWithProgress(src); } catch (_) {}
+        }
+      };
+
+      if (imgQueue.length) runImages();
+      if (sfxQueue.length || bgmQueue.length) runAudio();
+    }, 250);
   }
 
   // ==================== Character Avatar Picker & Reading Progress ====================
@@ -4646,6 +4788,7 @@
     if (isDifferentBundle && inpSearch.value) {
       inpSearch.value = "";
     }
+    preloadGen++;
 
     let initialArrIdx = 0;
     if (targetEvNum !== null && targetEvNum !== undefined && Array.isArray(found.b.events)) {
@@ -4798,6 +4941,7 @@
     state.prevNodeIdx = -1;
     state.expandedBranches.clear();
     state.playedSfxIndices.clear();
+    preloadGen++;
     stopSfx(0);
 
     Array.from(eventListEl.children).forEach((el) => {
@@ -5802,11 +5946,11 @@
 
     if (state.showVisuals) {
       renderStage(sceneNode, showNode);
-      preloadUpcomingVisuals(ev, limit);
     } else {
       document.getElementById("stageSceneVid").pause();
       document.getElementById("stageShowVid").pause();
     }
+    scheduleUpcomingMediaPreload(ev, limit);
 
     const trackEl = document.getElementById("audioTrackName");
     if (bgmState && bgmState.src) {
@@ -6053,6 +6197,22 @@
     state.jumpCarryBgm = null;
     selectEvent(state.evIdx + 1);
   });
+  const prevEvMenuBtn = document.getElementById("btnPrevEvMenu");
+  if (prevEvMenuBtn) {
+    prevEvMenuBtn.addEventListener("click", () => {
+      closeAllMenuPopovers();
+      state.jumpCarryBgm = null;
+      selectEvent(state.evIdx - 1);
+    });
+  }
+  const nextEvMenuBtn = document.getElementById("btnNextEvMenu");
+  if (nextEvMenuBtn) {
+    nextEvMenuBtn.addEventListener("click", () => {
+      closeAllMenuPopovers();
+      state.jumpCarryBgm = null;
+      selectEvent(state.evIdx + 1);
+    });
+  }
   document.getElementById("btnToggleSide").addEventListener("click", () => {
     const sb = document.getElementById("sidebar");
     state.sidebarCollapsed = !sb.classList.contains("collapsed");
@@ -6111,6 +6271,29 @@
     saveUserSettings();
     if (!state.enableSound) stopSfx(0);
   });
+  const chkPreloadEl = document.getElementById("chkPreloadMedia");
+  if (chkPreloadEl) {
+    chkPreloadEl.addEventListener("change", (e) => {
+      state.preloadMedia = e.target.checked;
+      syncPillStyle("chkPreloadMedia", "pillPreloadMedia");
+      saveUserSettings();
+      if (state.preloadMedia) {
+        const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+        if (ev) scheduleUpcomingMediaPreload(ev, state.activeNodeIdx);
+      } else {
+        preloadGen++;
+      }
+    });
+  }
+  const selAudioQualityEl = document.getElementById("selAudioQuality");
+  if (selAudioQualityEl) {
+    selAudioQualityEl.addEventListener("change", (e) => {
+      state.audioQuality = e.target.value === "original" ? "original" : "lite";
+      saveUserSettings();
+      refreshMediaAfterMountChange();
+      showToast(state.audioQuality === "lite" ? "⚡ 已切换为透明压缩音频 (Opus)" : "🎼 已切换为原版音频仓");
+    });
+  }
   document.getElementById("chkLogic").addEventListener("change", (e) => {
     state.showLogic = e.target.checked;
     syncPillStyle("chkLogic", "pillLogic");
