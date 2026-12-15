@@ -1,0 +1,4958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lessons in Love v0.61.0 — 内容阅读器 &amp; 音乐鉴赏器</title>
+<style>
+  :root {
+    --bg: #0c0d11;
+    --panel: #13151b;
+    --panel-2: #1b1e27;
+    --panel-3: #242834;
+    --border: #282d3a;
+    --text: #e6e8ee;
+    --muted: #8b92a2;
+    --accent: #5b8def;
+    --accent-hover: #7aa5f8;
+    --accent-soft: rgba(91, 141, 239, 0.16);
+    --accent-text: #dbeafe;
+    --emerald: #34d399;
+    --amber: #d4a74a;
+    --lavender: #a78bfa;
+    --teal: #38bdf8;
+    --mint: #2dd4bf;
+    --rose: #d97794;
+    --plum: #c084fc;
+    --stone: #9ca3af;
+    --reader-scale: 1;
+  }
+  * { box-sizing: border-box; }
+  html {
+    margin: 0; padding: 0; height: 100%;
+  }
+  body {
+    margin: 0; padding: 0; height: 100%;
+    display: flex; flex-direction: column;
+    background: var(--bg); color: var(--text);
+    font-family: "Microsoft YaHei", "MiSans", "PingFang SC", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    overflow: hidden;
+  }
+  button, input, select { font-family: inherit; color: inherit; }
+  code, pre, .mono { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #101217; }
+  ::-webkit-scrollbar-thumb { background: #2c3140; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #3e4559; }
+
+  /* Top Navigation Bar (Primary Tier) */
+  .topbar {
+    height: 48px;
+    flex-shrink: 0;
+    background: #101217;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 12px;
+    position: relative;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand {
+    font-weight: 700;
+    font-size: 15px;
+    color: #f3f5fa;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand small { color: var(--accent); font-weight: 600; font-size: 11px; }
+
+  .mode-tabs, .nav-history-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-tab {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-tab:hover { color: var(--text); background: var(--panel-2); }
+  .mode-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px rgba(91, 141, 239, 0.55);
+  }
+  .nav-hist-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .nav-hist-btn:hover:not(:disabled) { background: var(--panel-2); color: #fff; }
+  .nav-hist-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* Collapsible Categorized Submenu Bar (Secondary Tier) */
+  .submenu-bar {
+    flex-shrink: 0;
+    min-height: 38px;
+    background: #11131a;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 12px;
+    position: relative;
+    z-index: 250;
+    overflow: visible;
+  }
+  .submenu-bar.hidden { display: none; }
+  .submenu-left, .submenu-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .menu-dropdown { position: relative; }
+  .menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .menu-trigger:hover { border-color: var(--accent); background: var(--panel-2); }
+  .menu-dropdown.open .menu-trigger {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+  .menu-badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--panel-2);
+    color: var(--accent-hover);
+    font-weight: 500;
+  }
+  .menu-dropdown.open .menu-badge {
+    background: rgba(12, 13, 17, 0.55);
+    color: var(--accent-text);
+  }
+  .menu-caret {
+    font-size: 10px;
+    color: var(--muted);
+    transition: transform 0.15s;
+  }
+  .menu-dropdown.open .menu-caret { transform: rotate(180deg); color: var(--accent-text); }
+  .menu-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 265px;
+    background: #151821;
+    border: 1px solid #303748;
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+    z-index: 2000;
+    display: none;
+  }
+  .menu-dropdown.open .menu-popover { display: block; }
+  .menu-popover.align-right { left: auto; right: 0; }
+  .menu-sec-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    margin: 2px 0 6px;
+  }
+  .menu-divider { height: 1px; background: var(--border); margin: 9px 0; }
+  .menu-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    font-size: 12.5px;
+  }
+  .menu-item-row .toggle-pill {
+    flex: 1;
+    justify-content: flex-start;
+    padding: 5px 8px;
+  }
+  .menu-item-row .ctl-select { width: 100%; padding: 5px 8px; }
+  .menu-sublist.disabled { opacity: 0.45; pointer-events: none; }
+  .keymap-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 10px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .keymap-key {
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--accent-hover);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .keymap-desc { color: var(--text); line-height: 1.4; }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    user-select: none;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    font-size: 12px;
+    color: var(--muted);
+    background: rgba(12, 13, 17, 0.55);
+    transition: 0.15s;
+  }
+  .toggle-pill input { accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .toggle-pill.on {
+    border-color: rgba(91, 141, 239, 0.55);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+  .ctl-select {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .ctl-select.dimmed { opacity: 0.45; }
+  .ctl-select:focus, input:focus { outline: none; border-color: var(--accent); }
+  .btn {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--panel-3); color: #fff; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent-soft); border-color: rgba(91, 141, 239, 0.6); color: var(--accent-text); }
+
+  /* Reader Workspace */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+  }
+  .workspace.hidden { display: none; }
+
+  /* Left Sidebar */
+  .sidebar {
+    width: 310px;
+    min-width: 250px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .sidebar.collapsed, .sidebar.zen-hidden { width: 0; min-width: 0; border-right: none; }
+  .side-controls {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .side-controls select, .side-controls input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  .jump-row { display: flex; gap: 5px; }
+  .jump-row input { flex: 1; }
+  .event-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .ev-item {
+    padding: 7px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    margin-bottom: 4px;
+    transition: 0.12s;
+  }
+  .ev-item:hover { background: var(--panel-2); }
+  .ev-item.active {
+    background: var(--accent-soft);
+    border-color: rgba(91, 141, 239, 0.55);
+  }
+  .ev-title { font-size: 13px; font-weight: 600; color: #eef0f6; line-height: 1.35; }
+  .ev-sub {
+    font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; margin-top: 2px; gap: 6px;
+  }
+
+  /* Center Script Pane */
+  .center-pane {
+    flex: 1;
+    min-width: 360px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .event-header {
+    padding: 10px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .event-header-title h2 { margin: 0; font-size: 16px; color: #f4f6fb; }
+  .event-header-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+  .event-nav-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .script-wrap {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .script-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 20px 100px;
+  }
+  .sync-anchor-line {
+    position: absolute;
+    left: 0;
+    right: 8px;
+    height: 0;
+    border-top: 1px dashed rgba(91, 141, 239, 0.35);
+    pointer-events: none;
+    z-index: 5;
+  }
+  .sync-anchor-line::before {
+    content: "同步线 ◂";
+    position: absolute;
+    right: 6px;
+    top: -16px;
+    font-size: 10px;
+    color: rgba(122, 165, 248, 0.72);
+    background: rgba(12, 13, 17, 0.78);
+    padding: 0 5px;
+    border-radius: 3px;
+  }
+  .sync-anchor-line.hidden { display: none; }
+
+  /* Node rows */
+  .node-row {
+    position: relative;
+    padding: 6px 10px;
+    margin-bottom: 4px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .node-row:hover { background: rgba(36, 40, 52, 0.55); }
+  .node-row.active-row {
+    background: var(--accent-soft);
+    border-color: rgba(91, 141, 239, 0.45);
+    border-left-color: var(--accent);
+  }
+  .node-depth-guide { border-left: 2px dashed rgba(139, 146, 162, 0.28); }
+  .node-line-num { float: right; font-size: 10.5px; color: #5b6272; margin-left: 8px; }
+
+  /* Collapsible branch containers */
+  .branch-group { margin-bottom: 4px; }
+  .branch-children.collapsed { display: none; }
+  .branch-caret {
+    display: inline-block;
+    width: 14px;
+    font-size: 10.5px;
+    color: var(--accent-hover);
+    margin-right: 3px;
+  }
+  .branch-count-pill {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 10.5px;
+    padding: 0 6px;
+    border-radius: 99px;
+    background: rgba(91, 141, 239, 0.14);
+    color: #bfdbfe;
+    border: 1px solid rgba(91, 141, 239, 0.32);
+  }
+
+  .speaker-name { font-weight: 700; margin-right: 6px; }
+  .zh-line { font-size: calc(14.5px * var(--reader-scale)); line-height: 1.58; color: #eceef4; }
+  .en-line { font-size: calc(12.5px * var(--reader-scale)); line-height: 1.45; color: #8c93a3; margin-top: 2px; }
+  .rt-i { font-style: italic; }
+  .rt-b { font-weight: 700; color: #f8fafc; }
+  .en-line .rt-b { color: #cbd5e1; }
+  .rt-s { text-decoration: line-through; opacity: 0.78; }
+  .rt-u { text-decoration: underline; text-underline-offset: 2px; }
+  .rt-ruby { ruby-align: center; }
+  .rt-ruby rt { font-size: 0.72em; color: var(--accent-hover); font-weight: 400; line-height: 1.2; }
+  .en-line .rt-ruby rt { color: #9aa2b4; }
+  .rt-lore {
+    border-bottom: 1px dashed rgba(91, 141, 239, 0.78);
+    color: #c7dcff;
+    cursor: help;
+    padding: 0 1px;
+    border-radius: 2px;
+    transition: background 0.12s;
+  }
+  .rt-lore:hover { background: rgba(91, 141, 239, 0.18); }
+  .lore-tooltip {
+    position: fixed;
+    z-index: 9999;
+    max-width: 340px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: #171b24;
+    border: 1px solid rgba(91, 141, 239, 0.55);
+    color: #e6e8ee;
+    font-size: 12.5px;
+    line-height: 1.5;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
+    display: none;
+  }
+  .lore-tooltip.show { display: block; }
+  .font-size-ctl { display: inline-flex; align-items: center; gap: 4px; }
+  .font-size-ctl .btn { padding: 3px 8px; min-width: 30px; }
+  .menu-action-btn {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: rgba(12, 13, 17, 0.55);
+    color: var(--text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .menu-action-btn:hover { border-color: var(--accent); background: var(--panel-2); color: #fff; }
+  .menu-action-btn.danger {
+    border-color: rgba(217, 119, 148, 0.42);
+    color: #f6b8cb;
+  }
+  .menu-action-btn.danger:hover {
+    background: rgba(217, 119, 148, 0.16);
+    border-color: var(--rose);
+    color: #ffe4ec;
+  }
+  .menu-btn-pair { display: flex; gap: 6px; width: 100%; }
+  .menu-btn-pair .menu-action-btn { flex: 1; justify-content: center; }
+  @keyframes rowPulse {
+    0% { box-shadow: 0 0 0 0 rgba(91, 141, 239, 0.72); background: rgba(91, 141, 239, 0.28); }
+    100% { box-shadow: 0 0 0 12px rgba(91, 141, 239, 0); }
+  }
+  .node-row.pulse-focus { animation: rowPulse 0.9s ease; }
+  .app-toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    z-index: 10000;
+    background: #171b24;
+    border: 1px solid rgba(91, 141, 239, 0.55);
+    color: #eef2ff;
+    padding: 7px 15px;
+    border-radius: 99px;
+    font-size: 12.5px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    white-space: nowrap;
+  }
+  .app-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .choice-box {
+    background: rgba(192, 132, 252, 0.10);
+    border-left-color: var(--plum) !important;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .b-true { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+  .b-false { background: rgba(212, 167, 74, 0.15); color: #ebd08b; border: 1px solid rgba(212, 167, 74, 0.4); }
+  .b-cond { background: rgba(167, 139, 250, 0.15); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.4); }
+  .b-var { background: rgba(45, 212, 191, 0.14); color: #99f6e4; border: 1px solid rgba(45, 212, 191, 0.38); }
+  .b-media { background: rgba(217, 119, 148, 0.15); color: #f2b5c8; border: 1px solid rgba(217, 119, 148, 0.38); }
+  .b-flow { background: rgba(156, 163, 175, 0.14); color: #d1d5db; border: 1px solid rgba(156, 163, 175, 0.35); }
+
+  .logic-branch { background: rgba(27, 30, 39, 0.72); border-left-color: var(--lavender) !important; }
+  .logic-branch.bkind-bonus_true { border-left-color: var(--emerald) !important; background: rgba(52, 211, 153, 0.08); }
+  .logic-branch.bkind-bonus_false { border-left-color: var(--amber) !important; background: rgba(212, 167, 74, 0.08); }
+  .logic-var { background: rgba(19, 21, 27, 0.92); border-left-color: var(--mint) !important; font-size: 12.5px; }
+  .logic-media { background: rgba(19, 21, 27, 0.78); border-left-color: var(--rose) !important; font-size: 12px; color: #cbcdd6; }
+  .logic-flow { background: rgba(27, 30, 39, 0.65); border-left-color: var(--stone) !important; font-size: 12.5px; }
+
+  .sublabel-divider {
+    margin: 14px 0 8px;
+    padding: 5px 10px;
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--accent-text);
+  }
+  .jump-link {
+    color: var(--accent-hover);
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .jump-link:hover { color: #eff6ff; }
+  .py-pre {
+    margin: 6px 0 0;
+    padding: 8px;
+    background: #090a0e;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    overflow-x: auto;
+    color: #93c5fd;
+  }
+
+  /* Right Stage + Audio + Inspector */
+  .right-pane {
+    width: 440px;
+    min-width: 340px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px;
+    gap: 12px;
+  }
+  .right-pane.hidden { display: none; }
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px;
+  }
+  .card.hidden { display: none; }
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .stage-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #050507;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: zoom-in;
+  }
+  .stage-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity 0.12s ease;
+  }
+  .stage-empty { color: #676d79; font-size: 12px; text-align: center; padding: 12px; }
+  .stage-status {
+    position: absolute;
+    right: 8px; bottom: 8px;
+    background: rgba(12, 13, 17, 0.88);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    z-index: 6;
+    display: none;
+  }
+  .stage-caption {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .audio-controls { display: flex; flex-direction: column; gap: 7px; }
+  .audio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .audio-notice {
+    display: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    border: 1px solid rgba(91, 141, 239, 0.5);
+    color: var(--accent-text);
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .audio-notice.show { display: block; }
+  input[type="range"] { accent-color: var(--accent); cursor: pointer; }
+  .var-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .var-table td, .var-table th { border-bottom: 1px solid #1e222c; padding: 4px 6px; text-align: left; }
+  .var-table th { color: var(--muted); font-weight: 600; font-size: 11px; }
+  .ctx-chain { font-size: 12px; line-height: 1.5; color: #d6d9e2; word-break: break-word; }
+
+  /* Music Room Workspace */
+  .music-workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background: var(--bg);
+  }
+  .music-workspace.hidden { display: none; }
+  .music-left {
+    width: 440px;
+    min-width: 340px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+  .mr-cover-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #07080b;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mr-cover-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .mr-cover-box.hidden { display: none; }
+  .mr-title-main { font-size: 18px; font-weight: 700; color: #f5f7fc; margin: 0 0 4px; }
+  .mr-title-sub { font-size: 12.5px; color: var(--accent-hover); margin-bottom: 4px; }
+  .mr-meta-row { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .mr-progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .mr-progress-wrap input[type="range"] { flex: 1; }
+  .mr-transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mr-transport .btn { padding: 6px 12px; font-size: 12.5px; }
+  .mr-mode-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mr-appearances {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .mr-ev-chip {
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    transition: 0.12s;
+  }
+  .mr-ev-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  .music-right {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .mr-filter-bar {
+    padding: 12px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .mr-search-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .mr-search-row input {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .mr-cat-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .cat-chip {
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .cat-chip:hover { color: var(--text); border-color: var(--accent); }
+  .cat-chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .mr-tracklist {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 16px 40px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 8px;
+    align-content: start;
+  }
+  .mr-track {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: 0.12s;
+  }
+  .mr-track:hover { background: var(--panel-2); border-color: #3a4256; }
+  .mr-track.playing {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+  }
+  .mr-track-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .mr-track-name { font-weight: 700; font-size: 13.5px; color: #f1f4fa; }
+  .mr-track-sub { font-size: 12px; color: var(--accent-hover); }
+  .mr-track-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    gap: 8px;
+  }
+  .like-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    padding: 0 3px;
+    color: var(--muted);
+  }
+  .like-btn.liked { color: #f43f5e; }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed; inset: 0;
+    background: rgba(6, 7, 10, 0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img, .lightbox video {
+    max-width: 95vw;
+    max-height: 92vh;
+    border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75);
+  }
+
+  /* Character Avatar Grid Picker (inspired by guide.html) */
+  .char-picker-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .char-picker-wrap.show { display: flex; }
+  .char-selected-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .char-selected-bar:hover { border-color: var(--accent); background: var(--panel-2); }
+  .char-selected-bar img {
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #090a0e;
+  }
+  .char-selected-info { flex: 1; min-width: 0; }
+  .char-selected-name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .char-selected-sub { font-size: 11px; color: var(--muted); }
+  .char-grid-panel {
+    display: none;
+    max-height: 52vh;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .char-grid-panel.open { display: block; }
+  .char-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 4px 0 6px;
+    padding-left: 2px;
+  }
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .char-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.12s;
+  }
+  .char-card:hover {
+    border-color: var(--accent);
+    background: var(--panel-2);
+    transform: translateY(-1px);
+  }
+  .char-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .char-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: 5px;
+    display: block;
+    background: #090a0e;
+  }
+  .char-card-name {
+    font-size: 11px;
+    margin-top: 3px;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ev-header-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ev-char-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: #090a0e;
+    display: none;
+    flex-shrink: 0;
+  }
+  .ev-char-avatar.show { display: block; }
+
+  .btn.bookmarked {
+    background: rgba(212, 167, 74, 0.16);
+    border-color: rgba(212, 167, 74, 0.65);
+    color: #f6dc9c;
+  }
+  .ev-star { color: var(--amber); margin-right: 4px; font-size: 11.5px; }
+  .bm-toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
+  .bm-search {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .bm-search:focus { outline: none; border-color: var(--accent); }
+  .bm-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .bm-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: rgba(12, 13, 17, 0.55);
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .bm-item:hover { border-color: var(--accent); background: var(--panel-2); }
+  .bm-item-body { flex: 1; min-width: 0; }
+  .bm-item-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bm-item-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+  .bm-item-snip {
+    font-size: 11px;
+    color: #9ea6b8;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bm-del {
+    flex-shrink: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 2px 6px;
+    cursor: pointer;
+  }
+  .bm-del:hover { color: #ffe4ec; border-color: var(--rose); background: rgba(217, 119, 148, 0.18); }
+  .bm-empty { font-size: 12px; color: var(--muted); text-align: center; padding: 18px 8px; line-height: 1.55; }
+
+  /* Resume Reading Prompt Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 7, 10, 0.78);
+    backdrop-filter: blur(4px);
+    z-index: 9500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+  .modal-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #f3f5fa;
+  }
+  .resume-summary {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+  .resume-snippet {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .modal-actions .btn { padding: 7px 14px; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <button class="btn" id="btnToggleSide" title="折叠/展开左侧目录">☰</button>
+      <span>Lessons in Love <small>v0.61.0</small></span>
+    </div>
+    <nav class="mode-tabs" aria-label="主菜单">
+      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 内容阅读器</button>
+      <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
+    </nav>
+  </div>
+
+  <div class="topbar-right">
+    <button class="btn primary" id="btnExitZen" style="display:none;" title="退出沉浸阅读模式 (Esc)">🧘 退出沉浸</button>
+    <button class="btn primary" id="btnToggleMenuBar" title="收起或展开上方分类菜单栏">⚙️ 菜单栏 ▲</button>
+    <div class="nav-history-group" aria-label="历史导航">
+      <button class="nav-hist-btn" id="btnNavBack" disabled title="暂无上一页历史">← 返回</button>
+      <button class="nav-hist-btn" id="btnNavForward" disabled title="暂无下一页历史">前进 →</button>
+    </div>
+  </div>
+</header>
+
+<div class="submenu-bar" id="readerMenuBar">
+  <div class="submenu-left">
+    <div class="menu-dropdown" data-menu="media">
+      <button class="menu-trigger" type="button">
+        <span>🎬 音画播放</span>
+        <span class="menu-badge" id="badgeMenuMedia">音·效</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover">
+        <div class="menu-sec-title">画面预览</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill" id="pillVisuals">
+            <input type="checkbox" id="chkVisuals" /> 🖼️ 游戏画面预览
+          </label>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">CG 语言</span>
+          <select class="ctl-select dimmed" id="selCgLang" title="切换显示中文汉化CG或英文原版CG" style="max-width:140px;">
+            <option value="en" selected>🖼️ 英文 CG</option>
+            <option value="zh">🖼️ 中文 CG</option>
+          </select>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">音乐与音效</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillMusic">
+            <input type="checkbox" id="chkMusic" checked /> 🎵 背景音乐 (BGM)
+          </label>
+        </div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillSound">
+            <input type="checkbox" id="chkSound" checked /> 🔊 剧情音效 (SFX)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="reading">
+      <button class="menu-trigger" type="button">
+        <span>📖 阅读与同步</span>
+        <span class="menu-badge" id="badgeMenuReading">双语 · 30%</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover">
+        <div class="menu-sec-title">文本与版本</div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">文本语言</span>
+          <select class="ctl-select" id="selLang" title="文本语言显示模式" style="max-width:150px;">
+            <option value="bi">🌐 中英双语</option>
+            <option value="zh">🇨🇳 仅中文</option>
+            <option value="en">🇺🇸 仅英文</option>
+          </select>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">版本分支</span>
+          <select class="ctl-select" id="selBonus" title="版本分支过滤" style="max-width:150px;">
+            <option value="all">🔀 全部 (含双分支)</option>
+            <option value="bonus_true">🔞 仅完整版 (bonus=True)</option>
+            <option value="bonus_false">🫂 仅和谐版 (bonus=False)</option>
+          </select>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">正文字号</span>
+          <div class="font-size-ctl">
+            <button class="btn" id="btnFontDec" type="button" title="缩小正文字号">A-</button>
+            <button class="btn mono" id="btnFontReset" type="button" title="恢复默认 100% 字号" style="min-width:48px;">100%</button>
+            <button class="btn" id="btnFontInc" type="button" title="放大正文字号">A+</button>
+          </div>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">滚动音画同步</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillSync" title="滚动正文时按定位线自动同步画面与音频">
+            <input type="checkbox" id="chkSync" checked /> 🔄 滚动自动同步
+          </label>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">同步定位线</span>
+          <select class="ctl-select" id="selSyncAnchor" title="设置滚动同步判定线位置" style="max-width:150px;">
+            <option value="0.12">定位：顶部 12%</option>
+            <option value="0.30" selected>定位：偏上 30%</option>
+            <option value="0.40">定位：中上 40%</option>
+            <option value="0.50">定位：居中 50%</option>
+            <option value="0.60">定位：中下 60%</option>
+            <option value="0.70">定位：偏下 70%</option>
+            <option value="0.85">定位：底部 85%</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="logic">
+      <button class="menu-trigger" type="button">
+        <span>💻 代码逻辑</span>
+        <span class="menu-badge" id="badgeMenuLogic">开 4/4</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover">
+        <div class="menu-sec-title">脚本逻辑总览</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillLogic">
+            <input type="checkbox" id="chkLogic" checked /> 💻 显示代码逻辑与变量追踪
+          </label>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">逻辑显示细项</div>
+        <div class="menu-sublist" id="logicSublist">
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowBranches"><input type="checkbox" id="chkShowBranches" checked /> 🔀 分支条件 (默认收起)</label>
+          </div>
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowVars"><input type="checkbox" id="chkShowVars" checked /> 🔧 变量变化 ($ / python)</label>
+          </div>
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowMediaNodes"><input type="checkbox" id="chkShowMediaNodes" checked /> 🖼️ 媒体指令 (scene/audio)</label>
+          </div>
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowFlow"><input type="checkbox" id="chkShowFlow" checked /> ↪️ 跳转流程 (jump/call)</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="keys">
+      <button class="menu-trigger" type="button">
+        <span>⌨️ 键位设置</span>
+        <span class="menu-badge" id="badgeMenuKeys">左右半区</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover" style="min-width: 315px;">
+        <div class="menu-sec-title">步进键位方案</div>
+        <div class="menu-item-row">
+          <select class="ctl-select" id="selKeymap" title="选择键盘翻行推进/后退方案">
+            <option value="halves">左右半区盲操 (默认)</option>
+            <option value="arrows_wasd">方向键 + WASD + 空格</option>
+            <option value="arrows_jk">方向键 + J / K (阅读器习惯)</option>
+            <option value="vn_space">视觉小说模式 (空格 / 回车推进)</option>
+            <option value="arrows_only">仅方向键 (↑↓←→)</option>
+            <option value="off">关闭键盘步进</option>
+          </select>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">当前方案键位对照</div>
+        <div class="keymap-grid" id="keymapPreviewGrid"></div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="bookmarks">
+      <button class="menu-trigger" type="button">
+        <span>⭐ 书签收藏</span>
+        <span class="menu-badge" id="badgeMenuBookmarks">0</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover" style="min-width: 340px;">
+        <div class="menu-sec-title">收藏的事件剧情</div>
+        <div class="bm-toolbar">
+          <button class="menu-action-btn" id="btnBookmarkCurrentMenu" type="button" style="flex:1; justify-content:center;">☆ 收藏当前事件</button>
+          <button class="menu-action-btn danger" id="btnClearBookmarks" type="button" style="width:auto; white-space:nowrap;">清空</button>
+        </div>
+        <input class="bm-search" id="inpBookmarkSearch" type="text" placeholder="搜索已收藏的事件标题 / 分册 / label..." />
+        <div class="bm-list" id="bookmarkList"></div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="tools">
+      <button class="menu-trigger" type="button">
+        <span>⚙️ 便捷工具</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover" style="min-width: 255px;">
+        <div class="menu-sec-title">快速定位与复制</div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn" id="btnLocateActive" type="button"><span>📍 定位到当前激活行</span></button>
+        </div>
+        <div class="menu-item-row">
+          <div class="menu-btn-pair">
+            <button class="menu-action-btn" id="btnScrollTop" type="button">⬆️ 回到顶部</button>
+            <button class="menu-action-btn" id="btnScrollBottom" type="button">⬇️ 跳到底部</button>
+          </div>
+        </div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn" id="btnCopyActiveLine" type="button"><span>📋 复制当前台词</span></button>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">阅读视图</div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn" id="btnToggleZen" type="button"><span>🧘 进入沉浸阅读模式</span></button>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">重置与数据</div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn danger" id="btnResetSettings" type="button"><span>↺ 恢复默认设置</span></button>
+        </div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn danger" id="btnClearProgress" type="button"><span>🗑️ 清除上次阅读进度</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="submenu-right">
+    <span id="shortcutHintText" style="font-size:11.5px; color:var(--muted);"></span>
+  </div>
+</div>
+
+<!-- Mode 1: Content Reader -->
+<div class="workspace" id="readerWorkspace">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-controls">
+      <select id="selSection"></select>
+      <select id="selBundle"></select>
+      <div class="char-picker-wrap" id="charPickerWrap">
+        <div class="char-selected-bar" id="charSelectedBar" title="点击展开或收起角色头像选择面板">
+          <img id="charSelectedImg" alt="character" />
+          <div class="char-selected-info">
+            <div class="char-selected-name" id="charSelectedName">-</div>
+            <div class="char-selected-sub" id="charSelectedSub">点击选择角色</div>
+          </div>
+          <span class="btn" id="charPickerToggleText" style="padding:2px 7px; font-size:11px;">切换角色 ▾</span>
+        </div>
+        <div class="char-grid-panel" id="charGridPanel"></div>
+      </div>
+      <input type="text" id="inpSearch" placeholder="过滤当前分册事件标题 / label..." />
+      <div class="jump-row">
+        <input type="text" id="inpLabelJump" placeholder="全局跳转 label (如 day237)..." />
+        <button class="btn primary" id="btnLabelJump">跳转</button>
+      </div>
+    </div>
+    <div class="event-list" id="eventList"></div>
+  </aside>
+
+  <main class="center-pane">
+    <div class="event-header">
+      <div class="event-header-title">
+        <div class="ev-header-title-row">
+          <img class="ev-char-avatar" id="evCharAvatar" alt="character avatar" />
+          <div>
+            <h2 id="evTitle">正在加载目录...</h2>
+            <div class="event-header-meta" id="evMeta"></div>
+          </div>
+        </div>
+      </div>
+      <div class="event-nav-btns">
+        <button class="btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
+        <button class="btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开全部分支</button>
+        <button class="btn" id="btnCollapseAllBranches" title="收起当前事件全部分支">收起全部分支</button>
+        <button class="btn" id="btnPrevEv">← 上一事件</button>
+        <button class="btn" id="btnNextEv">下一事件 →</button>
+      </div>
+    </div>
+    <div class="script-wrap">
+      <div class="sync-anchor-line" id="syncAnchorLine" style="top:30%;"></div>
+      <div class="script-scroll" id="scriptScroll"></div>
+    </div>
+  </main>
+
+  <aside class="right-pane" id="rightPane">
+    <div class="card hidden" id="cardVisual">
+      <div class="card-title">
+        <span>🖼️ 游戏画面预览 (Stage)</span>
+        <select class="ctl-select" id="selVariant" style="display:none; max-width: 190px;"></select>
+      </div>
+      <div class="stage-box" id="stageBox" title="点击放大查看">
+        <div class="stage-empty" id="stageEmpty">点击任意对话或 scene 指令查看画面</div>
+        <div class="stage-layer" id="stageBgColor" style="display:none;"></div>
+        <img class="stage-layer" id="stageSceneImg" style="display:none;" alt="scene" />
+        <video class="stage-layer" id="stageSceneVid" style="display:none;" autoplay loop muted playsinline></video>
+        <img class="stage-layer" id="stageShowImg" style="display:none;" alt="show" />
+        <video class="stage-layer" id="stageShowVid" style="display:none;" autoplay loop muted playsinline></video>
+        <div class="stage-status" id="stageStatus"></div>
+      </div>
+      <div class="stage-caption">
+        <span id="stageLabel" class="mono">无画面</span>
+        <span id="stageCgBadge" class="mono" style="color:var(--accent-hover);"></span>
+      </div>
+    </div>
+
+    <div class="card" id="cardAudio">
+      <div class="card-title">
+        <span>🎵 音频播放器 (BGM / SFX)</span>
+        <span id="audioTrackName" class="mono" style="color:var(--accent-hover); font-size:11px;">无 BGM</span>
+      </div>
+      <div class="audio-controls">
+        <div class="audio-notice" id="audioNotice">🔇 浏览器拦截了首次自动播放 — 点击页面任意处或此处立即激活音频</div>
+        <div class="audio-row">
+          <button class="btn primary" id="btnAudioPlayPause">▶ 播放/暂停 BGM</button>
+          <button class="btn" id="btnSfxReplay" disabled>🔊 重放最新音效</button>
+          <button class="btn" id="btnSfxStop" disabled>⏹ 停止音效</button>
+        </div>
+        <div class="audio-row">
+          <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音乐音量</span>
+          <input type="range" id="rngVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
+          <span id="volPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
+        </div>
+        <div class="audio-row">
+          <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音效音量</span>
+          <input type="range" id="rngSfxVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
+          <span id="sfxVolPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
+        </div>
+        <div class="audio-row" style="justify-content:space-between;">
+          <span style="font-size:11px; color:var(--muted);">当前音效</span>
+          <span id="sfxName" class="mono" style="font-size:11px; color:var(--muted);">无音效</span>
+        </div>
+        <audio id="bgmPlayer" loop preload="auto"></audio>
+        <audio id="sfxPlayer" preload="auto"></audio>
+      </div>
+    </div>
+
+    <div class="card" id="cardInspector">
+      <div class="card-title">
+        <span>🧠 分支上下文 &amp; 变量状态追踪</span>
+        <span id="inspLineInfo" class="mono" style="font-size:11px; color:var(--muted);"></span>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">当前激活分支条件：</div>
+        <div class="ctx-chain mono" id="ctxBranch">（顶层主干，无条件限制）</div>
+      </div>
+      <div>
+        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">截至当前行的变量变化（本事件）：</div>
+        <div style="max-height: 240px; overflow-y: auto;">
+          <table class="var-table">
+            <thead><tr><th>变量名</th><th>操作</th><th>值 / 表达式</th><th>次数</th></tr></thead>
+            <tbody id="varTableBody"><tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- Mode 2: Music Appreciation Room -->
+<div class="music-workspace hidden" id="musicWorkspace">
+  <aside class="music-left">
+    <div class="card">
+      <div class="card-title">
+        <span>🎼 正在鉴赏 (Music Room)</span>
+        <label class="toggle-pill on" id="pillMrBg" style="padding:2px 7px; font-size:11px;">
+          <input type="checkbox" id="chkMrBg" checked /> 显示代表背景图
+        </label>
+      </div>
+      <div class="mr-cover-box" id="mrCoverBox">
+        <img id="mrCoverImg" alt="Track cover" />
+      </div>
+      <div style="margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+          <h3 class="mr-title-main" id="mrTrackTitle">请选择一首曲目</h3>
+          <button class="btn" id="mrLikeBtn" title="收藏/取消收藏">♡ 收藏</button>
+        </div>
+        <div class="mr-title-sub" id="mrTrackSub"></div>
+        <div class="mr-meta-row">
+          <span id="mrTrackArtist">作曲/演出：-</span>
+          <span class="mono" id="mrTrackFile">-</span>
+          <span id="mrTrackUsed">登场 0 次</span>
+        </div>
+      </div>
+
+      <div class="mr-progress-wrap" style="margin-top:12px;">
+        <span class="mono" id="mrCurTime">00:00</span>
+        <input type="range" id="mrSeekBar" min="0" max="100" step="0.5" value="0" />
+        <span class="mono" id="mrDurTime">00:00</span>
+      </div>
+
+      <div class="mr-transport" style="margin-top:10px;">
+        <button class="btn" id="mrBack10" title="快退 10 秒">-10s</button>
+        <button class="btn" id="mrPrev">⏮ 上一首</button>
+        <button class="btn primary" id="mrPlayPause">▶ 播放</button>
+        <button class="btn" id="mrNext">⏭ 下一首</button>
+        <button class="btn" id="mrFwd10" title="快进 10 秒">+10s</button>
+      </div>
+
+      <div class="mr-mode-row" style="margin-top:10px;">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-size:12px; color:var(--muted);">循环：</span>
+          <select class="ctl-select" id="mrLoopMode">
+            <option value="list">🔁 列表循环</option>
+            <option value="one">🔂 单曲循环</option>
+            <option value="shuffle">🔀 随机播放</option>
+            <option value="none">⏹ 播完停止</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex:1; max-width:190px;">
+          <span style="font-size:12px; color:var(--muted);">音量</span>
+          <input type="range" id="mrRngVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
+          <span id="mrVolPctLabel" class="mono" style="font-size:11px; min-width:34px;">15%</span>
+        </div>
+      </div>
+      <audio id="mrPlayer" preload="auto"></audio>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📍 游戏内出场事件（点击跳转至阅读器）</span>
+      </div>
+      <div class="mr-appearances" id="mrAppearances">
+        <div style="font-size:12px; color:var(--muted);">选择曲目后显示代表出场事件</div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="music-right">
+    <div class="mr-filter-bar">
+      <div class="mr-search-row">
+        <input type="text" id="mrSearch" placeholder="搜索曲名、中文注释、角色主题、作曲家或文件名..." />
+        <select class="ctl-select" id="mrArtistSel" style="max-width:200px;">
+          <option value="all">全部作曲家 / 来源</option>
+        </select>
+        <select class="ctl-select" id="mrSortSel">
+          <option value="default">排序：游戏音乐房顺序</option>
+          <option value="name">排序：曲名 A-Z</option>
+          <option value="used">排序：登场次数 ↓</option>
+          <option value="artist">排序：作曲家</option>
+        </select>
+        <span class="mono" id="mrCountBadge" style="font-size:12px; color:var(--muted);"></span>
+      </div>
+      <div class="mr-cat-pills" id="mrCatPills">
+        <button class="cat-chip active" data-cat="all">全部</button>
+        <button class="cat-chip" data-cat="liked">♥ 我的收藏</button>
+        <button class="cat-chip" data-cat="in_mr">🎼 音乐房收录</button>
+        <button class="cat-chip" data-cat="vocal_char">🎤 角色与演唱</button>
+        <button class="cat-chip" data-cat="scene_daily">🏙️ 场景与日常</button>
+        <button class="cat-chip" data-cat="variation">🔁 变奏与倒放</button>
+        <button class="cat-chip" data-cat="asobeat">🎹 ASOBEAT 钢琴</button>
+        <button class="cat-chip" data-cat="good_kid">🎸 Good Kid</button>
+      </div>
+    </div>
+    <div class="mr-tracklist" id="mrTracklist"></div>
+  </section>
+</div>
+
+<div class="lore-tooltip" id="loreTooltip" role="tooltip"></div>
+<div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
+
+<div class="lightbox" id="lightbox">
+  <img id="lbImg" style="display:none;" alt="preview" />
+  <video id="lbVid" style="display:none;" autoplay loop muted playsinline controls></video>
+</div>
+
+<div class="modal-backdrop" id="resumeModal">
+  <div class="modal-card">
+    <h3 class="modal-title">📖 检测到上次阅读进度</h3>
+    <div class="resume-summary" id="resumeInfo"></div>
+    <div class="modal-actions">
+      <button class="btn" id="btnResumeRestart">从头开始阅读</button>
+      <button class="btn primary" id="btnResumeGo">继续上次阅读</button>
+    </div>
+  </div>
+</div>
+
+<script src="./viewer_data/catalog.js"></script>
+<script src="./viewer_data/music_catalog.js"></script>
+<script>
+(function () {
+  const CAT = window.__LIL_CATALOG__;
+  const MCAT = window.__LIL_MUSIC_CATALOG__;
+  if (!CAT) {
+    document.getElementById("evTitle").textContent = "未找到 viewer_data/catalog.js，请确认已运行 tools/extract_game_text_with_logic.py。";
+    return;
+  }
+
+  const bundleCache = new Map();
+  let pendingBundleCb = null;
+
+  window.__LIL_REGISTER_BUNDLE__ = function (bundleId, data) {
+    bundleCache.set(bundleId, data);
+    if (pendingBundleCb && pendingBundleCb.id === bundleId) {
+      const cb = pendingBundleCb.cb;
+      pendingBundleCb = null;
+      cb(data);
+    }
+  };
+
+  function loadBundle(bundleMeta, cb) {
+    if (bundleCache.has(bundleMeta.id)) {
+      cb(bundleCache.get(bundleMeta.id));
+      return;
+    }
+    pendingBundleCb = { id: bundleMeta.id, cb };
+    const s = document.createElement("script");
+    s.src = "./" + bundleMeta.js;
+    s.onerror = () => {
+      document.getElementById("evTitle").textContent = "加载分册失败：" + bundleMeta.js;
+    };
+    document.head.appendChild(s);
+  }
+
+  const DEFAULT_USER_SETTINGS = {
+    showVisuals: false,
+    cgLang: "en", // "zh" | "en"
+    enableMusic: true,
+    enableSound: true,
+    volume: 0.15,
+    sfxVolume: 0.15,
+    showLogic: true,
+    showBranches: true,
+    showVars: true,
+    showMediaNodes: true,
+    showFlow: true,
+    syncScroll: true,
+    syncAnchorRatio: 0.30,
+    lang: "bi",
+    bonusFilter: "all",
+    fontScale: 1,
+    keymap: "halves",
+    menuBarCollapsed: false,
+    sidebarCollapsed: false,
+    mrShowBg: true,
+    mrLoopMode: "list",
+  };
+
+  const state = {
+    appMode: "reader", // "reader" | "music"
+    secIdx: 0,
+    bundleId: null,
+    bundleData: null,
+    evIdx: 0,
+    activeNodeIdx: -1,
+    expandedBranches: new Set(),
+    ...DEFAULT_USER_SETTINGS,
+    currentBgmSrc: "",
+    currentBgmName: "",
+    userPausedBgm: false,
+    audioBlocked: false,
+    currentSfxSrc: "",
+    currentSfxName: "",
+    prevNodeIdx: -1,
+    playedSfxIndices: new Set(),
+    activeSfxPlayIdx: -1,
+    sfxBurstTimer: null,
+    sfxFadeTimer: null,
+    jumpCarryBgm: null,
+    lastStageNode: null,
+    stageRenderSeq: 0,
+    canSaveProgress: false,
+    charGridOpen: false,
+    zenMode: false,
+    bookmarks: [],
+    navHistory: [],
+    navHistoryIdx: -1,
+    isHistoryNav: false,
+  };
+
+  const SETTINGS_STORAGE_KEY = "lil_user_settings_v1";
+  const BOOKMARKS_KEY = "lil_event_bookmarks_v1";
+  const VALID_SYNC_ANCHORS = [0.12, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85];
+
+  const KEYMAP_PRESETS = {
+    halves: {
+      label: "左右半区盲操 (默认)",
+      badge: "左右半区",
+      hintHtml: `快捷键：<span class="mono">左手区 / ↑←</span> 后退 · <span class="mono">右手区 / ↓→</span> 推进`,
+      rows: [
+        ["左手半区 / ↑ ←", "后退到上一条（` 1-5 Q-T A-G Z-B）"],
+        ["右手半区 / ↓ →", "推进到下一条（6-0 Y-P H-L N-M 及右侧标点）"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set([
+        "Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
+        "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT",
+        "KeyA", "KeyS", "KeyD", "KeyF", "KeyG",
+        "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB",
+        "ArrowUp", "ArrowLeft",
+      ]),
+      fwdCodes: new Set([
+        "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal",
+        "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight", "Backslash",
+        "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote",
+        "KeyN", "KeyM", "Comma", "Period", "Slash",
+        "ArrowDown", "ArrowRight",
+      ]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
+      skipButtonKeys: false,
+    },
+    arrows_wasd: {
+      label: "方向键 + WASD + 空格",
+      badge: "WASD",
+      hintHtml: `快捷键：<span class="mono">W/A / ↑←</span> 后退 · <span class="mono">S/D / 空格 / ↓→</span> 推进`,
+      rows: [
+        ["W / A / ↑ / ←", "后退到上一条"],
+        ["S / D / 空格 / ↓ / →", "推进到下一条"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set(["KeyW", "KeyA", "ArrowUp", "ArrowLeft"]),
+      fwdCodes: new Set(["KeyS", "KeyD", "Space", "ArrowDown", "ArrowRight"]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight", " "]),
+      skipButtonKeys: true,
+    },
+    arrows_jk: {
+      label: "方向键 + J / K (阅读器习惯)",
+      badge: "J / K",
+      hintHtml: `快捷键：<span class="mono">K / ↑←</span> 后退 · <span class="mono">J / ↓→</span> 推进`,
+      rows: [
+        ["K / ↑ / ←", "后退到上一条"],
+        ["J / ↓ / →", "推进到下一条"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set(["KeyK", "ArrowUp", "ArrowLeft"]),
+      fwdCodes: new Set(["KeyJ", "ArrowDown", "ArrowRight"]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
+      skipButtonKeys: false,
+    },
+    vn_space: {
+      label: "视觉小说模式 (空格 / 回车推进)",
+      badge: "空格/回车",
+      hintHtml: `快捷键：<span class="mono">↑← / PgUp / 退格</span> 后退 · <span class="mono">空格 / 回车 / ↓→</span> 推进`,
+      rows: [
+        ["↑ / ← / PgUp / 退格", "后退到上一条"],
+        ["空格 / 回车 / ↓ / → / PgDn", "推进到下一条"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set(["ArrowUp", "ArrowLeft", "PageUp", "Backspace"]),
+      fwdCodes: new Set(["ArrowDown", "ArrowRight", "PageDown", "Space", "Enter", "NumpadEnter"]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft", "PageUp", "Backspace"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight", "PageDown", " ", "Enter"]),
+      skipButtonKeys: true,
+    },
+    arrows_only: {
+      label: "仅方向键 (↑↓←→)",
+      badge: "方向键",
+      hintHtml: `快捷键：<span class="mono">↑ / ←</span> 后退 · <span class="mono">↓ / →</span> 推进`,
+      rows: [
+        ["↑ / ←", "后退到上一条"],
+        ["↓ / →", "推进到下一条"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set(["ArrowUp", "ArrowLeft"]),
+      fwdCodes: new Set(["ArrowDown", "ArrowRight"]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
+      skipButtonKeys: false,
+    },
+    off: {
+      label: "关闭键盘步进",
+      badge: "已关闭",
+      hintHtml: `键盘步进已关闭 · 可在「<span class="mono">⌨️ 键位设置</span>」切换方案`,
+      rows: [
+        ["全部步进键", "已禁用（仅保留滚轮与点击）"],
+        ["Esc", "收起当前展开的子菜单"],
+      ],
+      backCodes: new Set(),
+      fwdCodes: new Set(),
+      backKeys: new Set(),
+      fwdKeys: new Set(),
+      skipButtonKeys: false,
+    },
+  };
+
+  // DOM refs
+  const selSection = document.getElementById("selSection");
+  const selBundle = document.getElementById("selBundle");
+  const inpSearch = document.getElementById("inpSearch");
+  const inpLabelJump = document.getElementById("inpLabelJump");
+  const eventListEl = document.getElementById("eventList");
+  const scriptScroll = document.getElementById("scriptScroll");
+  const evTitleEl = document.getElementById("evTitle");
+  const evMetaEl = document.getElementById("evMeta");
+  const rightPane = document.getElementById("rightPane");
+  const cardVisual = document.getElementById("cardVisual");
+  const cardAudio = document.getElementById("cardAudio");
+  const cardInspector = document.getElementById("cardInspector");
+  const bgmPlayer = document.getElementById("bgmPlayer");
+  const sfxPlayer = document.getElementById("sfxPlayer");
+  const mrPlayer = document.getElementById("mrPlayer");
+  const selVariant = document.getElementById("selVariant");
+  const audioNotice = document.getElementById("audioNotice");
+  const syncAnchorLine = document.getElementById("syncAnchorLine");
+  const stageStatus = document.getElementById("stageStatus");
+
+  function setMasterVolume(v, persist = true) {
+    state.volume = Math.max(0, Math.min(1, v));
+    bgmPlayer.volume = state.volume;
+    mrPlayer.volume = state.volume;
+    const pct = Math.round(state.volume * 100) + "%";
+    document.getElementById("rngVolume").value = state.volume;
+    document.getElementById("mrRngVolume").value = state.volume;
+    document.getElementById("volPctLabel").textContent = pct;
+    document.getElementById("mrVolPctLabel").textContent = pct;
+    if (persist) saveUserSettings();
+  }
+  function setSfxVolume(v, persist = true) {
+    state.sfxVolume = Math.max(0, Math.min(1, v));
+    if (!state.sfxFadeTimer) sfxPlayer.volume = state.sfxVolume;
+    const pct = Math.round(state.sfxVolume * 100) + "%";
+    document.getElementById("rngSfxVolume").value = state.sfxVolume;
+    document.getElementById("sfxVolPctLabel").textContent = pct;
+    if (persist) saveUserSettings();
+  }
+
+  function saveUserSettings() {
+    const payload = {
+      showVisuals: Boolean(state.showVisuals),
+      cgLang: state.cgLang,
+      enableMusic: Boolean(state.enableMusic),
+      enableSound: Boolean(state.enableSound),
+      volume: Number(state.volume.toFixed(3)),
+      sfxVolume: Number(state.sfxVolume.toFixed(3)),
+      showLogic: Boolean(state.showLogic),
+      showBranches: Boolean(state.showBranches),
+      showVars: Boolean(state.showVars),
+      showMediaNodes: Boolean(state.showMediaNodes),
+      showFlow: Boolean(state.showFlow),
+      syncScroll: Boolean(state.syncScroll),
+      syncAnchorRatio: Number(state.syncAnchorRatio),
+      lang: state.lang,
+      bonusFilter: state.bonusFilter,
+      fontScale: Number(state.fontScale.toFixed(2)),
+      keymap: state.keymap,
+      menuBarCollapsed: Boolean(state.menuBarCollapsed),
+      sidebarCollapsed: Boolean(state.sidebarCollapsed),
+      mrShowBg: Boolean(state.mrShowBg),
+      mrLoopMode: state.mrLoopMode,
+    };
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+      localStorage.setItem("lil_menubar_collapsed_v1", state.menuBarCollapsed ? "1" : "0");
+    } catch (_) {}
+  }
+
+  function loadUserSettings() {
+    let raw = null;
+    try {
+      const txt = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (txt) raw = JSON.parse(txt);
+    } catch (_) {
+      raw = null;
+    }
+    if (!raw || typeof raw !== "object") raw = {};
+
+    const boolKeys = [
+      "showVisuals", "enableMusic", "enableSound", "showLogic",
+      "showBranches", "showVars", "showMediaNodes", "showFlow",
+      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "mrShowBg",
+    ];
+    for (const k of boolKeys) {
+      if (typeof raw[k] === "boolean") state[k] = raw[k];
+    }
+    if (typeof raw.menuBarCollapsed !== "boolean") {
+      try {
+        if (localStorage.getItem("lil_menubar_collapsed_v1") === "1") state.menuBarCollapsed = true;
+      } catch (_) {}
+    }
+
+    if (raw.cgLang === "zh" || raw.cgLang === "en") state.cgLang = raw.cgLang;
+    if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
+    if (["all", "bonus_true", "bonus_false"].includes(raw.bonusFilter)) state.bonusFilter = raw.bonusFilter;
+    if (typeof raw.keymap === "string" && KEYMAP_PRESETS[raw.keymap]) state.keymap = raw.keymap;
+    if (["list", "one", "shuffle", "none"].includes(raw.mrLoopMode)) state.mrLoopMode = raw.mrLoopMode;
+
+    if (typeof raw.volume === "number" && Number.isFinite(raw.volume)) {
+      state.volume = Math.max(0, Math.min(1, raw.volume));
+    }
+    if (typeof raw.sfxVolume === "number" && Number.isFinite(raw.sfxVolume)) {
+      state.sfxVolume = Math.max(0, Math.min(1, raw.sfxVolume));
+    }
+    if (typeof raw.fontScale === "number" && Number.isFinite(raw.fontScale)) {
+      state.fontScale = Math.round(Math.max(0.8, Math.min(1.5, raw.fontScale)) * 100) / 100;
+    }
+    if (typeof raw.syncAnchorRatio === "number" && Number.isFinite(raw.syncAnchorRatio)) {
+      let best = VALID_SYNC_ANCHORS[1];
+      let bestDist = Infinity;
+      for (const cand of VALID_SYNC_ANCHORS) {
+        const d = Math.abs(cand - raw.syncAnchorRatio);
+        if (d < bestDist) { bestDist = d; best = cand; }
+      }
+      state.syncAnchorRatio = best;
+    }
+  }
+
+  function updateKeymapUI() {
+    const preset = KEYMAP_PRESETS[state.keymap] || KEYMAP_PRESETS.halves;
+    const sel = document.getElementById("selKeymap");
+    const badge = document.getElementById("badgeMenuKeys");
+    const hint = document.getElementById("shortcutHintText");
+    const grid = document.getElementById("keymapPreviewGrid");
+    if (sel) sel.value = state.keymap;
+    if (badge) badge.textContent = preset.badge;
+    if (hint) hint.innerHTML = preset.hintHtml;
+    if (grid) {
+      grid.innerHTML = preset.rows
+        .map(([k, d]) => `<span class="keymap-key mono">${escHtml(k)}</span><span class="keymap-desc">${escHtml(d)}</span>`)
+        .join("");
+    }
+  }
+
+  function applyUserSettingsToDom() {
+    const checkPairs = [
+      ["chkVisuals", "pillVisuals", state.showVisuals],
+      ["chkMusic", "pillMusic", state.enableMusic],
+      ["chkSound", "pillSound", state.enableSound],
+      ["chkLogic", "pillLogic", state.showLogic],
+      ["chkSync", "pillSync", state.syncScroll],
+      ["chkShowBranches", "pillShowBranches", state.showBranches],
+      ["chkShowVars", "pillShowVars", state.showVars],
+      ["chkShowMediaNodes", "pillShowMediaNodes", state.showMediaNodes],
+      ["chkShowFlow", "pillShowFlow", state.showFlow],
+    ];
+    for (const [chkId, pillId, val] of checkPairs) {
+      const chk = document.getElementById(chkId);
+      if (chk) chk.checked = Boolean(val);
+      syncPillStyle(chkId, pillId);
+    }
+    document.getElementById("selCgLang").value = state.cgLang;
+    document.getElementById("selLang").value = state.lang;
+    document.getElementById("selBonus").value = state.bonusFilter;
+    document.getElementById("selSyncAnchor").value = state.syncAnchorRatio.toFixed(2);
+    document.getElementById("sidebar").classList.toggle("collapsed", Boolean(state.sidebarCollapsed));
+    document.documentElement.style.setProperty("--reader-scale", String(state.fontScale));
+    const fontResetBtn = document.getElementById("btnFontReset");
+    if (fontResetBtn) fontResetBtn.textContent = Math.round(state.fontScale * 100) + "%";
+    setMasterVolume(state.volume, false);
+    setSfxVolume(state.sfxVolume, false);
+    updateKeymapUI();
+  }
+
+  let appToastTimer = null;
+  function showToast(msg, durationMs = 2000) {
+    const el = document.getElementById("appToast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    if (appToastTimer) clearTimeout(appToastTimer);
+    appToastTimer = setTimeout(() => {
+      el.classList.remove("show");
+      appToastTimer = null;
+    }, durationMs);
+  }
+
+  function resetUserSettingsToDefaults() {
+    Object.assign(state, DEFAULT_USER_SETTINGS);
+    state.zenMode = false;
+    try {
+      localStorage.removeItem(SETTINGS_STORAGE_KEY);
+      localStorage.removeItem("lil_menubar_collapsed_v1");
+    } catch (_) {}
+
+    applyUserSettingsToDom();
+
+    const mrBgChk = document.getElementById("chkMrBg");
+    const mrCover = document.getElementById("mrCoverBox");
+    const mrLoop = document.getElementById("mrLoopMode");
+    if (mrBgChk) mrBgChk.checked = state.mrShowBg;
+    syncPillStyle("chkMrBg", "pillMrBg");
+    if (mrCover) mrCover.classList.toggle("hidden", !state.mrShowBg);
+    if (mrLoop) mrLoop.value = state.mrLoopMode;
+    mrPlayer.loop = state.mrLoopMode === "one";
+
+    document.getElementById("stageSceneVid").pause();
+    document.getElementById("stageShowVid").pause();
+    updateLayoutVisibility();
+    renderCurrentEvent();
+    applyMediaUpTo(state.activeNodeIdx, "init");
+    if (state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
+      tryPlayBgm();
+    }
+    closeAllMenuPopovers();
+    showToast("✅ 已恢复全部默认设置");
+  }
+
+  const ASSET_CFG = Object.assign({
+    imageBase: "https://anchorfly.github.io/lessons-in-love-pic/pic/",
+    audioBase: "https://lucifer-maxwell.github.io/lessons-in-love-audio/audio/",
+    guiBase: "./assets/gui/",
+    tlImageBase: "",
+  }, window.__LIL_ASSET_CFG__ || {});
+
+  const IS_LOCAL_HOST =
+    location.protocol === "file:" ||
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.hostname === "::1" ||
+    location.hostname === "[::1]";
+
+  function resolveMediaPath(url) {
+    if (!url) return "";
+    if (/^(?:https?:|data:|blob:)/i.test(url)) return url;
+    if (IS_LOCAL_HOST && !window.__LIL_FORCE_REMOTE_ASSETS__) return url;
+    if (url.startsWith("../game/images/")) {
+      return ASSET_CFG.imageBase + url.slice("../game/images/".length);
+    }
+    if (url.startsWith("../game/tl/Chinese_E/images/")) {
+      const rest = url.slice("../game/tl/Chinese_E/images/".length);
+      return (ASSET_CFG.tlImageBase || ASSET_CFG.imageBase) + rest;
+    }
+    if (url.startsWith("../game/gui/")) {
+      return ASSET_CFG.guiBase + url.slice("../game/gui/".length);
+    }
+    if (url.startsWith("../game/")) {
+      return ASSET_CFG.audioBase + url.slice("../game/".length);
+    }
+    return url;
+  }
+
+  function encodeMediaUrl(url) {
+    const resolved = resolveMediaPath(url);
+    if (!resolved) return "";
+    return encodeURI(resolved).replace(/#/g, "%23");
+  }
+
+  function escHtml(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  const speakerColorCache = new Map();
+  function readableSpeakerColor(rawHex, speakerName) {
+    const key = `${speakerName || ""}|${rawHex || ""}`;
+    if (speakerColorCache.has(key)) return speakerColorCache.get(key);
+
+    let out = "#e6e8ee";
+    if (speakerName === "Sensei") {
+      out = "#dbe1ec";
+    } else if (rawHex && typeof rawHex === "string") {
+      const m = rawHex.trim().match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+      if (!m) {
+        out = rawHex;
+      } else {
+        let hex = m[1];
+        if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
+        const r = parseInt(hex.slice(0, 2), 16) / 255;
+        const g = parseInt(hex.slice(2, 4), 16) / 255;
+        const b = parseInt(hex.slice(4, 6), 16) / 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const l = (max + min) / 2;
+        let h = 0;
+        let s = 0;
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+          else if (max === g) h = (b - r) / d + 2;
+          else h = (r - g) / d + 4;
+          h *= 60;
+        }
+
+        if (l < 0.16) {
+          out = "#dbe1ec";
+        } else if (s < 0.08 && l < 0.64) {
+          out = "#c8cdd8";
+        } else if (l < 0.64) {
+          const targetL = (h >= 210 && h <= 290) ? 0.72 : 0.68;
+          const q = targetL < 0.5 ? targetL * (1 + s) : targetL + s - targetL * s;
+          const p = 2 * targetL - q;
+          const hk = h / 360;
+          const hue2rgb = (t) => {
+            let tt = t;
+            if (tt < 0) tt += 1;
+            if (tt > 1) tt -= 1;
+            if (tt < 1 / 6) return p + (q - p) * 6 * tt;
+            if (tt < 1 / 2) return q;
+            if (tt < 2 / 3) return p + (q - p) * (2 / 3 - tt) * 6;
+            return p;
+          };
+          const toHex = (v) => Math.round(v * 255).toString(16).padStart(2, "0");
+          out = `#${toHex(hue2rgb(hk + 1 / 3))}${toHex(hue2rgb(hk))}${toHex(hue2rgb(hk - 1 / 3))}`;
+        } else {
+          out = rawHex;
+        }
+      }
+    }
+
+    speakerColorCache.set(key, out);
+    return out;
+  }
+
+  const RENPY_NOARG_TAGS = new Set(["i", "b", "s", "u", "rb", "rt"]);
+  const RENPY_ARG_TAGS = new Set(["size", "lore", "font", "color"]);
+  const RENPY_ALL_TAGS = new Set([...RENPY_NOARG_TAGS, ...RENPY_ARG_TAGS]);
+  const RENPY_TYPO_CLOSABLE = new Set(["i", "b", "s", "u", "size", "lore", "font", "color"]);
+
+  function formatRenpyText(raw) {
+    const s = String(raw || "");
+    if (!s.includes("{") && !s.includes("[[") && !s.includes("}}")) {
+      return escHtml(s);
+    }
+
+    const stack = [];
+    let out = "";
+    let buf = "";
+    let i = 0;
+
+    const flushBuf = () => {
+      if (buf) {
+        out += escHtml(buf);
+        buf = "";
+      }
+    };
+
+    while (i < s.length) {
+      const ch = s[i];
+      const next = s[i + 1];
+
+      if (ch === "{" && next === "{") {
+        buf += "{";
+        i += 2;
+        continue;
+      }
+      if (ch === "}" && next === "}") {
+        buf += "}";
+        i += 2;
+        continue;
+      }
+      if (ch === "[" && next === "[") {
+        buf += "[";
+        i += 2;
+        continue;
+      }
+
+      if (ch === "{") {
+        // Recover rare script typo like "{/b]" (closing bracket instead of brace)
+        const typoClose = /^\/([ibsu]|size|lore|font|color)\]/i.exec(s.slice(i + 1, i + 10));
+        if (typoClose) {
+          const head = typoClose[1].toLowerCase();
+          flushBuf();
+          for (let k = stack.length - 1; k >= 0; k--) {
+            if (stack[k].kind === head) {
+              while (stack.length > k) out += stack.pop().close;
+              break;
+            }
+          }
+          i += 1 + typoClose[0].length;
+          continue;
+        }
+        const closePos = s.indexOf("}", i + 1);
+        const nestedOpen = closePos > i ? s.indexOf("{", i + 1) : -1;
+        if (closePos < 0 || (nestedOpen !== -1 && nestedOpen < closePos)) {
+          buf += "{";
+          i += 1;
+          continue;
+        }
+
+        const rawTag = s.slice(i + 1, closePos);
+        if (rawTag.startsWith("/")) {
+          const head = rawTag.slice(1).trim().toLowerCase();
+          if (head === "" || head === "n") {
+            flushBuf();
+            if (stack.length > 0) {
+              const top = stack.pop();
+              out += top.close;
+              if (top.kind === "rt" && stack.length > 0 && stack[stack.length - 1].kind === "ruby") {
+                out += stack.pop().close;
+              }
+            }
+            i = closePos + 1;
+            continue;
+          }
+          if (RENPY_ALL_TAGS.has(head)) {
+            flushBuf();
+            let matchIdx = -1;
+            for (let k = stack.length - 1; k >= 0; k--) {
+              if (stack[k].kind === head) {
+                matchIdx = k;
+                break;
+              }
+            }
+            if (matchIdx >= 0) {
+              while (stack.length > matchIdx) {
+                out += stack.pop().close;
+              }
+              if (head === "rb" && stack.length > 0 && stack[stack.length - 1].kind === "ruby") {
+                const rest = s.slice(closePos + 1);
+                if (!/^\s*\{rt\}/i.test(rest)) {
+                  out += stack.pop().close;
+                }
+              } else if (head === "rt" && stack.length > 0 && stack[stack.length - 1].kind === "ruby") {
+                out += stack.pop().close;
+              }
+            } else if (stack.length > 0 && RENPY_TYPO_CLOSABLE.has(stack[stack.length - 1].kind)) {
+              out += stack.pop().close;
+            }
+            i = closePos + 1;
+            continue;
+          }
+          buf += "{" + rawTag + "}";
+          i = closePos + 1;
+          continue;
+        }
+
+        const eqIdx = rawTag.indexOf("=");
+        const head = (eqIdx >= 0 ? rawTag.slice(0, eqIdx) : rawTag).trim().toLowerCase();
+        const arg = eqIdx >= 0 ? rawTag.slice(eqIdx + 1) : "";
+        const isKnownOpen = (eqIdx < 0 && (RENPY_NOARG_TAGS.has(head) || head === "lore")) || (eqIdx >= 0 && RENPY_ARG_TAGS.has(head));
+
+        if (isKnownOpen) {
+          flushBuf();
+          if (head === "i") {
+            stack.push({ kind: "i", close: "</em>" });
+            out += `<em class="rt-i">`;
+          } else if (head === "b") {
+            stack.push({ kind: "b", close: "</strong>" });
+            out += `<strong class="rt-b">`;
+          } else if (head === "s") {
+            stack.push({ kind: "s", close: "</s>" });
+            out += `<s class="rt-s">`;
+          } else if (head === "u") {
+            stack.push({ kind: "u", close: "</u>" });
+            out += `<u class="rt-u">`;
+          } else if (head === "size") {
+            const val = arg.trim();
+            let scale = 1;
+            if (/^[+-]\d+(?:\.\d+)?$/.test(val)) {
+              scale = Math.min(1.85, Math.max(0.62, 1 + Number(val) / 30));
+            } else if (/^\d+(?:\.\d+)?$/.test(val)) {
+              scale = Math.min(1.85, Math.max(0.62, Number(val) / 28));
+            }
+            stack.push({ kind: "size", close: "</span>" });
+            out += `<span class="rt-size" style="font-size:${scale.toFixed(2)}em">`;
+          } else if (head === "rb") {
+            stack.push({ kind: "ruby", close: "</ruby>" });
+            stack.push({ kind: "rb", close: "</rb>" });
+            out += `<ruby class="rt-ruby"><rb>`;
+          } else if (head === "rt") {
+            if (stack.length > 0 && stack[stack.length - 1].kind === "ruby") {
+              stack.push({ kind: "rt", close: "</rt>" });
+              out += `<rt>`;
+            } else {
+              stack.push({ kind: "rt", close: "</span>" });
+              out += `<span class="rt-rt">`;
+            }
+          } else if (head === "lore") {
+            if (arg.trim()) {
+              stack.push({ kind: "lore", close: "</span>" });
+              out += `<span class="rt-lore" data-lore="${escHtml(arg)}">`;
+            } else {
+              stack.push({ kind: "lore", close: "" });
+            }
+          } else if (head === "font") {
+            stack.push({ kind: "font", close: "</span>" });
+            out += `<span class="rt-font">`;
+          } else if (head === "color") {
+            const cTrim = arg.trim();
+            if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(cTrim)) {
+              const col = readableSpeakerColor(cTrim, "");
+              stack.push({ kind: "color", close: "</span>" });
+              out += `<span style="color:${escHtml(col)}">`;
+            } else {
+              stack.push({ kind: "color", close: "" });
+            }
+          }
+          i = closePos + 1;
+          continue;
+        }
+
+        buf += "{" + rawTag + "}";
+        i = closePos + 1;
+        continue;
+      }
+
+      buf += ch;
+      i += 1;
+    }
+
+    flushBuf();
+    while (stack.length > 0) {
+      out += stack.pop().close;
+    }
+    return out;
+  }
+
+  function syncPillStyle(chkId, pillId) {
+    const chk = document.getElementById(chkId);
+    const pill = document.getElementById(pillId);
+    if (pill) pill.classList.toggle("on", chk.checked);
+  }
+
+  let rafPending = false;
+  let suppressScrollSync = false;
+  let suppressScrollTimer = null;
+
+  function cancelSuppressScrollSync() {
+    suppressScrollSync = false;
+    if (suppressScrollTimer) {
+      clearTimeout(suppressScrollTimer);
+      suppressScrollTimer = null;
+    }
+  }
+
+  function closeAllMenuPopovers() {
+    document.querySelectorAll(".menu-dropdown.open").forEach((d) => d.classList.remove("open"));
+  }
+
+  function updateMenuBadges() {
+    const mediaEl = document.getElementById("badgeMenuMedia");
+    const readEl = document.getElementById("badgeMenuReading");
+    const logicEl = document.getElementById("badgeMenuLogic");
+    const sublistEl = document.getElementById("logicSublist");
+    if (mediaEl) {
+      const parts = [];
+      if (state.showVisuals) parts.push(state.cgLang === "zh" ? "中CG" : "英CG");
+      if (state.enableMusic) parts.push("音");
+      if (state.enableSound) parts.push("效");
+      mediaEl.textContent = parts.length ? parts.join("·") : "静音";
+    }
+    if (readEl) {
+      const langTxt = state.lang === "bi" ? "双语" : (state.lang === "zh" ? "中文" : "英文");
+      const syncTxt = state.syncScroll ? (Math.round(state.syncAnchorRatio * 100) + "%") : "不追踪";
+      readEl.textContent = `${langTxt} · ${syncTxt}`;
+    }
+    if (logicEl) {
+      if (!state.showLogic) {
+        logicEl.textContent = "关";
+      } else {
+        const cnt = [state.showBranches, state.showVars, state.showMediaNodes, state.showFlow].filter(Boolean).length;
+        logicEl.textContent = `开 ${cnt}/4`;
+      }
+    }
+    if (sublistEl) sublistEl.classList.toggle("disabled", !state.showLogic);
+    updateKeymapUI();
+  }
+
+  function switchAppMode(mode, opts = {}) {
+    closeAllMenuPopovers();
+    if (opts.recordHistory !== false && !state.isHistoryNav) {
+      syncCurrentHistoryPosition();
+    }
+    state.appMode = mode;
+    if (mode !== "reader") state.zenMode = false;
+    document.getElementById("tabReader").classList.toggle("active", mode === "reader");
+    document.getElementById("tabMusic").classList.toggle("active", mode === "music");
+    document.getElementById("readerWorkspace").classList.toggle("hidden", mode !== "reader");
+    document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
+    updateLayoutVisibility();
+
+    if (mode === "music") {
+      bgmPlayer.pause();
+      stopSfx(0);
+    } else {
+      mrPlayer.pause();
+      document.getElementById("mrPlayPause").textContent = "▶ 播放";
+      if (state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
+        tryPlayBgm();
+      }
+    }
+    if (opts.recordHistory !== false && !state.isHistoryNav) {
+      recordNavHistory(snapshotCurrentLocation());
+    }
+  }
+
+  document.getElementById("tabReader").addEventListener("click", () => switchAppMode("reader"));
+  document.getElementById("tabMusic").addEventListener("click", () => switchAppMode("music"));
+
+  document.querySelectorAll(".menu-dropdown").forEach((dd) => {
+    const trig = dd.querySelector(".menu-trigger");
+    const pop = dd.querySelector(".menu-popover");
+    if (!trig) return;
+    trig.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains("open");
+      closeAllMenuPopovers();
+      if (willOpen) {
+        dd.classList.add("open");
+        if (pop) {
+          pop.classList.remove("align-right");
+          const r = pop.getBoundingClientRect();
+          if (r.right > window.innerWidth - 10) pop.classList.add("align-right");
+        }
+      }
+    });
+    if (pop) pop.addEventListener("click", (e) => e.stopPropagation());
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".menu-dropdown")) closeAllMenuPopovers();
+  });
+  document.getElementById("btnToggleMenuBar").addEventListener("click", () => {
+    state.menuBarCollapsed = !state.menuBarCollapsed;
+    saveUserSettings();
+    closeAllMenuPopovers();
+    updateLayoutVisibility();
+  });
+  document.getElementById("selKeymap").addEventListener("change", (e) => {
+    state.keymap = KEYMAP_PRESETS[e.target.value] ? e.target.value : "halves";
+    updateKeymapUI();
+    saveUserSettings();
+  });
+
+  function snapshotCurrentLocation() {
+    if (state.appMode === "music") {
+      return { mode: "music", title: "音乐鉴赏器" };
+    }
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev) return null;
+    const dispTitle = ev.zh && ev.zh !== (ev.en || ev.rl) ? ev.zh : (ev.en || ev.rl);
+    return {
+      mode: "reader",
+      bundleId: state.bundleId,
+      evIdx: state.evIdx,
+      evNum: ev.idx,
+      nodeIdx: state.activeNodeIdx,
+      scrollTop: Math.round(scriptScroll.scrollTop || 0),
+      label: ev.rl || "",
+      title: `[${String(ev.idx).padStart(3, "0")}] ${dispTitle}`
+    };
+  }
+
+  function syncCurrentHistoryPosition() {
+    const cur = state.navHistory[state.navHistoryIdx];
+    if (!cur || cur.mode !== "reader" || state.appMode !== "reader") return;
+    if (cur.bundleId === state.bundleId && cur.evIdx === state.evIdx) {
+      cur.nodeIdx = state.activeNodeIdx;
+      cur.scrollTop = Math.round(scriptScroll.scrollTop || 0);
+    }
+  }
+
+  function updateNavHistoryButtons() {
+    const backBtn = document.getElementById("btnNavBack");
+    const fwdBtn = document.getElementById("btnNavForward");
+    if (!backBtn || !fwdBtn) return;
+    const prev = state.navHistoryIdx > 0 ? state.navHistory[state.navHistoryIdx - 1] : null;
+    const next = state.navHistoryIdx >= 0 && state.navHistoryIdx < state.navHistory.length - 1 ? state.navHistory[state.navHistoryIdx + 1] : null;
+    backBtn.disabled = !prev;
+    fwdBtn.disabled = !next;
+    backBtn.title = prev ? `返回：${prev.title}` : "暂无上一页历史";
+    fwdBtn.title = next ? `前进：${next.title}` : "暂无下一页历史";
+  }
+
+  function recordNavHistory(entry) {
+    if (state.isHistoryNav || !entry) return;
+    const cur = state.navHistory[state.navHistoryIdx];
+    if (cur && cur.mode === entry.mode) {
+      if (entry.mode === "music") {
+        updateNavHistoryButtons();
+        return;
+      }
+      if (cur.bundleId === entry.bundleId && cur.evNum === entry.evNum) {
+        updateNavHistoryButtons();
+        return;
+      }
+    }
+    if (state.navHistoryIdx < state.navHistory.length - 1) {
+      state.navHistory = state.navHistory.slice(0, state.navHistoryIdx + 1);
+    }
+    state.navHistory.push(entry);
+    if (state.navHistory.length > 100) {
+      state.navHistory.shift();
+    }
+    state.navHistoryIdx = state.navHistory.length - 1;
+    updateNavHistoryButtons();
+  }
+
+  function restoreReaderHistoryPosition(entry) {
+    if (!entry) return;
+    cancelSuppressScrollSync();
+    suppressScrollSync = true;
+    suppressScrollTimer = setTimeout(() => {
+      suppressScrollSync = false;
+      suppressScrollTimer = null;
+    }, 160);
+    if (typeof entry.nodeIdx === "number" && entry.nodeIdx >= 0) {
+      activateNode(entry.nodeIdx, "init");
+    }
+    const targetTop = Math.max(0, entry.scrollTop || 0);
+    scriptScroll.scrollTop = targetTop;
+    requestAnimationFrame(() => {
+      scriptScroll.scrollTop = targetTop;
+    });
+  }
+
+  function navigateHistory(delta) {
+    const targetIdx = state.navHistoryIdx + delta;
+    if (targetIdx < 0 || targetIdx >= state.navHistory.length) return;
+    syncCurrentHistoryPosition();
+    const entry = state.navHistory[targetIdx];
+    state.navHistoryIdx = targetIdx;
+    state.isHistoryNav = true;
+    updateNavHistoryButtons();
+
+    if (entry.mode === "music") {
+      switchAppMode("music", { recordHistory: false });
+      state.isHistoryNav = false;
+      return;
+    }
+
+    if (state.appMode !== "reader") {
+      switchAppMode("reader", { recordHistory: false });
+    }
+    if (entry.bundleId === state.bundleId && state.bundleData) {
+      selectEvent(entry.evIdx, { recordHistory: false });
+      restoreReaderHistoryPosition(entry);
+      state.isHistoryNav = false;
+    } else if (findBundleMeta(entry.bundleId)) {
+      selectBundle(entry.bundleId, entry.evNum, () => {
+        restoreReaderHistoryPosition(entry);
+        state.isHistoryNav = false;
+      }, { recordHistory: false });
+    } else {
+      state.isHistoryNav = false;
+    }
+  }
+
+  document.getElementById("btnNavBack").addEventListener("click", () => navigateHistory(-1));
+  document.getElementById("btnNavForward").addEventListener("click", () => navigateHistory(1));
+
+  function updateLayoutVisibility() {
+    const isReader = state.appMode === "reader";
+    const isZen = isReader && state.zenMode;
+    const menuBar = document.getElementById("readerMenuBar");
+    const toggleBtn = document.getElementById("btnToggleMenuBar");
+    const sideBtn = document.getElementById("btnToggleSide");
+    const exitZenBtn = document.getElementById("btnExitZen");
+    const sidebarEl = document.getElementById("sidebar");
+    const toggleZenBtn = document.getElementById("btnToggleZen");
+
+    if (menuBar) menuBar.classList.toggle("hidden", !isReader || state.menuBarCollapsed || isZen);
+    if (toggleBtn) {
+      toggleBtn.style.display = (isReader && !isZen) ? "" : "none";
+      toggleBtn.textContent = state.menuBarCollapsed ? "⚙️ 菜单栏 ▼" : "⚙️ 菜单栏 ▲";
+      toggleBtn.classList.toggle("primary", !state.menuBarCollapsed);
+    }
+    if (sideBtn) sideBtn.style.display = (isReader && !isZen) ? "" : "none";
+    if (exitZenBtn) exitZenBtn.style.display = isZen ? "" : "none";
+    if (sidebarEl) sidebarEl.classList.toggle("zen-hidden", isZen);
+    if (toggleZenBtn) {
+      toggleZenBtn.innerHTML = isZen ? "<span>🧘 退出沉浸阅读模式</span>" : "<span>🧘 进入沉浸阅读模式</span>";
+    }
+
+    cardVisual.classList.toggle("hidden", !state.showVisuals);
+    document.getElementById("selCgLang").classList.toggle("dimmed", !state.showVisuals);
+    cardAudio.classList.toggle("hidden", !state.enableMusic && !state.enableSound);
+    cardInspector.classList.toggle("hidden", !state.showLogic);
+    syncAnchorLine.classList.toggle("hidden", !state.syncScroll);
+    syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
+    const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
+    rightPane.classList.toggle("hidden", isZen || !anyRight);
+    updateMenuBadges();
+  }
+
+  function setAudioBlocked(blocked) {
+    state.audioBlocked = blocked;
+    audioNotice.classList.toggle("show", blocked && state.enableMusic && Boolean(state.currentBgmSrc));
+  }
+
+  function tryPlayBgm() {
+    if (state.appMode !== "reader" || !state.enableMusic || !state.currentBgmSrc || state.userPausedBgm) return;
+    mrPlayer.pause();
+    const p = bgmPlayer.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => setAudioBlocked(false)).catch((err) => {
+        if (err && (err.name === "NotAllowedError" || String(err).includes("interact"))) {
+          setAudioBlocked(true);
+        }
+      });
+    }
+  }
+
+  function unlockAudioOnGesture() {
+    if (state.appMode === "reader" && state.audioBlocked && state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
+      tryPlayBgm();
+    }
+  }
+  document.addEventListener("pointerdown", unlockAudioOnGesture, { passive: true });
+  document.addEventListener("keydown", unlockAudioOnGesture, { passive: true });
+  audioNotice.addEventListener("click", () => {
+    state.userPausedBgm = false;
+    tryPlayBgm();
+  });
+
+  // Image decode & LRU cache
+  const imgCache = new Map();
+  let preloadTimer = null;
+
+  function loadDecodedImage(url) {
+    if (!url) return Promise.reject(new Error("empty"));
+    if (imgCache.has(url)) {
+      const val = imgCache.get(url);
+      imgCache.delete(url);
+      imgCache.set(url, val);
+      return val;
+    }
+    const prom = new Promise((resolve, reject) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => {
+        if (typeof im.decode === "function") {
+          im.decode().then(() => resolve(url)).catch(() => resolve(url));
+        } else {
+          resolve(url);
+        }
+      };
+      im.onerror = () => reject(new Error("load failed: " + url));
+      im.src = encodeMediaUrl(url);
+    }).catch((err) => {
+      imgCache.delete(url);
+      throw err;
+    });
+
+    imgCache.set(url, prom);
+    if (imgCache.size > 48) {
+      imgCache.delete(imgCache.keys().next().value);
+    }
+    return prom;
+  }
+
+  function preloadUpcomingVisuals(ev, fromIdx) {
+    if (!state.showVisuals || !ev || !ev.nodes) return;
+    if (preloadTimer) clearTimeout(preloadTimer);
+    preloadTimer = setTimeout(() => {
+      const queued = new Set();
+      let count = 0;
+      for (let i = Math.max(0, fromIdx + 1); i < ev.nodes.length && count < 5; i++) {
+        const n = ev.nodes[i];
+        if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
+        if ((n.k === "scene" || n.k === "show") && !n.vid) {
+          const cand = (state.cgLang === "zh" && n.tl) ? n.tl : n.src;
+          if (cand && !queued.has(cand)) {
+            queued.add(cand);
+            count++;
+            loadDecodedImage(cand).catch(() => {});
+          }
+        }
+      }
+    }, 65);
+  }
+
+  // ==================== Character Avatar Picker & Reading Progress ====================
+  const PROGRESS_KEY = "lil_reading_progress_v1";
+  let saveProgressTimer = null;
+
+  function charThumbUrl(charKey, variant = 1) {
+    return encodeMediaUrl("../game/images/" + String(charKey || "").toLowerCase() + "thumb" + variant + ".png");
+  }
+
+  function getCharKeyFromBundle(bundleMeta) {
+    if (!bundleMeta || bundleMeta.sec !== "03_Character_Routes") return "";
+    const parts = String(bundleMeta.slug || "").split("_");
+    return parts.length > 1 ? parts.slice(1).join("_").toLowerCase() : "";
+  }
+
+  function getCharDisplayName(charKey) {
+    if (!charKey) return "";
+    return charKey.charAt(0).toUpperCase() + charKey.slice(1);
+  }
+
+  function setCharGridOpen(open) {
+    state.charGridOpen = open;
+    const panel = document.getElementById("charGridPanel");
+    const txt = document.getElementById("charPickerToggleText");
+    if (panel) panel.classList.toggle("open", open);
+    if (txt) txt.textContent = open ? "收起 ▴" : "切换角色 ▾";
+  }
+
+  function renderCharacterPicker(sec, activeBundleId) {
+    const isCharSec = sec && sec.id === "03_Character_Routes";
+    const wrap = document.getElementById("charPickerWrap");
+    wrap.classList.toggle("show", isCharSec);
+    selBundle.style.display = isCharSec ? "none" : "";
+
+    const evAvatar = document.getElementById("evCharAvatar");
+    if (!isCharSec) {
+      evAvatar.classList.remove("show");
+      return;
+    }
+
+    const activeB = sec.bundles.find((b) => b.id === activeBundleId) || sec.bundles[0];
+    const activeKey = getCharKeyFromBundle(activeB);
+    if (activeKey) {
+      const dispName = getCharDisplayName(activeKey);
+      const col = readableSpeakerColor(CAT.char_colors[dispName], dispName);
+      document.getElementById("charSelectedImg").src = charThumbUrl(activeKey, 1);
+      const nameEl = document.getElementById("charSelectedName");
+      nameEl.textContent = activeB.title;
+      nameEl.style.color = col;
+      document.getElementById("charSelectedSub").textContent = `${activeB.events.length} 个事件 · 点击切换角色`;
+      evAvatar.src = charThumbUrl(activeKey, 1);
+      evAvatar.classList.add("show");
+    }
+
+    const panel = document.getElementById("charGridPanel");
+    const mainBundles = sec.bundles.filter((b) => b.title.includes("主要角色"));
+    const sideBundles = sec.bundles.filter((b) => !b.title.includes("主要角色"));
+
+    function buildGroupHtml(label, list) {
+      if (!list.length) return "";
+      const cards = list.map((b) => {
+        const ck = getCharKeyFromBundle(b);
+        const cname = getCharDisplayName(ck);
+        const col = readableSpeakerColor(CAT.char_colors[cname], cname);
+        const isAct = b.id === activeBundleId;
+        return `<div class="char-card${isAct ? " active" : ""}" data-bid="${escHtml(b.id)}" data-ck="${escHtml(ck)}" title="${escHtml(b.title)} (${b.events.length}事件)">` +
+          `<img src="${charThumbUrl(ck, 1)}" loading="lazy" alt="${escHtml(cname)}" />` +
+          `<div class="char-card-name" style="color:${escHtml(col)}">${escHtml(cname)}</div>` +
+          `</div>`;
+      }).join("");
+      return `<div class="char-group-title">${escHtml(label)} (${list.length})</div><div class="char-grid">${cards}</div>`;
+    }
+
+    panel.innerHTML = buildGroupHtml("主要角色", mainBundles) + buildGroupHtml("次要角色", sideBundles);
+    panel.querySelectorAll(".char-card").forEach((card) => {
+      const ck = card.dataset.ck;
+      const img = card.querySelector("img");
+      card.addEventListener("mouseenter", () => {
+        img.onerror = () => { img.src = charThumbUrl(ck, 1); };
+        img.src = charThumbUrl(ck, 2);
+      });
+      card.addEventListener("mouseleave", () => {
+        img.src = charThumbUrl(ck, 1);
+      });
+      card.addEventListener("click", () => {
+        state.jumpCarryBgm = null;
+        setCharGridOpen(false);
+        selectBundle(card.dataset.bid);
+      });
+    });
+  }
+
+  document.getElementById("charSelectedBar").addEventListener("click", () => {
+    setCharGridOpen(!state.charGridOpen);
+  });
+
+  function loadSavedProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      if (!obj || !obj.bundleId || !findBundleMeta(obj.bundleId)) return null;
+      return obj;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveReadingProgressNow() {
+    if (!state.canSaveProgress || !state.bundleData || !state.bundleId) return;
+    const found = findBundleMeta(state.bundleId);
+    const ev = state.bundleData.events[state.evIdx];
+    if (!found || !ev) return;
+
+    const nodes = ev.nodes || [];
+    let ni = state.activeNodeIdx;
+    let snippetNode = (ni >= 0 && ni < nodes.length) ? nodes[ni] : null;
+    if (!snippetNode || (snippetNode.k !== "say" && snippetNode.k !== "choice")) {
+      const start = Math.max(0, ni);
+      for (let i = start; i < nodes.length; i++) {
+        if (nodes[i].k === "say" || nodes[i].k === "choice") {
+          snippetNode = nodes[i];
+          break;
+        }
+      }
+    }
+
+    const evTitle = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.en || ev.rl);
+    const rawText = snippetNode ? (snippetNode.zh || snippetNode.en || snippetNode.c || "") : "";
+    const snippet = rawText.length > 64 ? rawText.slice(0, 64) + "…" : rawText;
+
+    const payload = {
+      bundleId: state.bundleId,
+      bundleTitle: found.b.title,
+      evIdx: state.evIdx,
+      evNum: ev.idx,
+      evTitle,
+      rootLabel: ev.rl,
+      nodeIdx: state.activeNodeIdx,
+      scrollTop: Math.round(scriptScroll.scrollTop || 0),
+      lineNo: snippetNode ? snippetNode.ln : (ev.ln || 0),
+      speaker: snippetNode && snippetNode.si ? snippetNode.sp : "",
+      snippet,
+      updatedAt: Date.now(),
+    };
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+
+  function scheduleSaveProgress() {
+    if (!state.canSaveProgress) return;
+    if (saveProgressTimer) clearTimeout(saveProgressTimer);
+    saveProgressTimer = setTimeout(() => {
+      saveProgressTimer = null;
+      saveReadingProgressNow();
+    }, 320);
+  }
+
+  window.addEventListener("pagehide", saveReadingProgressNow);
+  window.addEventListener("beforeunload", saveReadingProgressNow);
+
+  function expandAncestorBranchesForNode(ev, targetIdx) {
+    if (!ev || !ev.nodes || targetIdx < 0 || targetIdx >= ev.nodes.length) return;
+    const targetDepth = ev.nodes[targetIdx].dp || 0;
+    if (targetDepth <= 0) return;
+    let neededDepth = targetDepth;
+    for (let i = targetIdx - 1; i >= 0 && neededDepth > 0; i--) {
+      const n = ev.nodes[i];
+      if (n.k === "sublabel") break;
+      const d = n.dp || 0;
+      if ((n.k === "branch_open" || n.k === "choice") && d < neededDepth) {
+        state.expandedBranches.add(i);
+        neededDepth = d;
+      }
+    }
+  }
+
+  function showResumeModalIfNeeded(saved) {
+    const firstBundleId = CAT.sections[0] && CAT.sections[0].bundles[0] ? CAT.sections[0].bundles[0].id : "";
+    const hasMeaningful = Boolean(
+      saved && (
+        saved.bundleId !== firstBundleId ||
+        (saved.evIdx || 0) > 0 ||
+        (saved.nodeIdx || 0) > 0 ||
+        (saved.scrollTop || 0) > 100
+      )
+    );
+
+    if (!hasMeaningful) {
+      state.canSaveProgress = true;
+      return;
+    }
+
+    const dt = saved.updatedAt ? new Date(saved.updatedAt).toLocaleString("zh-CN", { hour12: false }) : "";
+    const lineTag = saved.lineNo ? `L${saved.lineNo}` : "";
+    const spTag = saved.speaker ? `<strong>${escHtml(saved.speaker)}：</strong>` : "";
+    document.getElementById("resumeInfo").innerHTML =
+      `<div><strong>分册：</strong>${escHtml(saved.bundleTitle)}</div>` +
+      `<div><strong>事件：</strong>[${String(saved.evNum).padStart(3, "0")}] ${escHtml(saved.evTitle)} <span class="mono" style="color:var(--muted)">(${escHtml(saved.rootLabel)} ${lineTag})</span></div>` +
+      (dt ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">上次阅读时间：${escHtml(dt)}</div>` : "") +
+      (saved.snippet ? `<div class="resume-snippet">${spTag}${escHtml(saved.snippet)}</div>` : "");
+
+    const modal = document.getElementById("resumeModal");
+    modal.classList.add("open");
+
+    function closeAndStartFresh() {
+      modal.classList.remove("open");
+      state.canSaveProgress = true;
+    }
+
+    document.getElementById("btnResumeRestart").onclick = closeAndStartFresh;
+    document.getElementById("btnResumeGo").onclick = () => {
+      modal.classList.remove("open");
+      setCharGridOpen(false);
+      selectBundle(saved.bundleId, saved.evNum, (data) => {
+        const ev = data.events[state.evIdx];
+        if (ev && saved.nodeIdx >= 0 && saved.nodeIdx < (ev.nodes ? ev.nodes.length : 0)) {
+          expandAncestorBranchesForNode(ev, saved.nodeIdx);
+          renderCurrentEvent();
+          const row = scriptScroll.querySelector(`.node-row[data-ni="${saved.nodeIdx}"]`);
+          if (row && row.offsetParent !== null) {
+            row.scrollIntoView({ block: "center" });
+          } else if (saved.scrollTop > 0) {
+            scriptScroll.scrollTop = saved.scrollTop;
+          }
+          activateNode(saved.nodeIdx, "init");
+        } else if (saved.scrollTop > 0) {
+          scriptScroll.scrollTop = saved.scrollTop;
+        }
+        state.canSaveProgress = true;
+        scheduleSaveProgress();
+      });
+    };
+
+    const onEsc = (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) {
+        document.removeEventListener("keydown", onEsc);
+        closeAndStartFresh();
+      }
+    };
+    document.addEventListener("keydown", onEsc);
+  }
+
+  // Populate section selector
+  CAT.sections.forEach((sec, i) => {
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = sec.title;
+    selSection.appendChild(opt);
+  });
+
+  function populateBundles(secIdx, targetBundleId = null, targetEvNum = null, openCharGrid = false) {
+    state.secIdx = secIdx;
+    selSection.value = secIdx;
+    const sec = CAT.sections[secIdx];
+    selBundle.innerHTML = "";
+    sec.bundles.forEach((b) => {
+      const opt = document.createElement("option");
+      opt.value = b.id;
+      opt.textContent = `${b.title} (${b.events.length})`;
+      selBundle.appendChild(opt);
+    });
+    const chosen = targetBundleId
+      ? sec.bundles.find((b) => b.id === targetBundleId) || sec.bundles[0]
+      : sec.bundles[0];
+    setCharGridOpen(sec.id === "03_Character_Routes" && openCharGrid);
+    if (chosen) selectBundle(chosen.id, targetEvNum);
+  }
+
+  function findBundleMeta(bundleId) {
+    for (let si = 0; si < CAT.sections.length; si++) {
+      const b = CAT.sections[si].bundles.find((x) => x.id === bundleId);
+      if (b) return { si, b };
+    }
+    return null;
+  }
+
+  function selectBundle(bundleId, targetEvNum = null, onLoaded = null, opts = {}) {
+    const found = findBundleMeta(bundleId);
+    if (!found) return;
+    if (opts.recordHistory !== false && !state.isHistoryNav) {
+      syncCurrentHistoryPosition();
+    }
+    if (found.si !== Number(selSection.value)) {
+      state.secIdx = found.si;
+      selSection.value = found.si;
+      selBundle.innerHTML = "";
+      CAT.sections[found.si].bundles.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = `${b.title} (${b.events.length})`;
+        selBundle.appendChild(opt);
+      });
+    }
+    state.bundleId = bundleId;
+    selBundle.value = bundleId;
+    renderCharacterPicker(CAT.sections[found.si], bundleId);
+    evTitleEl.textContent = "正在加载分册数据...";
+    loadBundle(found.b, (data) => {
+      state.bundleData = data;
+      renderEventList(found.b);
+      let idxInArr = 0;
+      if (targetEvNum !== null) {
+        const k = data.events.findIndex((e) => e.idx === targetEvNum);
+        if (k >= 0) idxInArr = k;
+      }
+      selectEvent(idxInArr, opts);
+      if (typeof onLoaded === "function") onLoaded(data);
+    });
+  }
+
+  function renderEventList(bundleMeta) {
+    const q = inpSearch.value.trim().toLowerCase();
+    eventListEl.innerHTML = "";
+    bundleMeta.events.forEach((ev, i) => {
+      const titleZh = ev.zh || "";
+      const titleEn = ev.en || ev.rl;
+      if (q && !`${titleZh} ${titleEn} ${ev.rl}`.toLowerCase().includes(q)) return;
+      const div = document.createElement("div");
+      div.className = "ev-item" + (i === state.evIdx ? " active" : "");
+      div.dataset.arrIdx = i;
+      const disp = titleZh && titleZh !== titleEn ? `${titleZh} / ${titleEn}` : titleEn;
+      const starHtml = isEventBookmarked(bundleMeta.id, ev.idx) ? `<span class="ev-star" title="已收藏">★</span>` : "";
+      div.innerHTML = `
+        <div class="ev-title">${starHtml}[${String(ev.idx).padStart(3, "0")}] ${escHtml(disp)}</div>
+        <div class="ev-sub">
+          <span class="mono">${escHtml(ev.rl)}</span>
+          <span>${ev.xr ? "跨区引用" : `${ev.sc}句 · ${ev.lc}逻辑`}</span>
+        </div>
+      `;
+      div.addEventListener("click", () => {
+        state.jumpCarryBgm = null;
+        selectEvent(i);
+      });
+      eventListEl.appendChild(div);
+    });
+  }
+
+  function selectEvent(arrIdx, opts = {}) {
+    if (!state.bundleData || !state.bundleData.events.length) return;
+    if (opts.recordHistory !== false && !state.isHistoryNav) {
+      syncCurrentHistoryPosition();
+    }
+    if (arrIdx < 0) arrIdx = 0;
+    if (arrIdx >= state.bundleData.events.length) arrIdx = state.bundleData.events.length - 1;
+    state.evIdx = arrIdx;
+    state.activeNodeIdx = -1;
+    state.prevNodeIdx = -1;
+    state.expandedBranches.clear();
+    state.playedSfxIndices.clear();
+    stopSfx(0);
+
+    Array.from(eventListEl.children).forEach((el) => {
+      el.classList.toggle("active", Number(el.dataset.arrIdx) === arrIdx);
+    });
+
+    renderCurrentEvent();
+    scriptScroll.scrollTop = 0;
+    applyMediaUpTo(-1, "init");
+    updateInspector(-1);
+    updateBookmarkUi();
+    scheduleSaveProgress();
+    if (opts.recordHistory !== false && !state.isHistoryNav && state.appMode === "reader") {
+      recordNavHistory(snapshotCurrentLocation());
+    }
+  }
+
+  function nodeVisible(n) {
+    if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) return false;
+    if (n.k === "sublabel") return true;
+    if (n.k === "say" || n.k === "choice") return true;
+    if (!state.showLogic) return false;
+    if (n.k === "branch_open") return state.showBranches;
+    if (n.k === "var_change" || n.k === "python_block") return state.showVars;
+    if (n.k === "scene" || n.k === "show" || n.k === "hide" || n.k === "audio") return state.showMediaNodes;
+    if (n.k === "jump" || n.k === "call" || n.k === "return" || n.k === "menu_open") return state.showFlow;
+    return true;
+  }
+
+  // Build collapsible branch tree when logic branches are shown
+  function buildBranchTree(nodes) {
+    const rootItems = [];
+    const stack = [{ depth: -1, list: rootItems }];
+
+    nodes.forEach((n, ni) => {
+      const dp = n.dp || 0;
+      if (n.k === "sublabel") {
+        while (stack.length > 1) stack.pop();
+        stack[0].list.push({ ni, n, children: null });
+        return;
+      }
+      while (stack.length > 1 && dp <= stack[stack.length - 1].depth) {
+        stack.pop();
+      }
+      if (!nodeVisible(n)) return;
+
+      const isCollapsibleBranch = n.k === "branch_open" || n.k === "choice";
+      if (isCollapsibleBranch) {
+        const item = { ni, n, children: [] };
+        stack[stack.length - 1].list.push(item);
+        stack.push({ depth: dp, list: item.children });
+      } else {
+        stack[stack.length - 1].list.push({ ni, n, children: null });
+      }
+    });
+    return rootItems;
+  }
+
+  function countDescendants(items) {
+    let c = 0;
+    for (const it of items) {
+      c += 1;
+      if (it.children && it.children.length) c += countDescendants(it.children);
+    }
+    return c;
+  }
+
+  function renderSingleNodeHtml(n, ni, childCount = 0) {
+    if (n.k === "sublabel") {
+      return `<div class="sublabel-divider">↳ 子标签 <span class="mono">${escHtml(n.lb)}</span> (L${n.ln})</div>`;
+    }
+
+    const indentPx = Math.min(n.dp || 0, 8) * 18;
+    const guideCls = (n.dp || 0) > 0 ? " node-depth-guide" : "";
+    let bBadge = "";
+    if (n.bb === "bonus_true") bBadge = `<span class="badge b-true">完整版 bonus=True</span>`;
+    else if (n.bb === "bonus_false") bBadge = `<span class="badge b-false">和谐版 bonus=False</span>`;
+
+    const lineBadge = `<span class="node-line-num mono">L${n.ln}</span>`;
+    const isExp = state.expandedBranches.has(ni);
+    const caretHtml = childCount > 0 ? `<span class="branch-caret">${isExp ? "▼" : "▶"}</span>` : "";
+    const countPill = childCount > 0 ? `<span class="branch-count-pill">${isExp ? "收起" : "展开"} ${childCount} 条</span>` : "";
+
+    if (n.k === "say") {
+      const col = readableSpeakerColor(CAT.char_colors[n.sp], n.sp);
+      const spHtml = n.si ? `<span class="speaker-name" style="color:${escHtml(col)}">${escHtml(n.sp)}：</span>` : "";
+      let textHtml = "";
+      if (state.lang === "bi") {
+        const zh = n.zh || n.en;
+        textHtml = `<div class="zh-line">${bBadge}${spHtml}${formatRenpyText(zh)}</div>` +
+          (n.zh && n.zh !== n.en ? `<div class="en-line">${formatRenpyText(n.en)}</div>` : "");
+      } else if (state.lang === "zh") {
+        textHtml = `<div class="zh-line">${bBadge}${spHtml}${formatRenpyText(n.zh || n.en)}</div>`;
+      } else {
+        textHtml = `<div class="zh-line">${bBadge}${spHtml}${formatRenpyText(n.en)}</div>`;
+      }
+      return `<div class="node-row${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">${lineBadge}${textHtml}</div>`;
+    }
+
+    if (n.k === "choice") {
+      const cd = n.cd ? `<span class="badge b-cond">if ${escHtml(n.cd)}</span>` : "";
+      const zh = n.zh || n.en;
+      const cls = childCount > 0 ? "branch-toggle" : "";
+      let textHtml = "";
+      if (state.lang === "bi") {
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>` +
+          (n.zh && n.zh !== n.en ? `<div class="en-line">${formatRenpyText(n.en)}</div>` : "");
+      } else if (state.lang === "zh") {
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>`;
+      } else {
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">Choice</span>${cd}${formatRenpyText(n.en)}${countPill}</div>`;
+      }
+      return `<div class="node-row choice-box ${cls}${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">${lineBadge}${textHtml}</div>`;
+    }
+
+    if (n.k === "branch_open") {
+      const bCls = `bkind-${n.bk || "cond"}`;
+      const cls = childCount > 0 ? "branch-toggle" : "";
+      return `<div class="node-row logic-branch ${bCls} ${cls}${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}${caretHtml}${bBadge}<span class="badge b-cond">🔀 ${(n.bw || "if").toUpperCase()}</span><code class="mono">${escHtml(n.c)}</code>${countPill}` +
+        `</div>`;
+    }
+
+    if (n.k === "var_change") {
+      const icon = n.vk === "assign" ? "🔧 变量" : "⚙️ 指令";
+      return `<div class="node-row logic-var${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}${bBadge}<span class="badge b-var">${icon}</span><code class="mono">${escHtml(n.c)}</code></div>`;
+    }
+
+    if (n.k === "python_block") {
+      return `<div class="node-row logic-var${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}${bBadge}<span class="badge b-var">🐍 Python 块</span><pre class="py-pre mono">${escHtml(n.c)}</pre></div>`;
+    }
+
+    if (n.k === "menu_open") {
+      return `<div class="node-row logic-flow${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}<span class="badge b-flow">📋 MENU</span><code class="mono">${escHtml(n.c)}</code></div>`;
+    }
+
+    if (n.k === "scene" || n.k === "show" || n.k === "hide") {
+      const ic = n.k === "scene" ? "🖼️ scene" : (n.k === "show" ? "👤 show" : "👻 hide");
+      const tlTag = n.tl ? ` <span class="badge b-true">中文CG</span>` : "";
+      const vidTag = n.vid ? ` <span class="badge b-cond">动画</span>` : "";
+      return `<div class="node-row logic-media${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}<span class="badge b-media">${ic}</span><code class="mono">${escHtml(n.tg)}</code>${tlTag}${vidTag}</div>`;
+    }
+
+    if (n.k === "audio") {
+      const ic = n.ac === "stop" ? "🔇 停止" : (n.ch === "music" ? "🎵 音乐" : "🔊 音效");
+      return `<div class="node-row logic-media${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}<span class="badge b-media">${ic}</span><code class="mono">${escHtml(n.c)}</code></div>`;
+    }
+
+    if (n.k === "jump" || n.k === "call" || n.k === "return") {
+      if (n.k === "return") {
+        return `<div class="node-row logic-flow${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+          `${lineBadge}<span class="badge b-flow">↩️ RETURN</span></div>`;
+      }
+      const canJump = Boolean(CAT.label_index[n.tg]);
+      const link = canJump
+        ? `<span class="jump-link mono" data-jump="${escHtml(n.tg)}">${escHtml(n.tg)}</span>`
+        : `<code class="mono">${escHtml(n.tg)}</code>`;
+      return `<div class="node-row logic-flow${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}<span class="badge b-flow">↪️ ${n.k.toUpperCase()}</span>${link}</div>`;
+    }
+    return "";
+  }
+
+  function renderTreeItems(items) {
+    let html = "";
+    for (const it of items) {
+      if (it.children !== null && it.children.length > 0) {
+        const totalDesc = countDescendants(it.children);
+        const isExp = state.expandedBranches.has(it.ni);
+        html += `<div class="branch-group" data-group-ni="${it.ni}">`;
+        html += renderSingleNodeHtml(it.n, it.ni, totalDesc);
+        html += `<div class="branch-children${isExp ? "" : " collapsed"}">`;
+        html += renderTreeItems(it.children);
+        html += `</div></div>`;
+      } else {
+        html += renderSingleNodeHtml(it.n, it.ni, 0);
+      }
+    }
+    return html;
+  }
+
+  function renderCurrentEvent() {
+    const ev = state.bundleData.events[state.evIdx];
+    const titleDisp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : ev.en;
+    evTitleEl.textContent = `[${String(ev.idx).padStart(3, "0")}] ${titleDisp}`;
+
+    if (ev.xr) {
+      evMetaEl.innerHTML = `根标签: <span class="mono">${escHtml(ev.rl)}</span>`;
+      scriptScroll.innerHTML = `
+        <div class="node-row logic-flow" style="padding:14px;">
+          ※ 本事件已收录在 <strong>${escHtml(ev.xr)}</strong>，
+          <span class="jump-link" data-jump="${escHtml(ev.rl)}">点击直接跳转至原收录位置 (${escHtml(ev.rl)})</span>
+        </div>`;
+      bindJumpLinks();
+      return;
+    }
+
+    const lbs = (ev.lbs || []).join(", ");
+    evMetaEl.innerHTML = `来源: <span class="mono">${escHtml(ev.sf || "")}</span> (L${ev.ln || 0}) | 标签: <span class="mono">${escHtml(lbs)}</span>`;
+
+    const useBranchTree = state.showLogic && state.showBranches;
+    let html = "";
+    if (useBranchTree) {
+      const tree = buildBranchTree(ev.nodes);
+      html = renderTreeItems(tree);
+    } else {
+      ev.nodes.forEach((n, ni) => {
+        if (!nodeVisible(n)) return;
+        html += renderSingleNodeHtml(n, ni, 0);
+      });
+    }
+
+    scriptScroll.innerHTML = html || `<div style="color:var(--muted);padding:20px;">当前过滤条件下无内容显示。</div>`;
+
+    scriptScroll.querySelectorAll(".node-row[data-ni]").forEach((row) => {
+      row.addEventListener("click", (e) => {
+        if (e.target.classList.contains("jump-link")) return;
+        const ni = Number(row.dataset.ni);
+        if (row.classList.contains("branch-toggle")) {
+          if (state.expandedBranches.has(ni)) state.expandedBranches.delete(ni);
+          else state.expandedBranches.add(ni);
+          const group = row.closest(".branch-group");
+          if (group) {
+            const ch = group.querySelector(":scope > .branch-children");
+            const caret = row.querySelector(".branch-caret");
+            const pill = row.querySelector(".branch-count-pill");
+            const expNow = state.expandedBranches.has(ni);
+            if (ch) ch.classList.toggle("collapsed", !expNow);
+            if (caret) caret.textContent = expNow ? "▼" : "▶";
+            if (pill) pill.textContent = pill.textContent.replace(/^(展开|收起)/, expNow ? "收起" : "展开");
+          }
+        }
+        activateNode(ni, "click");
+      });
+    });
+    bindJumpLinks();
+  }
+
+  document.getElementById("btnExpandAllBranches").addEventListener("click", () => {
+    const ev = state.bundleData && state.bundleData.events[state.evIdx];
+    if (!ev || !ev.nodes) return;
+    ev.nodes.forEach((n, ni) => {
+      if (n.k === "branch_open" || n.k === "choice") state.expandedBranches.add(ni);
+    });
+    renderCurrentEvent();
+  });
+
+  document.getElementById("btnCollapseAllBranches").addEventListener("click", () => {
+    state.expandedBranches.clear();
+    renderCurrentEvent();
+  });
+
+  function bindJumpLinks() {
+    scriptScroll.querySelectorAll(".jump-link[data-jump]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.jumpCarryBgm = state.currentBgmSrc
+          ? { src: state.currentBgmSrc, file: state.currentBgmName, inherited: true }
+          : null;
+        jumpToLabel(el.dataset.jump);
+      });
+    });
+  }
+
+  function jumpToLabel(labelName) {
+    const loc = CAT.label_index[labelName];
+    if (!loc) {
+      alert("未在已提取目录中找到标签: " + labelName);
+      return;
+    }
+    selectBundle(loc[0], loc[1]);
+  }
+
+  function pickVisualCandidates(node, variantIdx = 0) {
+    if (!node) return { primary: "", fallback: "", isVideo: false, color: "", isZhCg: false };
+    if (node.vars && node.vars.length && variantIdx >= 0 && variantIdx < node.vars.length) {
+      const v = node.vars[variantIdx];
+      return { primary: v.src, fallback: "", isVideo: Boolean(v.is_video), color: "", isZhCg: false };
+    }
+    if (state.cgLang === "zh" && node.tl) {
+      return { primary: node.tl, fallback: node.src || "", isVideo: false, color: "", isZhCg: true };
+    }
+    return { primary: node.src || "", fallback: "", isVideo: Boolean(node.vid), color: node.col || "", isZhCg: false };
+  }
+
+  function setStageStatus(msg) {
+    if (!msg) {
+      stageStatus.style.display = "none";
+      stageStatus.textContent = "";
+    } else {
+      stageStatus.style.display = "block";
+      stageStatus.textContent = msg;
+    }
+  }
+
+  function applyImageLayer(imgEl, cand, seqToken, onReady) {
+    if (!cand.primary) {
+      imgEl.style.display = "none";
+      onReady(false, false);
+      return;
+    }
+    setStageStatus("加载中...");
+    loadDecodedImage(cand.primary)
+      .then((okUrl) => {
+        if (seqToken !== state.stageRenderSeq) return;
+        imgEl.src = encodeMediaUrl(okUrl);
+        imgEl.style.display = "block";
+        setStageStatus("");
+        onReady(true, cand.isZhCg);
+      })
+      .catch(() => {
+        if (seqToken !== state.stageRenderSeq) return;
+        if (cand.fallback) {
+          loadDecodedImage(cand.fallback)
+            .then((fbUrl) => {
+              if (seqToken !== state.stageRenderSeq) return;
+              imgEl.src = encodeMediaUrl(fbUrl);
+              imgEl.style.display = "block";
+              setStageStatus("");
+              onReady(true, false);
+            })
+            .catch(() => {
+              if (seqToken !== state.stageRenderSeq) return;
+              imgEl.style.display = "none";
+              setStageStatus("加载失败");
+              onReady(false, false);
+            });
+        } else {
+          imgEl.style.display = "none";
+          setStageStatus("加载失败");
+          onReady(false, false);
+        }
+      });
+  }
+
+  function renderStage(sceneNode, showNode, variantIdx = 0) {
+    const seqToken = ++state.stageRenderSeq;
+    const emptyEl = document.getElementById("stageEmpty");
+    const bgColEl = document.getElementById("stageBgColor");
+    const scImg = document.getElementById("stageSceneImg");
+    const scVid = document.getElementById("stageSceneVid");
+    const shImg = document.getElementById("stageShowImg");
+    const shVid = document.getElementById("stageShowVid");
+    const labelEl = document.getElementById("stageLabel");
+    const badgeEl = document.getElementById("stageCgBadge");
+
+    const activeVarNode = (showNode && showNode.vars && showNode.vars.length)
+      ? showNode
+      : ((sceneNode && sceneNode.vars && sceneNode.vars.length) ? sceneNode : null);
+
+    if (activeVarNode) {
+      selVariant.style.display = "inline-block";
+      if (selVariant.dataset.tag !== activeVarNode.tg) {
+        selVariant.dataset.tag = activeVarNode.tg;
+        selVariant.innerHTML = "";
+        activeVarNode.vars.forEach((v, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = v.cond;
+          selVariant.appendChild(opt);
+        });
+      }
+      variantIdx = Number(selVariant.value || 0);
+    } else {
+      selVariant.style.display = "none";
+      selVariant.dataset.tag = "";
+    }
+
+    const scCand = pickVisualCandidates(sceneNode, activeVarNode === sceneNode ? variantIdx : 0);
+    const shCand = pickVisualCandidates(showNode, activeVarNode === showNode ? variantIdx : 0);
+
+    let hasAnySync = false;
+    badgeEl.textContent = state.cgLang === "zh" ? "中文 CG 模式" : "英文 CG 模式";
+
+    if (scCand.color) {
+      scImg.style.display = "none";
+      scVid.pause(); scVid.style.display = "none";
+      bgColEl.style.background = scCand.color;
+      bgColEl.style.display = "block";
+      setStageStatus("");
+      hasAnySync = true;
+    } else if (scCand.primary) {
+      bgColEl.style.display = "none";
+      if (scCand.isVideo) {
+        scImg.style.display = "none";
+        const enc = encodeMediaUrl(scCand.primary);
+        if (scVid.getAttribute("src") !== enc) scVid.setAttribute("src", enc);
+        scVid.style.display = "block";
+        scVid.play().catch(() => {});
+        setStageStatus("");
+        hasAnySync = true;
+      } else {
+        scVid.pause(); scVid.style.display = "none";
+        hasAnySync = true;
+        applyImageLayer(scImg, scCand, seqToken, (ok, usedZh) => {
+          if (seqToken !== state.stageRenderSeq) return;
+          if (!ok && !shCand.primary) emptyEl.style.display = "block";
+          if (ok) badgeEl.textContent = usedZh ? "[中文汉化CG]" : (state.cgLang === "zh" ? "[无汉化图·显示英文CG]" : "[英文原版CG]");
+        });
+      }
+    } else {
+      bgColEl.style.display = "none";
+      scImg.style.display = "none";
+      scVid.pause(); scVid.style.display = "none";
+    }
+
+    if (shCand.primary) {
+      if (shCand.isVideo) {
+        shImg.style.display = "none";
+        const enc = encodeMediaUrl(shCand.primary);
+        if (shVid.getAttribute("src") !== enc) shVid.setAttribute("src", enc);
+        shVid.style.display = "block";
+        shVid.play().catch(() => {});
+        hasAnySync = true;
+      } else {
+        shVid.pause(); shVid.style.display = "none";
+        hasAnySync = true;
+        applyImageLayer(shImg, shCand, seqToken, () => {});
+      }
+    } else {
+      shImg.style.display = "none";
+      shVid.pause(); shVid.style.display = "none";
+    }
+
+    if (!hasAnySync) setStageStatus("");
+    emptyEl.style.display = hasAnySync ? "none" : "block";
+    const descParts = [];
+    if (sceneNode) descParts.push(`scene: ${sceneNode.tg}`);
+    if (showNode) descParts.push(`show: ${showNode.tg}`);
+    labelEl.textContent = descParts.join("  |  ") || "无画面";
+    state.lastStageNode = { sceneNode, showNode };
+  }
+
+  function parseFadeoutMs(cmdStr) {
+    if (!cmdStr) return 0;
+    const m = /\bfadeout\s+([0-9]+(?:\.[0-9]+)?)/i.exec(cmdStr);
+    return m ? Math.round(Number(m[1]) * 1000) : 0;
+  }
+
+  function setSfxStopBtnEnabled(enabled) {
+    const btn = document.getElementById("btnSfxStop");
+    if (btn) btn.disabled = !enabled;
+  }
+
+  function stopSfx(fadeMs = 0) {
+    if (state.sfxBurstTimer) {
+      clearTimeout(state.sfxBurstTimer);
+      state.sfxBurstTimer = null;
+    }
+    if (state.sfxFadeTimer) {
+      clearInterval(state.sfxFadeTimer);
+      state.sfxFadeTimer = null;
+    }
+    state.activeSfxPlayIdx = -1;
+
+    const baseVol = state.sfxVolume;
+    if (fadeMs > 0 && !sfxPlayer.paused && sfxPlayer.volume > 0.01) {
+      const dur = Math.min(fadeMs, 800);
+      const startVol = sfxPlayer.volume;
+      const startTs = performance.now();
+      state.sfxFadeTimer = setInterval(() => {
+        const elapsed = performance.now() - startTs;
+        const ratio = Math.max(0, 1 - elapsed / dur);
+        sfxPlayer.volume = startVol * ratio;
+        if (ratio <= 0) {
+          clearInterval(state.sfxFadeTimer);
+          state.sfxFadeTimer = null;
+          sfxPlayer.pause();
+          sfxPlayer.currentTime = 0;
+          sfxPlayer.volume = baseVol;
+          setSfxStopBtnEnabled(false);
+        }
+      }, 30);
+    } else {
+      sfxPlayer.pause();
+      sfxPlayer.currentTime = 0;
+      sfxPlayer.volume = baseVol;
+      setSfxStopBtnEnabled(false);
+    }
+  }
+
+  sfxPlayer.loop = false;
+  sfxPlayer.addEventListener("ended", () => {
+    state.activeSfxPlayIdx = -1;
+    if (state.sfxBurstTimer) { clearTimeout(state.sfxBurstTimer); state.sfxBurstTimer = null; }
+    setSfxStopBtnEnabled(false);
+  });
+  sfxPlayer.addEventListener("pause", () => {
+    if (!state.sfxFadeTimer) setSfxStopBtnEnabled(false);
+  });
+
+  function blockContainsMusicStop(block) {
+    let lastMusicAc = "";
+    const walk = (container) => {
+      for (const ch of container.children) {
+        if (ch.kind === "leaf") {
+          if (ch.n.k === "audio" && ch.n.ch === "music") {
+            lastMusicAc = ch.n.ac || (ch.n.src ? "play" : "");
+          }
+        } else {
+          walk(ch);
+        }
+      }
+    };
+    walk(block);
+    return lastMusicAc === "stop";
+  }
+
+  function getEffectiveExecutionIndices(ev, limit) {
+    if (!ev || !ev.nodes || limit < 0) return [];
+    const maxIdx = Math.min(limit, ev.nodes.length - 1);
+    const root = { kind: "root", dp: -1, children: [], containsTarget: true, isTerminating: false };
+    const stack = [root];
+    let nextChainId = 1;
+
+    for (let i = 0; i <= maxIdx; i++) {
+      const n = ev.nodes[i];
+      if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
+
+      const dp = n.dp || 0;
+      while (stack.length > 1 && (n.k === "sublabel" || dp <= stack[stack.length - 1].dp)) {
+        stack.pop();
+      }
+      const parent = stack[stack.length - 1];
+
+      if (n.k === "branch_open") {
+        const bw = n.bw || "if";
+        let chainId = 0;
+        if ((bw === "elif" || bw === "else") && parent.children.length > 0) {
+          const prev = parent.children[parent.children.length - 1];
+          if (prev.kind === "block" && prev.dp === dp && (prev.blockType === "if" || prev.blockType === "elif")) {
+            chainId = prev.chainId;
+          }
+        }
+        if (!chainId) chainId = nextChainId++;
+        const blk = {
+          kind: "block",
+          idx: i,
+          n,
+          dp,
+          blockType: bw,
+          chainId,
+          children: [],
+          containsTarget: false,
+          isTerminating: false,
+        };
+        parent.children.push(blk);
+        stack.push(blk);
+      } else if (n.k === "choice") {
+        let chainId = 0;
+        if (parent.children.length > 0) {
+          const prev = parent.children[parent.children.length - 1];
+          if (prev.kind === "block" && prev.dp === dp && prev.blockType === "choice") {
+            chainId = prev.chainId;
+          }
+        }
+        if (!chainId) chainId = nextChainId++;
+        const blk = {
+          kind: "block",
+          idx: i,
+          n,
+          dp,
+          blockType: "choice",
+          chainId,
+          children: [],
+          containsTarget: false,
+          isTerminating: false,
+        };
+        parent.children.push(blk);
+        stack.push(blk);
+      } else {
+        parent.children.push({ kind: "leaf", idx: i, n });
+      }
+
+      if (i === maxIdx) {
+        for (const frame of stack) frame.containsTarget = true;
+      }
+    }
+
+    function markTerminating(container) {
+      for (const ch of container.children) {
+        if (ch.kind === "block") markTerminating(ch);
+      }
+      let lastIdx = -1;
+      for (let k = container.children.length - 1; k >= 0; k--) {
+        const ch = container.children[k];
+        if (ch.kind === "leaf" && (ch.n.k === "sublabel" || ch.n.k === "menu_open")) continue;
+        lastIdx = k;
+        break;
+      }
+      if (lastIdx < 0) {
+        container.isTerminating = false;
+        return false;
+      }
+      const last = container.children[lastIdx];
+      if (last.kind === "leaf") {
+        container.isTerminating = last.n.k === "jump" || last.n.k === "return";
+        return container.isTerminating;
+      }
+      if (last.blockType === "else" || last.blockType === "choice") {
+        const cid = last.chainId;
+        let allTerm = true;
+        for (let k = lastIdx; k >= 0; k--) {
+          const sib = container.children[k];
+          if (sib.kind !== "block" || sib.chainId !== cid) break;
+          if (!sib.isTerminating) {
+            allTerm = false;
+            break;
+          }
+        }
+        container.isTerminating = allTerm;
+        return allTerm;
+      }
+      container.isTerminating = false;
+      return false;
+    }
+
+    markTerminating(root);
+
+    function emitEffective(container, out) {
+      const ch = container.children;
+      let k = 0;
+      while (k < ch.length) {
+        const item = ch[k];
+        if (item.kind === "leaf") {
+          out.push(item.idx);
+          k++;
+          continue;
+        }
+        const cid = item.chainId;
+        const chain = [];
+        while (k < ch.length && ch[k].kind === "block" && ch[k].chainId === cid) {
+          chain.push(ch[k]);
+          k++;
+        }
+
+        const targetArm = chain.find((b) => b.containsTarget);
+        if (targetArm) {
+          out.push(targetArm.idx);
+          emitEffective(targetArm, out);
+          continue;
+        }
+
+        const fallthrough = chain.filter((b) => !b.isTerminating);
+        if (!fallthrough.length) continue;
+
+        if (chain.length === 1) {
+          const single = fallthrough[0];
+          const isReplayIf = single.n && typeof single.n.c === "string" && single.n.c.includes("_in_replay");
+          if (!isReplayIf && !state.expandedBranches.has(single.idx) && blockContainsMusicStop(single)) {
+            continue;
+          }
+          out.push(single.idx);
+          emitEffective(single, out);
+          continue;
+        }
+
+        const expanded = fallthrough.filter((b) => state.expandedBranches.has(b.idx));
+        let chosen = null;
+        if (expanded.length) {
+          chosen = expanded[expanded.length - 1];
+        } else {
+          const nonStop = fallthrough.filter((b) => !blockContainsMusicStop(b));
+          chosen = nonStop.length ? nonStop[nonStop.length - 1] : fallthrough[fallthrough.length - 1];
+        }
+        out.push(chosen.idx);
+        emitEffective(chosen, out);
+      }
+    }
+
+    const out = [];
+    emitEffective(root, out);
+    return out;
+  }
+
+  function getSfxStopInfo(ev, playIdx) {
+    let saysBetween = 0;
+    let curDp = (ev.nodes[playIdx] && ev.nodes[playIdx].dp) || 0;
+    for (let i = playIdx + 1; i < ev.nodes.length; i++) {
+      const n = ev.nodes[i];
+      if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
+      const ndp = n.dp || 0;
+      if (n.k === "sublabel") break;
+      if ((n.k === "jump" || n.k === "return") && ndp <= curDp) break;
+      if (ndp < curDp) {
+        if ((n.k === "branch_open" && (n.bw === "elif" || n.bw === "else")) || n.k === "choice") {
+          while (i + 1 < ev.nodes.length && (ev.nodes[i + 1].dp || 0) > ndp && ev.nodes[i + 1].k !== "sublabel") {
+            i++;
+          }
+          continue;
+        }
+        curDp = ndp;
+      }
+      if (n.k === "say" || n.k === "choice") {
+        saysBetween++;
+      } else if (n.k === "audio" && n.ch === "sound") {
+        if (n.ac === "stop") {
+          return {
+            isImmediateStop: saysBetween === 0,
+            stopIdx: i,
+            fadeMs: parseFadeoutMs(n.c),
+          };
+        }
+        return { isImmediateStop: false, stopIdx: -1, fadeMs: 0 };
+      }
+    }
+    return { isImmediateStop: false, stopIdx: -1, fadeMs: 0 };
+  }
+
+  function resolveMediaStateAt(evIdx, nodeIdx) {
+    const ev = state.bundleData.events[evIdx];
+    if (!ev || !ev.nodes) return null;
+
+    let limit = nodeIdx;
+    if (limit < 0) {
+      limit = Math.min(ev.nodes.length - 1, 25);
+      for (let i = 0; i < ev.nodes.length; i++) {
+        if (ev.nodes[i].k === "say" || ev.nodes[i].k === "choice") {
+          limit = i;
+          break;
+        }
+      }
+    }
+
+    let sceneNode = null;
+    let showNode = null;
+    let bgmState = null;
+    let sfxState = null; // { active: true, idx, src, file } | { active: false, stopIdx, fadeMs }
+    let lastSeenSfx = null;
+
+    const effectiveIndices = getEffectiveExecutionIndices(ev, limit);
+    for (const i of effectiveIndices) {
+      const n = ev.nodes[i];
+      if (n.k === "scene") {
+        sceneNode = n;
+        showNode = null;
+      } else if (n.k === "show") {
+        showNode = n;
+      } else if (n.k === "hide") {
+        if (showNode && showNode.tg === n.tg) showNode = null;
+      } else if (n.k === "audio") {
+        if (n.ch === "music") {
+          if (n.ac === "stop") bgmState = { stopped: true };
+          else if (n.src) bgmState = { src: n.src, file: n.f, inherited: false };
+        } else if (n.ch === "sound") {
+          if (n.ac === "stop") {
+            sfxState = { active: false, stopIdx: i, fadeMs: parseFadeoutMs(n.c) };
+          } else if (n.src) {
+            sfxState = { active: true, idx: i, src: n.src, file: n.f };
+            lastSeenSfx = { idx: i, src: n.src, file: n.f };
+          }
+        }
+      }
+    }
+
+    if (bgmState === null) {
+      const curLabels = new Set([ev.rl, ...(ev.lbs || [])].filter(Boolean));
+      const minPrev = Math.max(0, evIdx - 25);
+      for (let p = evIdx - 1; p >= minPrev; p--) {
+        const pev = state.bundleData.events[p];
+        if (!pev || pev.xr || !pev.nodes || !pev.nodes.length) continue;
+        let jumpTargetIdx = -1;
+        for (let j = pev.nodes.length - 1; j >= 0; j--) {
+          const jn = pev.nodes[j];
+          if (state.bonusFilter !== "all" && jn.bb && jn.bb !== state.bonusFilter) continue;
+          if (jn.k === "jump" && jn.tg && curLabels.has(jn.tg)) {
+            jumpTargetIdx = j;
+            break;
+          }
+        }
+        const prevLimit = jumpTargetIdx >= 0 ? jumpTargetIdx : pev.nodes.length - 1;
+        const prevPath = getEffectiveExecutionIndices(pev, prevLimit);
+        for (let k = prevPath.length - 1; k >= 0; k--) {
+          const pn = pev.nodes[prevPath[k]];
+          if (pn.k === "audio" && pn.ch === "music") {
+            if (pn.ac === "stop") bgmState = { stopped: true, inheritedFrom: pev.rl };
+            else if (pn.src) bgmState = { src: pn.src, file: pn.f, inherited: true, inheritedFrom: pev.rl };
+            break;
+          }
+        }
+        if (bgmState !== null) break;
+      }
+      if (bgmState === null && state.jumpCarryBgm) {
+        bgmState = state.jumpCarryBgm;
+      }
+    }
+
+    return { sceneNode, showNode, bgmState, sfxState, lastSeenSfx, limit };
+  }
+
+  function playSfxFile(src, playIdx = -1, burstMs = 0) {
+    stopSfx(0);
+    sfxPlayer.loop = false;
+    sfxPlayer.volume = state.sfxVolume;
+    sfxPlayer.src = encodeMediaUrl(src);
+    sfxPlayer.currentTime = 0;
+    state.activeSfxPlayIdx = playIdx;
+    setSfxStopBtnEnabled(true);
+    const p = sfxPlayer.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        state.activeSfxPlayIdx = -1;
+        setSfxStopBtnEnabled(false);
+      });
+    }
+    if (burstMs > 0) {
+      state.sfxBurstTimer = setTimeout(() => {
+        state.sfxBurstTimer = null;
+        stopSfx(60);
+      }, burstMs);
+    }
+  }
+
+  function applyMediaUpTo(nodeIdx, triggerMode = "scroll") {
+    const res = resolveMediaStateAt(state.evIdx, nodeIdx);
+    if (!res) return;
+    const { sceneNode, showNode, bgmState, sfxState, lastSeenSfx, limit } = res;
+    const ev = state.bundleData.events[state.evIdx];
+
+    if (state.showVisuals) {
+      renderStage(sceneNode, showNode);
+      preloadUpcomingVisuals(ev, limit);
+    } else {
+      document.getElementById("stageSceneVid").pause();
+      document.getElementById("stageShowVid").pause();
+    }
+
+    const trackEl = document.getElementById("audioTrackName");
+    if (bgmState && bgmState.src) {
+      trackEl.textContent = bgmState.inherited
+        ? `${bgmState.file} (追溯${bgmState.inheritedFrom ? ": " + bgmState.inheritedFrom : ""})`
+        : bgmState.file;
+      if (state.currentBgmSrc !== bgmState.src) {
+        state.currentBgmSrc = bgmState.src;
+        state.currentBgmName = bgmState.file;
+        state.userPausedBgm = false;
+        bgmPlayer.src = encodeMediaUrl(bgmState.src);
+        bgmPlayer.load();
+        if (state.enableMusic) tryPlayBgm();
+      } else if (state.enableMusic && bgmPlayer.paused && !state.userPausedBgm) {
+        tryPlayBgm();
+      }
+    } else {
+      bgmPlayer.pause();
+      state.currentBgmSrc = "";
+      state.currentBgmName = "";
+      setAudioBlocked(false);
+      trackEl.textContent = (bgmState && bgmState.stopped) ? "已停止" : "无 BGM";
+    }
+
+    const sfxEl = document.getElementById("sfxName");
+    const btnSfx = document.getElementById("btnSfxReplay");
+    if (lastSeenSfx && lastSeenSfx.src) {
+      state.currentSfxSrc = lastSeenSfx.src;
+      state.currentSfxName = lastSeenSfx.file;
+      sfxEl.textContent = lastSeenSfx.file;
+      btnSfx.disabled = false;
+    } else {
+      state.currentSfxSrc = "";
+      state.currentSfxName = "";
+      sfxEl.textContent = "无音效";
+      btnSfx.disabled = true;
+    }
+
+    const prevIdx = state.prevNodeIdx;
+    state.prevNodeIdx = nodeIdx;
+
+    // Re-arm any SFX nodes located ahead of the current reading position so rolling back
+    // above an SFX and scrolling down again will replay it once.
+    if (nodeIdx >= 0 && state.playedSfxIndices.size > 0) {
+      for (const idx of state.playedSfxIndices) {
+        if (idx > nodeIdx) state.playedSfxIndices.delete(idx);
+      }
+    }
+
+    if (!state.enableSound || state.appMode !== "reader") {
+      stopSfx(0);
+      return;
+    }
+
+    if (triggerMode === "init" || nodeIdx < 0) {
+      return;
+    }
+
+    const clickedNode = ev.nodes[nodeIdx];
+    const isDirectSfxClick = triggerMode === "click" && clickedNode && clickedNode.k === "audio" && clickedNode.ch === "sound";
+    if (isDirectSfxClick) {
+      if (clickedNode.ac === "stop") {
+        stopSfx(parseFadeoutMs(clickedNode.c));
+      } else if (clickedNode.src) {
+        const info = getSfxStopInfo(ev, nodeIdx);
+        state.playedSfxIndices.add(nodeIdx);
+        playSfxFile(clickedNode.src, nodeIdx, info.isImmediateStop ? 220 : 0);
+      }
+      return;
+    }
+
+    if (nodeIdx > prevIdx) {
+      // Forward progression: respect stop sound, and trigger newly crossed play sound once
+      if (sfxState && !sfxState.active) {
+        if (
+          lastSeenSfx &&
+          lastSeenSfx.idx > prevIdx &&
+          !state.playedSfxIndices.has(lastSeenSfx.idx) &&
+          (nodeIdx - lastSeenSfx.idx <= 12 || triggerMode === "step" || hasNoStoryStopBetween(ev, lastSeenSfx.idx, nodeIdx))
+        ) {
+          const info = getSfxStopInfo(ev, lastSeenSfx.idx);
+          if (info.isImmediateStop) {
+            state.playedSfxIndices.add(lastSeenSfx.idx);
+            playSfxFile(lastSeenSfx.src, lastSeenSfx.idx, 220);
+            return;
+          }
+        }
+        stopSfx(sfxState.fadeMs || 0);
+      } else if (sfxState && sfxState.active) {
+        if (
+          sfxState.idx > prevIdx &&
+          !state.playedSfxIndices.has(sfxState.idx) &&
+          (nodeIdx - sfxState.idx <= 12 || triggerMode === "step" || hasNoStoryStopBetween(ev, sfxState.idx, nodeIdx))
+        ) {
+          state.playedSfxIndices.add(sfxState.idx);
+          const info = getSfxStopInfo(ev, sfxState.idx);
+          playSfxFile(sfxState.src, sfxState.idx, info.isImmediateStop ? 220 : 0);
+        }
+      }
+    } else if (nodeIdx < prevIdx) {
+      // Backward rollback: do not play while scrolling up (future SFX indices were already
+      // re-armed above), and stop if rolled back before the active trigger or into a stop node.
+      if ((sfxState && !sfxState.active) || (state.activeSfxPlayIdx >= 0 && nodeIdx < state.activeSfxPlayIdx)) {
+        stopSfx(0);
+      }
+    }
+  }
+
+  function updateInspector(nodeIdx) {
+    const ev = state.bundleData.events[state.evIdx];
+    const ctxEl = document.getElementById("ctxBranch");
+    const tbody = document.getElementById("varTableBody");
+    const lineInfo = document.getElementById("inspLineInfo");
+
+    if (!ev || !ev.nodes || !ev.nodes.length) {
+      ctxEl.textContent = "（无）";
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr>`;
+      return;
+    }
+
+    const limit = nodeIdx < 0 ? 0 : nodeIdx;
+    const cur = ev.nodes[limit];
+    lineInfo.textContent = cur ? `${cur.lb} : L${cur.ln}` : "";
+
+    const ctxParts = [];
+    if (cur && cur.bb && cur.bb !== "all") {
+      ctxParts.push(cur.bb === "bonus_true" ? "bonus == True (完整版)" : "bonus == False (和谐版)");
+    }
+    if (cur && cur.cd) ctxParts.push(cur.cd);
+    ctxEl.textContent = ctxParts.length ? ctxParts.join("  &&  ") : "（顶层主干，无条件限制）";
+
+    const varsMap = new Map();
+    const effectiveIndices = getEffectiveExecutionIndices(ev, limit);
+    for (const i of effectiveIndices) {
+      const n = ev.nodes[i];
+      if (n.k === "var_change" && n.vk === "assign" && n.vn) {
+        const prev = varsMap.get(n.vn);
+        varsMap.set(n.vn, { op: n.op, rh: n.rh, count: prev ? prev.count + 1 : 1 });
+      }
+    }
+
+    if (!varsMap.size) {
+      tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted)">截至此处暂无变量变更</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = Array.from(varsMap.entries())
+      .map(([vn, info]) =>
+        `<tr><td class="mono" style="color:#99f6e4">${escHtml(vn)}</td><td class="mono">${escHtml(info.op)}</td><td class="mono">${escHtml(info.rh)}</td><td>${info.count}</td></tr>`
+      )
+      .join("");
+  }
+
+  function activateNode(nodeIdx, triggerMode = "click") {
+    state.activeNodeIdx = nodeIdx;
+    scriptScroll.querySelectorAll(".node-row.active-row").forEach((el) => el.classList.remove("active-row"));
+    const target = scriptScroll.querySelector(`.node-row[data-ni="${nodeIdx}"]`);
+    if (target) target.classList.add("active-row");
+    applyMediaUpTo(nodeIdx, triggerMode);
+    updateInspector(nodeIdx);
+    scheduleSaveProgress();
+  }
+
+  // Reader bindings
+  selSection.addEventListener("change", () => {
+    state.jumpCarryBgm = null;
+    populateBundles(Number(selSection.value), null, null, true);
+  });
+  selBundle.addEventListener("change", () => {
+    state.jumpCarryBgm = null;
+    selectBundle(selBundle.value);
+  });
+  inpSearch.addEventListener("input", () => {
+    const found = findBundleMeta(state.bundleId);
+    if (found) renderEventList(found.b);
+  });
+  document.getElementById("btnLabelJump").addEventListener("click", () => {
+    const v = inpLabelJump.value.trim();
+    if (v) jumpToLabel(v);
+  });
+  inpLabelJump.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const v = inpLabelJump.value.trim();
+      if (v) jumpToLabel(v);
+    }
+  });
+  document.getElementById("btnPrevEv").addEventListener("click", () => {
+    state.jumpCarryBgm = null;
+    selectEvent(state.evIdx - 1);
+  });
+  document.getElementById("btnNextEv").addEventListener("click", () => {
+    state.jumpCarryBgm = null;
+    selectEvent(state.evIdx + 1);
+  });
+  document.getElementById("btnToggleSide").addEventListener("click", () => {
+    const sb = document.getElementById("sidebar");
+    state.sidebarCollapsed = !sb.classList.contains("collapsed");
+    sb.classList.toggle("collapsed", state.sidebarCollapsed);
+    saveUserSettings();
+  });
+
+  document.getElementById("chkVisuals").addEventListener("change", (e) => {
+    state.showVisuals = e.target.checked;
+    syncPillStyle("chkVisuals", "pillVisuals");
+    updateLayoutVisibility();
+    saveUserSettings();
+    if (state.showVisuals) applyMediaUpTo(state.activeNodeIdx, "init");
+    else {
+      document.getElementById("stageSceneVid").pause();
+      document.getElementById("stageShowVid").pause();
+    }
+  });
+  document.getElementById("selCgLang").addEventListener("change", (e) => {
+    state.cgLang = e.target.value;
+    updateMenuBadges();
+    saveUserSettings();
+    if (state.showVisuals && state.lastStageNode) {
+      renderStage(state.lastStageNode.sceneNode, state.lastStageNode.showNode);
+    }
+  });
+  document.getElementById("chkMusic").addEventListener("change", (e) => {
+    state.enableMusic = e.target.checked;
+    syncPillStyle("chkMusic", "pillMusic");
+    updateLayoutVisibility();
+    saveUserSettings();
+    if (state.enableMusic) {
+      state.userPausedBgm = false;
+      if (state.currentBgmSrc) tryPlayBgm();
+    } else {
+      bgmPlayer.pause();
+      setAudioBlocked(false);
+    }
+  });
+  document.getElementById("chkSound").addEventListener("change", (e) => {
+    state.enableSound = e.target.checked;
+    syncPillStyle("chkSound", "pillSound");
+    updateLayoutVisibility();
+    saveUserSettings();
+    if (!state.enableSound) stopSfx(0);
+  });
+  document.getElementById("chkLogic").addEventListener("change", (e) => {
+    state.showLogic = e.target.checked;
+    syncPillStyle("chkLogic", "pillLogic");
+    updateLayoutVisibility();
+    saveUserSettings();
+    renderCurrentEvent();
+  });
+  document.getElementById("chkSync").addEventListener("change", (e) => {
+    state.syncScroll = e.target.checked;
+    syncPillStyle("chkSync", "pillSync");
+    updateLayoutVisibility();
+    saveUserSettings();
+  });
+  document.getElementById("selSyncAnchor").addEventListener("change", (e) => {
+    state.syncAnchorRatio = Number(e.target.value);
+    updateLayoutVisibility();
+    saveUserSettings();
+    if (state.syncScroll) syncToAnchor();
+  });
+
+  [
+    ["chkShowBranches", "pillShowBranches", "showBranches"],
+    ["chkShowVars", "pillShowVars", "showVars"],
+    ["chkShowMediaNodes", "pillShowMediaNodes", "showMediaNodes"],
+    ["chkShowFlow", "pillShowFlow", "showFlow"],
+  ].forEach(([chkId, pillId, prop]) => {
+    document.getElementById(chkId).addEventListener("change", (e) => {
+      state[prop] = e.target.checked;
+      syncPillStyle(chkId, pillId);
+      updateMenuBadges();
+      saveUserSettings();
+      renderCurrentEvent();
+    });
+  });
+
+  document.getElementById("selLang").addEventListener("change", (e) => {
+    state.lang = e.target.value;
+    updateMenuBadges();
+    saveUserSettings();
+    renderCurrentEvent();
+  });
+  document.getElementById("selBonus").addEventListener("change", (e) => {
+    state.bonusFilter = e.target.value;
+    updateMenuBadges();
+    saveUserSettings();
+    renderCurrentEvent();
+    applyMediaUpTo(state.activeNodeIdx, "init");
+  });
+
+  function setReaderFontScale(nextScale) {
+    state.fontScale = Math.round(Math.max(0.8, Math.min(1.5, nextScale)) * 100) / 100;
+    document.documentElement.style.setProperty("--reader-scale", String(state.fontScale));
+    const btn = document.getElementById("btnFontReset");
+    if (btn) btn.textContent = Math.round(state.fontScale * 100) + "%";
+    saveUserSettings();
+  }
+  document.getElementById("btnFontDec").addEventListener("click", () => setReaderFontScale(state.fontScale - 0.05));
+  document.getElementById("btnFontInc").addEventListener("click", () => setReaderFontScale(state.fontScale + 0.05));
+  document.getElementById("btnFontReset").addEventListener("click", () => {
+    setReaderFontScale(1);
+    showToast("正文字号已恢复 100%");
+  });
+
+  function extractPlainText(raw) {
+    const tmp = document.createElement("div");
+    tmp.innerHTML = formatRenpyText(raw);
+    tmp.querySelectorAll("rt").forEach((el) => el.remove());
+    return (tmp.textContent || "").trim();
+  }
+
+  function makeBookmarkId(bundleId, evNum) {
+    return `${bundleId}::${evNum}`;
+  }
+
+  function loadBookmarks() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(BOOKMARKS_KEY) || "[]");
+      state.bookmarks = Array.isArray(raw)
+        ? raw.filter((b) => b && typeof b.id === "string" && typeof b.bundleId === "string" && typeof b.evNum === "number")
+        : [];
+    } catch (_) {
+      state.bookmarks = [];
+    }
+  }
+
+  function saveBookmarks() {
+    try { localStorage.setItem(BOOKMARKS_KEY, JSON.stringify(state.bookmarks)); } catch (_) {}
+  }
+
+  function isEventBookmarked(bundleId, evNum) {
+    if (!bundleId || typeof evNum !== "number") return false;
+    const id = makeBookmarkId(bundleId, evNum);
+    return state.bookmarks.some((b) => b.id === id);
+  }
+
+  function getCurrentEventBookmarkMeta() {
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev || !state.bundleId) return null;
+    const found = findBundleMeta(state.bundleId);
+    const disp = ev.zh && ev.zh !== (ev.en || ev.rl) ? ev.zh : (ev.en || ev.rl);
+    let snippet = "";
+    if (state.activeNodeIdx >= 0 && ev.nodes && ev.nodes[state.activeNodeIdx]) {
+      const n = ev.nodes[state.activeNodeIdx];
+      if (n.k === "say" || n.k === "choice") {
+        const prefix = n.k === "say" && n.si && n.sp ? `${n.sp}：` : "";
+        snippet = (prefix + extractPlainText(n.zh || n.en || "")).slice(0, 64);
+      }
+    }
+    return {
+      id: makeBookmarkId(state.bundleId, ev.idx),
+      bundleId: state.bundleId,
+      bundleTitle: found ? found.b.title : state.bundleId,
+      evIdx: state.evIdx,
+      evNum: ev.idx,
+      label: ev.rl || "",
+      title: `[${String(ev.idx).padStart(3, "0")}] ${disp}`,
+      nodeIdx: state.activeNodeIdx,
+      scrollTop: Math.round(scriptScroll.scrollTop || 0),
+      snippet,
+      savedAt: Date.now(),
+    };
+  }
+
+  function jumpToBookmark(bm) {
+    if (!bm || !bm.bundleId) return;
+    closeAllMenuPopovers();
+    if (state.appMode !== "reader") {
+      syncCurrentHistoryPosition();
+      switchAppMode("reader", { recordHistory: false });
+    }
+    if (bm.bundleId === state.bundleId && state.bundleData) {
+      const idx = state.bundleData.events.findIndex((e) => e.idx === bm.evNum);
+      selectEvent(idx >= 0 ? idx : (bm.evIdx || 0));
+      if (typeof bm.nodeIdx === "number" && bm.nodeIdx >= 0) {
+        restoreReaderHistoryPosition(bm);
+      }
+      showToast(`⭐ 已跳转到书签：${bm.title}`);
+    } else if (findBundleMeta(bm.bundleId)) {
+      selectBundle(bm.bundleId, bm.evNum, () => {
+        if (typeof bm.nodeIdx === "number" && bm.nodeIdx >= 0) {
+          restoreReaderHistoryPosition(bm);
+        }
+        showToast(`⭐ 已跳转到书签：${bm.title}`);
+      });
+    } else {
+      showToast("未找到该书签对应的分册");
+    }
+  }
+
+  function removeBookmarkById(id) {
+    state.bookmarks = state.bookmarks.filter((b) => b.id !== id);
+    saveBookmarks();
+    updateBookmarkUi();
+    const f = findBundleMeta(state.bundleId);
+    if (f) renderEventList(f.b);
+    showToast("已移除该事件书签");
+  }
+
+  function toggleCurrentEventBookmark() {
+    const meta = getCurrentEventBookmarkMeta();
+    if (!meta) return;
+    const exists = state.bookmarks.some((b) => b.id === meta.id);
+    if (exists) {
+      state.bookmarks = state.bookmarks.filter((b) => b.id !== meta.id);
+      showToast("已取消事件收藏");
+    } else {
+      state.bookmarks.unshift(meta);
+      showToast(`⭐ 已收藏：${meta.title}`);
+    }
+    saveBookmarks();
+    updateBookmarkUi();
+    const f = findBundleMeta(state.bundleId);
+    if (f) renderEventList(f.b);
+  }
+
+  function renderBookmarkList() {
+    const listEl = document.getElementById("bookmarkList");
+    const searchEl = document.getElementById("inpBookmarkSearch");
+    if (!listEl) return;
+    const q = (searchEl ? searchEl.value : "").trim().toLowerCase();
+    const filtered = q
+      ? state.bookmarks.filter((b) => `${b.title || ""} ${b.bundleTitle || ""} ${b.label || ""} ${b.snippet || ""}`.toLowerCase().includes(q))
+      : state.bookmarks;
+
+    if (!filtered.length) {
+      listEl.innerHTML = state.bookmarks.length
+        ? `<div class="bm-empty">没有匹配 “${escHtml(q)}” 的书签</div>`
+        : `<div class="bm-empty">暂无事件书签<br/>点击事件标题旁的「☆ 收藏事件」即可随时标记回看</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map((bm) => `
+      <div class="bm-item" data-bm-id="${escHtml(bm.id)}">
+        <div class="bm-item-body">
+          <div class="bm-item-title">★ ${escHtml(bm.title)}</div>
+          <div class="bm-item-meta">
+            <span>${escHtml(bm.bundleTitle || "")}</span>
+            ${bm.label ? `<span class="mono">${escHtml(bm.label)}</span>` : ""}
+          </div>
+          ${bm.snippet ? `<div class="bm-item-snip">${escHtml(bm.snippet)}</div>` : ""}
+        </div>
+        <button class="bm-del" type="button" data-bm-del="${escHtml(bm.id)}" title="移除书签">✕</button>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll(".bm-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        const bm = state.bookmarks.find((x) => x.id === el.dataset.bmId);
+        if (bm) jumpToBookmark(bm);
+      });
+    });
+    listEl.querySelectorAll(".bm-del").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        removeBookmarkById(btn.dataset.bmDel);
+      });
+    });
+  }
+
+  function updateBookmarkUi() {
+    const badge = document.getElementById("badgeMenuBookmarks");
+    const evBtn = document.getElementById("btnBookmarkEvent");
+    const menuBtn = document.getElementById("btnBookmarkCurrentMenu");
+    const clrBtn = document.getElementById("btnClearBookmarks");
+
+    if (badge) badge.textContent = String(state.bookmarks.length);
+    if (clrBtn) clrBtn.disabled = state.bookmarks.length === 0;
+
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const marked = Boolean(ev && state.bundleId && isEventBookmarked(state.bundleId, ev.idx));
+
+    if (evBtn) {
+      evBtn.textContent = marked ? "★ 已收藏" : "☆ 收藏事件";
+      evBtn.classList.toggle("bookmarked", marked);
+    }
+    if (menuBtn) {
+      menuBtn.textContent = marked ? "★ 取消当前收藏" : "☆ 收藏当前事件";
+      menuBtn.classList.toggle("bookmarked", marked);
+    }
+    renderBookmarkList();
+  }
+
+  document.getElementById("btnBookmarkEvent").addEventListener("click", toggleCurrentEventBookmark);
+  document.getElementById("btnBookmarkCurrentMenu").addEventListener("click", toggleCurrentEventBookmark);
+  document.getElementById("inpBookmarkSearch").addEventListener("input", renderBookmarkList);
+  document.getElementById("btnClearBookmarks").addEventListener("click", () => {
+    if (!state.bookmarks.length) return;
+    if (!window.confirm(`确定清空全部 ${state.bookmarks.length} 条事件书签吗？`)) return;
+    state.bookmarks = [];
+    saveBookmarks();
+    updateBookmarkUi();
+    const f = findBundleMeta(state.bundleId);
+    if (f) renderEventList(f.b);
+    showToast("🗑️ 已清空全部事件书签");
+  });
+
+  document.getElementById("btnLocateActive").addEventListener("click", () => {
+    closeAllMenuPopovers();
+    const target = scriptScroll.querySelector(`.node-row[data-ni="${state.activeNodeIdx}"]`) || getVisibleRows()[0];
+    if (!target) {
+      showToast("当前事件暂无可定位的台词行");
+      return;
+    }
+    scrollRowToAnchor(target, true);
+    target.classList.remove("pulse-focus");
+    void target.offsetWidth;
+    target.classList.add("pulse-focus");
+    setTimeout(() => target.classList.remove("pulse-focus"), 950);
+    showToast("📍 已定位到当前激活行");
+  });
+  document.getElementById("btnScrollTop").addEventListener("click", () => {
+    closeAllMenuPopovers();
+    scriptScroll.scrollTo({ top: 0, behavior: "smooth" });
+  });
+  document.getElementById("btnScrollBottom").addEventListener("click", () => {
+    closeAllMenuPopovers();
+    scriptScroll.scrollTo({ top: scriptScroll.scrollHeight, behavior: "smooth" });
+  });
+  document.getElementById("btnCopyActiveLine").addEventListener("click", () => {
+    closeAllMenuPopovers();
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const n = ev && ev.nodes && state.activeNodeIdx >= 0 ? ev.nodes[state.activeNodeIdx] : null;
+    if (!n || (n.k !== "say" && n.k !== "choice")) {
+      showToast("请先选中一句台词或选项再复制");
+      return;
+    }
+    const prefix = n.k === "say" && n.si && n.sp ? `${n.sp}：` : "";
+    const zhTxt = extractPlainText(n.zh || n.en || "");
+    const enTxt = extractPlainText(n.en || "");
+    let copyStr = "";
+    if (state.lang === "en") copyStr = prefix + enTxt;
+    else if (state.lang === "zh") copyStr = prefix + zhTxt;
+    else copyStr = prefix + zhTxt + (n.zh && n.zh !== n.en ? `\n${enTxt}` : "");
+
+    const doneCopy = () => showToast("📋 已复制当前台词");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyStr).then(doneCopy).catch(() => {
+        const ta = document.createElement("textarea");
+        ta.value = copyStr;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        doneCopy();
+      });
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = copyStr;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      doneCopy();
+    }
+  });
+  function toggleZenMode(forceVal = null) {
+    state.zenMode = forceVal === null ? !state.zenMode : Boolean(forceVal);
+    closeAllMenuPopovers();
+    updateLayoutVisibility();
+    showToast(state.zenMode ? "🧘 已进入沉浸阅读模式（按 Esc 退出）" : "已退出沉浸阅读模式");
+  }
+  document.getElementById("btnToggleZen").addEventListener("click", () => toggleZenMode());
+  document.getElementById("btnExitZen").addEventListener("click", () => toggleZenMode(false));
+
+  document.getElementById("btnResetSettings").addEventListener("click", () => {
+    if (!window.confirm("确定将所有菜单开关、音量、字号、键位和视图设置恢复为默认值吗？（会保留你的阅读进度、事件书签和音乐收藏）")) return;
+    resetUserSettingsToDefaults();
+  });
+  document.getElementById("btnClearProgress").addEventListener("click", () => {
+    if (!window.confirm("确定清除保存的上次阅读进度吗？")) return;
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (_) {}
+    closeAllMenuPopovers();
+    showToast("🗑️ 已清除上次阅读进度记录");
+  });
+
+  selVariant.addEventListener("change", () => {
+    if (state.showVisuals && state.lastStageNode) {
+      renderStage(state.lastStageNode.sceneNode, state.lastStageNode.showNode, Number(selVariant.value));
+    }
+  });
+
+  document.getElementById("btnAudioPlayPause").addEventListener("click", () => {
+    if (!state.currentBgmSrc) return;
+    if (bgmPlayer.paused) {
+      state.enableMusic = true;
+      state.userPausedBgm = false;
+      document.getElementById("chkMusic").checked = true;
+      syncPillStyle("chkMusic", "pillMusic");
+      updateLayoutVisibility();
+      saveUserSettings();
+      tryPlayBgm();
+    } else {
+      state.userPausedBgm = true;
+      bgmPlayer.pause();
+    }
+  });
+  document.getElementById("btnSfxReplay").addEventListener("click", () => {
+    if (state.currentSfxSrc) playSfxFile(state.currentSfxSrc, -1, 0);
+  });
+  document.getElementById("btnSfxStop").addEventListener("click", () => stopSfx(0));
+  document.getElementById("rngVolume").addEventListener("input", (e) => setMasterVolume(Number(e.target.value)));
+  document.getElementById("rngSfxVolume").addEventListener("input", (e) => setSfxVolume(Number(e.target.value)));
+  document.getElementById("mrRngVolume").addEventListener("input", (e) => setMasterVolume(Number(e.target.value)));
+
+  function getVisibleRows() {
+    return Array.from(scriptScroll.querySelectorAll(".node-row[data-ni]")).filter((r) => r.offsetParent !== null);
+  }
+
+  function isStoryStopNode(n) {
+    return Boolean(n && (n.k === "say" || n.k === "choice"));
+  }
+
+  function hasNoStoryStopBetween(ev, fromIdx, toIdx) {
+    if (!ev || !ev.nodes || toIdx <= fromIdx) return false;
+    const effective = getEffectiveExecutionIndices(ev, toIdx);
+    for (const i of effective) {
+      if (i > fromIdx && i < toIdx && isStoryStopNode(ev.nodes[i])) return false;
+    }
+    return true;
+  }
+
+  function getSteppableRows() {
+    const all = getVisibleRows();
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev || !ev.nodes) return all;
+    const stops = all.filter((r) => isStoryStopNode(ev.nodes[Number(r.dataset.ni)]));
+    return stops.length ? stops : all;
+  }
+
+  function syncToAnchor() {
+    const scRect = scriptScroll.getBoundingClientRect();
+    const anchorY = scRect.top + scRect.height * state.syncAnchorRatio;
+    const rows = getSteppableRows();
+    if (!rows.length) return;
+
+    let chosen = rows[0];
+    for (const r of rows) {
+      const rect = r.getBoundingClientRect();
+      if (rect.top <= anchorY) {
+        chosen = r;
+        if (rect.bottom >= anchorY) break;
+      } else {
+        break;
+      }
+    }
+    const ni = Number(chosen.dataset.ni);
+    if (ni !== state.activeNodeIdx) {
+      activateNode(ni, "scroll");
+    }
+  }
+
+  const loreTooltip = document.getElementById("loreTooltip");
+  function hideLoreTooltip() {
+    if (loreTooltip) loreTooltip.classList.remove("show");
+  }
+  function positionLoreTooltip(el) {
+    if (!loreTooltip || !el || !el.dataset.lore) return;
+    loreTooltip.textContent = el.dataset.lore;
+    loreTooltip.classList.add("show");
+    const r = el.getBoundingClientRect();
+    const tipR = loreTooltip.getBoundingClientRect();
+    let top = r.top - tipR.height - 8;
+    if (top < 8) top = r.bottom + 8;
+    let left = r.left + (r.width - tipR.width) / 2;
+    left = Math.max(10, Math.min(window.innerWidth - tipR.width - 10, left));
+    loreTooltip.style.top = `${Math.round(top)}px`;
+    loreTooltip.style.left = `${Math.round(left)}px`;
+  }
+  scriptScroll.addEventListener("mouseover", (e) => {
+    const loreEl = e.target.closest(".rt-lore");
+    if (loreEl) positionLoreTooltip(loreEl);
+  });
+  scriptScroll.addEventListener("mouseout", (e) => {
+    const loreEl = e.target.closest(".rt-lore");
+    if (!loreEl) return;
+    const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".rt-lore") : null;
+    if (rel !== loreEl) hideLoreTooltip();
+  });
+
+  ["wheel", "pointerdown", "touchstart"].forEach((evName) => {
+    scriptScroll.addEventListener(evName, cancelSuppressScrollSync, { passive: true });
+  });
+  scriptScroll.addEventListener("scrollend", () => {
+    if (suppressScrollSync) cancelSuppressScrollSync();
+  });
+
+  scriptScroll.addEventListener("scroll", () => {
+    hideLoreTooltip();
+    if (suppressScrollSync || !state.syncScroll || state.appMode !== "reader" || rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      if (!suppressScrollSync) syncToAnchor();
+    });
+  });
+
+  function scrollRowToAnchor(el, useSmooth = true) {
+    if (!el || !scriptScroll) return;
+    const scRect = scriptScroll.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const maxTop = Math.max(0, scriptScroll.scrollHeight - scriptScroll.clientHeight);
+    const anchorOffset = scRect.height * state.syncAnchorRatio;
+    const rowCenterOffset = Math.min(elRect.height * 0.5, scRect.height * 0.25);
+    const desiredViewportTop = scRect.top + anchorOffset - rowCenterOffset;
+    const delta = elRect.top - desiredViewportTop;
+    const clampedTop = Math.max(0, Math.min(maxTop, Math.round(scriptScroll.scrollTop + delta)));
+    suppressScrollSync = true;
+    if (suppressScrollTimer) clearTimeout(suppressScrollTimer);
+    suppressScrollTimer = setTimeout(() => {
+      suppressScrollSync = false;
+      suppressScrollTimer = null;
+    }, useSmooth ? 420 : 80);
+    scriptScroll.scrollTo({ top: clampedTop, behavior: useSmooth ? "smooth" : "auto" });
+  }
+
+  function findStepTarget(rows, dir) {
+    if (!rows.length) return null;
+    const curPos = rows.findIndex((r) => Number(r.dataset.ni) === state.activeNodeIdx);
+    if (curPos >= 0) {
+      return rows[Math.max(0, Math.min(rows.length - 1, curPos + dir))];
+    }
+    if (state.activeNodeIdx < 0) return rows[0];
+    if (dir > 0) {
+      return rows.find((r) => Number(r.dataset.ni) > state.activeNodeIdx) || rows[rows.length - 1];
+    }
+    for (let i = rows.length - 1; i >= 0; i--) {
+      if (Number(rows[i].dataset.ni) < state.activeNodeIdx) return rows[i];
+    }
+    return rows[0];
+  }
+
+  function resolveStepDirection(e) {
+    const preset = KEYMAP_PRESETS[state.keymap] || KEYMAP_PRESETS.halves;
+    const ae = document.activeElement;
+    if (preset.skipButtonKeys && (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") && ae && ["BUTTON", "A", "LABEL"].includes(ae.tagName)) {
+      return 0;
+    }
+    if (preset.fwdCodes.has(e.code) || preset.fwdKeys.has(e.key)) return 1;
+    if (preset.backCodes.has(e.code) || preset.backKeys.has(e.key)) return -1;
+    return 0;
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (document.querySelector(".menu-dropdown.open")) {
+        closeAllMenuPopovers();
+      } else if (state.zenMode) {
+        toggleZenMode(false);
+      }
+      return;
+    }
+    if (state.appMode !== "reader") return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const rm = document.getElementById("resumeModal");
+    const lb = document.getElementById("lightbox");
+    if ((rm && rm.classList.contains("open")) || (lb && lb.classList.contains("open"))) return;
+    const ae = document.activeElement;
+    if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
+    const dir = resolveStepDirection(e);
+    if (!dir) return;
+    e.preventDefault();
+    const target = findStepTarget(getSteppableRows(), dir);
+    if (target) {
+      activateNode(Number(target.dataset.ni), "step");
+      scrollRowToAnchor(target, !e.repeat);
+    }
+  });
+
+  // Lightbox preview
+  const lightbox = document.getElementById("lightbox");
+  const lbImg = document.getElementById("lbImg");
+  const lbVid = document.getElementById("lbVid");
+  document.getElementById("stageBox").addEventListener("click", () => {
+    const shImg = document.getElementById("stageShowImg");
+    const scImg = document.getElementById("stageSceneImg");
+    const shVid = document.getElementById("stageShowVid");
+    const scVid = document.getElementById("stageSceneVid");
+    lbImg.style.display = "none";
+    lbVid.style.display = "none";
+    if (shVid.style.display !== "none" && shVid.src) {
+      lbVid.src = shVid.src; lbVid.style.display = "block"; lightbox.classList.add("open");
+    } else if (scVid.style.display !== "none" && scVid.src) {
+      lbVid.src = scVid.src; lbVid.style.display = "block"; lightbox.classList.add("open");
+    } else if (shImg.style.display !== "none" && shImg.src) {
+      lbImg.src = shImg.src; lbImg.style.display = "block"; lightbox.classList.add("open");
+    } else if (scImg.style.display !== "none" && scImg.src) {
+      lbImg.src = scImg.src; lbImg.style.display = "block"; lightbox.classList.add("open");
+    }
+  });
+  lightbox.addEventListener("click", () => {
+    lbVid.pause();
+    lightbox.classList.remove("open");
+  });
+
+  // ==================== Music Appreciation Room ====================
+  function initMusicRoom() {
+    if (!MCAT || !MCAT.tracks) {
+      document.getElementById("mrTrackTitle").textContent = "未找到 music_catalog.js，请先运行 tools/build_music_catalog.py";
+      return;
+    }
+
+    document.getElementById("tabMusic").textContent = `🎵 音乐鉴赏器 (${MCAT.tracks.length})`;
+
+    const LIKES_KEY = "lil_music_likes_v1";
+    let likedSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIKES_KEY) || "[]");
+      if (Array.isArray(saved)) likedSet = new Set(saved);
+    } catch (_) {}
+
+    function saveLikes() {
+      try { localStorage.setItem(LIKES_KEY, JSON.stringify(Array.from(likedSet))); } catch (_) {}
+    }
+
+    const mrState = {
+      cat: "all",
+      artist: "all",
+      sort: "default",
+      search: "",
+      loopMode: state.mrLoopMode || "list", // "list" | "one" | "shuffle" | "none"
+      showBg: state.mrShowBg !== false,
+      filtered: [],
+      currentId: null,
+      seeking: false,
+    };
+
+    const mrArtistSel = document.getElementById("mrArtistSel");
+    MCAT.artists.forEach((a) => {
+      const opt = document.createElement("option");
+      opt.value = a;
+      opt.textContent = a;
+      mrArtistSel.appendChild(opt);
+    });
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function getCurrentTrack() {
+      return MCAT.tracks.find((t) => t.id === mrState.currentId) || null;
+    }
+
+    function renderNowPlaying(t) {
+      if (!t) return;
+      document.getElementById("mrTrackTitle").textContent = t.name;
+      const subs = [];
+      if (t.tzh && t.tzh !== t.name) subs.push(t.tzh);
+      if (t.ten && t.ten !== t.name && t.ten !== t.tzh) subs.push(t.ten);
+      document.getElementById("mrTrackSub").textContent = subs.join("  ·  ");
+      document.getElementById("mrTrackArtist").textContent = `作曲/来源：${t.artist}`;
+      document.getElementById("mrTrackFile").textContent = t.file;
+      document.getElementById("mrTrackUsed").textContent = `剧情登场 ${t.used} 次`;
+
+      const liked = likedSet.has(t.id);
+      const lbtn = document.getElementById("mrLikeBtn");
+      lbtn.textContent = liked ? "♥ 已收藏" : "♡ 收藏";
+      lbtn.style.color = liked ? "#f43f5e" : "";
+
+      const coverImg = document.getElementById("mrCoverImg");
+      coverImg.src = encodeMediaUrl(t.bg || MCAT.default_bg);
+
+      const appBox = document.getElementById("mrAppearances");
+      if (t.evs && t.evs.length) {
+        appBox.innerHTML = t.evs.map((ev) =>
+          `<div class="mr-ev-chip" data-bid="${escHtml(ev[0])}" data-eidx="${ev[1]}">` +
+          `<span>${escHtml(ev[3])}</span>` +
+          `<span class="mono" style="color:var(--accent-hover); font-size:11px;">${escHtml(ev[2])} →</span>` +
+          `</div>`
+        ).join("");
+        appBox.querySelectorAll(".mr-ev-chip").forEach((el) => {
+          el.addEventListener("click", () => {
+            const bid = el.dataset.bid;
+            const eidx = Number(el.dataset.eidx);
+            syncCurrentHistoryPosition();
+            switchAppMode("reader", { recordHistory: false });
+            selectBundle(bid, eidx);
+          });
+        });
+      } else {
+        appBox.innerHTML = `<div style="font-size:12px; color:var(--muted);">暂无直接标注的剧本出场记录（多为变奏/菜单/专属曲目）</div>`;
+      }
+    }
+
+    function playTrack(track, autoPlay = true) {
+      if (!track) return;
+      mrState.currentId = track.id;
+      renderNowPlaying(track);
+      renderTracklist();
+
+      const enc = encodeMediaUrl(track.src);
+      if (mrPlayer.getAttribute("src") !== enc) {
+        mrPlayer.src = enc;
+        mrPlayer.load();
+      }
+      mrPlayer.loop = mrState.loopMode === "one";
+      if (autoPlay) {
+        bgmPlayer.pause();
+        sfxPlayer.pause();
+        mrPlayer.play().then(() => {
+          document.getElementById("mrPlayPause").textContent = "⏸ 暂停";
+        }).catch(() => {
+          document.getElementById("mrPlayPause").textContent = "▶ 播放";
+        });
+      }
+    }
+
+    function playStep(delta) {
+      const list = mrState.filtered.length ? mrState.filtered : MCAT.tracks;
+      if (!list.length) return;
+      if (mrState.loopMode === "shuffle" && list.length > 1) {
+        let nextIdx = Math.floor(Math.random() * list.length);
+        if (list[nextIdx].id === mrState.currentId) nextIdx = (nextIdx + 1) % list.length;
+        playTrack(list[nextIdx], true);
+        return;
+      }
+      const curIdx = list.findIndex((t) => t.id === mrState.currentId);
+      const nextIdx = curIdx < 0 ? 0 : (curIdx + delta + list.length) % list.length;
+      playTrack(list[nextIdx], true);
+    }
+
+    function applyFilterAndSort() {
+      const q = mrState.search.trim().toLowerCase();
+      let list = MCAT.tracks.filter((t) => {
+        if (mrState.cat === "liked" && !likedSet.has(t.id)) return false;
+        if (mrState.cat === "in_mr" && !t.mr) return false;
+        if (mrState.cat === "good_kid" && String(t.artist || "").toLowerCase() !== "good kid") return false;
+        if (["vocal_char", "scene_daily", "variation", "asobeat"].includes(mrState.cat) && t.cat !== mrState.cat) return false;
+        if (mrState.artist !== "all" && t.artist !== mrState.artist) return false;
+        if (q) {
+          const hay = `${t.name} ${t.ten} ${t.tzh} ${t.artist} ${t.file}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (mrState.sort === "name") {
+        list = [...list].sort((a, b) => a.name.localeCompare(b.name, "zh-Hans-CN"));
+      } else if (mrState.sort === "used") {
+        list = [...list].sort((a, b) => b.used - a.used);
+      } else if (mrState.sort === "artist") {
+        list = [...list].sort((a, b) => a.artist.localeCompare(b.artist, "zh-Hans-CN") || a.name.localeCompare(b.name));
+      }
+
+      mrState.filtered = list;
+      document.getElementById("mrCountBadge").textContent = `${list.length} / ${MCAT.tracks.length} 首`;
+      renderTracklist();
+    }
+
+    function renderTracklist() {
+      const box = document.getElementById("mrTracklist");
+      box.innerHTML = mrState.filtered.map((t) => {
+        const isPlaying = t.id === mrState.currentId;
+        const liked = likedSet.has(t.id);
+        const sub = t.tzh || t.ten || "";
+        return `<div class="mr-track${isPlaying ? " playing" : ""}" data-tid="${escHtml(t.id)}">` +
+          `<div class="mr-track-top">` +
+          `<div><div class="mr-track-name">${isPlaying ? "▶ " : ""}${escHtml(t.name)}</div>` +
+          (sub && sub !== t.name ? `<div class="mr-track-sub">${escHtml(sub)}</div>` : "") +
+          `</div>` +
+          `<button class="like-btn${liked ? " liked" : ""}" data-like="${escHtml(t.id)}" title="收藏">${liked ? "♥" : "♡"}</button>` +
+          `</div>` +
+          `<div class="mr-track-foot"><span>${escHtml(t.artist)}</span><span class="mono">${escHtml(t.file)} · ×${t.used}</span></div>` +
+          `</div>`;
+      }).join("") || `<div style="color:var(--muted);padding:20px;">没有符合筛选条件的曲目。</div>`;
+
+      box.querySelectorAll(".mr-track").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.classList.contains("like-btn")) return;
+          const t = MCAT.tracks.find((x) => x.id === card.dataset.tid);
+          if (t) playTrack(t, true);
+        });
+      });
+
+      box.querySelectorAll(".like-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const tid = btn.dataset.like;
+          if (likedSet.has(tid)) likedSet.delete(tid);
+          else likedSet.add(tid);
+          saveLikes();
+          if (mrState.currentId === tid) renderNowPlaying(getCurrentTrack());
+          if (mrState.cat === "liked") applyFilterAndSort();
+          else renderTracklist();
+        });
+      });
+    }
+
+    // Bind Music Room UI controls
+    const mrBgChk = document.getElementById("chkMrBg");
+    mrBgChk.checked = mrState.showBg;
+    syncPillStyle("chkMrBg", "pillMrBg");
+    document.getElementById("mrCoverBox").classList.toggle("hidden", !mrState.showBg);
+    document.getElementById("mrLoopMode").value = mrState.loopMode;
+    mrPlayer.loop = mrState.loopMode === "one";
+
+    mrBgChk.addEventListener("change", (e) => {
+      mrState.showBg = e.target.checked;
+      state.mrShowBg = mrState.showBg;
+      syncPillStyle("chkMrBg", "pillMrBg");
+      document.getElementById("mrCoverBox").classList.toggle("hidden", !mrState.showBg);
+      saveUserSettings();
+    });
+    document.getElementById("mrLikeBtn").addEventListener("click", () => {
+      const t = getCurrentTrack();
+      if (!t) return;
+      if (likedSet.has(t.id)) likedSet.delete(t.id);
+      else likedSet.add(t.id);
+      saveLikes();
+      renderNowPlaying(t);
+      if (mrState.cat === "liked") applyFilterAndSort();
+      else renderTracklist();
+    });
+    document.getElementById("mrPlayPause").addEventListener("click", () => {
+      if (!mrState.currentId) {
+        if (mrState.filtered.length) playTrack(mrState.filtered[0], true);
+        return;
+      }
+      if (mrPlayer.paused) {
+        bgmPlayer.pause();
+        mrPlayer.play().then(() => {
+          document.getElementById("mrPlayPause").textContent = "⏸ 暂停";
+        }).catch(() => {});
+      } else {
+        mrPlayer.pause();
+        document.getElementById("mrPlayPause").textContent = "▶ 播放";
+      }
+    });
+    document.getElementById("mrPrev").addEventListener("click", () => playStep(-1));
+    document.getElementById("mrNext").addEventListener("click", () => playStep(1));
+    document.getElementById("mrBack10").addEventListener("click", () => {
+      if (mrPlayer.duration) mrPlayer.currentTime = Math.max(0, mrPlayer.currentTime - 10);
+    });
+    document.getElementById("mrFwd10").addEventListener("click", () => {
+      if (mrPlayer.duration) mrPlayer.currentTime = Math.min(mrPlayer.duration, mrPlayer.currentTime + 10);
+    });
+    document.getElementById("mrLoopMode").addEventListener("change", (e) => {
+      mrState.loopMode = e.target.value;
+      state.mrLoopMode = mrState.loopMode;
+      mrPlayer.loop = mrState.loopMode === "one";
+      saveUserSettings();
+    });
+
+    const seekBar = document.getElementById("mrSeekBar");
+    seekBar.addEventListener("input", () => { mrState.seeking = true; });
+    seekBar.addEventListener("change", () => {
+      if (mrPlayer.duration) mrPlayer.currentTime = Number(seekBar.value);
+      mrState.seeking = false;
+    });
+    mrPlayer.addEventListener("timeupdate", () => {
+      if (!mrState.seeking && mrPlayer.duration) {
+        seekBar.max = mrPlayer.duration;
+        seekBar.value = mrPlayer.currentTime;
+        document.getElementById("mrCurTime").textContent = fmtTime(mrPlayer.currentTime);
+        document.getElementById("mrDurTime").textContent = fmtTime(mrPlayer.duration);
+      }
+    });
+    mrPlayer.addEventListener("loadedmetadata", () => {
+      document.getElementById("mrDurTime").textContent = fmtTime(mrPlayer.duration);
+    });
+    mrPlayer.addEventListener("ended", () => {
+      if (mrState.loopMode === "one") return;
+      if (mrState.loopMode === "none") {
+        document.getElementById("mrPlayPause").textContent = "▶ 播放";
+        return;
+      }
+      playStep(1);
+    });
+
+    document.getElementById("mrSearch").addEventListener("input", (e) => {
+      mrState.search = e.target.value;
+      applyFilterAndSort();
+    });
+    mrArtistSel.addEventListener("change", (e) => {
+      mrState.artist = e.target.value;
+      applyFilterAndSort();
+    });
+    document.getElementById("mrSortSel").addEventListener("change", (e) => {
+      mrState.sort = e.target.value;
+      applyFilterAndSort();
+    });
+    document.querySelectorAll("#mrCatPills .cat-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mrCatPills .cat-chip").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        mrState.cat = btn.dataset.cat;
+        applyFilterAndSort();
+      });
+    });
+
+    applyFilterAndSort();
+    if (MCAT.tracks.length) {
+      const defTrack = MCAT.tracks.find((t) => t.file.toLowerCase() === "shiningstarvocals.mp3") || MCAT.tracks[0];
+      mrState.currentId = defTrack.id;
+      mrPlayer.src = encodeMediaUrl(defTrack.src);
+      renderNowPlaying(defTrack);
+      renderTracklist();
+    }
+  }
+
+  // Init Reader & Music Room
+  loadUserSettings();
+  loadBookmarks();
+  applyUserSettingsToDom();
+  updateBookmarkUi();
+  const savedProgress = loadSavedProgress();
+  updateLayoutVisibility();
+  populateBundles(0);
+  initMusicRoom();
+  showResumeModalIfNeeded(savedProgress);
+})();
+</script>
+</body>
+</html>
