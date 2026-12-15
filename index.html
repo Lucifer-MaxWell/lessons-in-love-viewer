@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Lessons in Love v0.61.0 — 内容阅读器 &amp; 音乐鉴赏器</title>
 <style>
   :root {
@@ -29,10 +29,10 @@
   }
   * { box-sizing: border-box; }
   html {
-    margin: 0; padding: 0; height: 100%;
+    margin: 0; padding: 0; height: 100%; height: 100dvh;
   }
   body {
-    margin: 0; padding: 0; height: 100%;
+    margin: 0; padding: 0; height: 100%; height: 100dvh;
     display: flex; flex-direction: column;
     background: var(--bg); color: var(--text);
     font-family: "Microsoft YaHei", "MiSans", "PingFang SC", system-ui, -apple-system, sans-serif;
@@ -1129,8 +1129,321 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
+    flex-wrap: wrap;
   }
   .modal-actions .btn { padding: 7px 14px; font-size: 13px; }
+
+  /* Local Mount Mode Switcher Modal */
+  .mount-modal-card { max-width: 560px; }
+  .mount-mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .mount-mode-card {
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .mount-mode-card:hover { border-color: var(--accent); background: var(--panel-2); }
+  .mount-mode-card.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px rgba(91, 141, 239, 0.45);
+  }
+  .mount-mode-card.active.is-local {
+    border-color: rgba(52, 211, 153, 0.72);
+    background: rgba(52, 211, 153, 0.13);
+    box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.45);
+  }
+  .mount-mode-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #f3f5fa;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .mount-mode-tag {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--panel-2);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .mount-mode-card.active .mount-mode-tag {
+    background: rgba(91, 141, 239, 0.25);
+    color: var(--accent-text);
+  }
+  .mount-mode-card.active.is-local .mount-mode-tag {
+    background: rgba(52, 211, 153, 0.22);
+    color: #a7f3d0;
+  }
+  .mount-mode-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .mount-guide-box {
+    background: rgba(12, 13, 17, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cfd5e3;
+  }
+  .mount-guide-box code {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #93c5fd;
+    font-size: 11.5px;
+  }
+  .mount-guide-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+  .mount-guide-list li { margin-bottom: 4px; }
+
+  /* Mobile UI Primitives (hidden on desktop) */
+  .brand-short { display: none; }
+  .mobile-bottom-nav { display: none; }
+  .mr-mobile-tabs { display: none; }
+  .mobile-menu-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 7, 11, 0.62);
+    backdrop-filter: blur(2px);
+    z-index: 2400;
+  }
+  .mobile-menu-backdrop.show { display: block; }
+
+  @media (max-width: 860px) {
+    .topbar {
+      height: 44px;
+      padding: 0 8px;
+      gap: 6px;
+    }
+    .topbar-left, .topbar-right { gap: 6px; }
+    .brand-full { display: none; }
+    .brand-short { display: inline; font-size: 14px; }
+    .brand-short small { color: var(--accent); font-weight: 600; font-size: 10.5px; }
+    .mode-tabs { display: none; }
+    #btnToggleSide, #btnToggleMenuBar { display: none !important; }
+    #btnLocalMount {
+      padding: 4px 8px;
+      font-size: 11.5px;
+      max-width: 112px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-hist-btn { padding: 4px 7px; font-size: 11.5px; }
+    #btnExitZen { padding: 4px 8px; font-size: 11.5px; }
+
+    .submenu-bar {
+      padding: 5px 8px;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .submenu-bar::-webkit-scrollbar { display: none; }
+    .submenu-left { flex-wrap: nowrap; gap: 6px; }
+    .submenu-right { display: none; }
+    .menu-trigger { padding: 5px 9px; font-size: 11.5px; }
+    .menu-dropdown { position: static; }
+    .menu-popover,
+    .menu-popover.align-right {
+      position: fixed;
+      left: 10px;
+      right: 10px;
+      top: auto;
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      min-width: 0;
+      width: auto;
+      max-height: 68dvh;
+      overflow-y: auto;
+      z-index: 3000;
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.72);
+    }
+
+    .workspace {
+      flex-direction: column;
+      min-height: 0;
+    }
+    .sidebar {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-right: none;
+      flex: 1;
+      min-height: 0;
+    }
+    .right-pane {
+      width: 100% !important;
+      min-width: 0 !important;
+      border-left: none;
+      padding: 10px;
+      min-height: 0;
+    }
+    .center-pane {
+      flex: 1;
+      min-height: 0;
+      min-width: 0;
+    }
+
+    body.mobile-pane-script .sidebar { display: none !important; }
+    body.mobile-pane-script .center-pane { display: flex !important; order: 2; }
+    body.mobile-pane-script .right-pane {
+      order: 1;
+      flex: 0 0 auto;
+      max-height: 36dvh;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      background: #101218;
+      overflow: hidden;
+    }
+    body.mobile-pane-script .right-pane.mobile-no-visual { display: none !important; }
+    body.mobile-pane-script #cardAudio,
+    body.mobile-pane-script #cardInspector { display: none !important; }
+    body.mobile-pane-script #cardVisual { padding: 6px 8px; margin-bottom: 0; }
+    body.mobile-pane-script #cardVisual .card-title { margin-bottom: 5px; font-size: 11.5px; }
+    body.mobile-pane-script #cardVisual .stage-box {
+      height: 22dvh;
+      min-height: 132px;
+      max-height: 210px;
+    }
+    body.mobile-pane-script #cardVisual .stage-caption { margin-top: 4px; font-size: 10.5px; }
+
+    body.mobile-pane-dir .center-pane,
+    body.mobile-pane-dir .right-pane { display: none !important; }
+    body.mobile-pane-dir .sidebar { display: flex !important; }
+
+    body.mobile-pane-inspector .sidebar,
+    body.mobile-pane-inspector .center-pane { display: none !important; }
+    body.mobile-pane-inspector .right-pane {
+      display: flex !important;
+      flex: 1;
+      overflow-y: auto;
+      gap: 10px;
+    }
+
+    .event-header {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .event-header h2 { font-size: 14px; }
+    .ev-char-avatar.show { width: 34px; height: 34px; }
+    .event-nav-btns { gap: 4px; }
+    .event-nav-btns .btn { padding: 4px 7px; font-size: 11px; }
+    .script-scroll {
+      padding: 10px 10px 64px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .sync-anchor-line { font-size: 9.5px; }
+    .branch-head { padding: 8px 10px; min-height: 36px; }
+    .choice-btn { padding: 9px 11px; }
+
+    .mr-mobile-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 7px 10px;
+      background: #101218;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mr-mobile-tab {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mr-mobile-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .music-workspace {
+      flex-direction: column;
+      min-height: 0;
+    }
+    .music-left,
+    .music-right {
+      width: 100% !important;
+      min-width: 0 !important;
+      flex: 1;
+      min-height: 0;
+      border-right: none;
+    }
+    body.mobile-mr-list .music-left { display: none !important; }
+    body.mobile-mr-list .music-right { display: flex !important; }
+    body.mobile-mr-player .music-right { display: none !important; }
+    body.mobile-mr-player .music-left { display: flex !important; overflow-y: auto; padding: 10px; }
+    .mr-filter-bar { padding: 9px 10px; }
+    .mr-search-row input { min-width: 0; width: 100%; flex-basis: 100%; }
+    .mr-tracklist { padding: 8px 10px 24px; }
+
+    .mount-mode-grid { grid-template-columns: 1fr; }
+    .modal-card { padding: 14px 15px; max-height: 86dvh; overflow-y: auto; }
+
+    .mobile-bottom-nav {
+      display: flex;
+      flex-shrink: 0;
+      align-items: stretch;
+      justify-content: space-around;
+      background: #0f1118;
+      border-top: 1px solid var(--border);
+      padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+      z-index: 310;
+    }
+    .mobile-bottom-nav.hidden { display: none; }
+    .mb-nav-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.14s;
+      min-width: 0;
+    }
+    .mb-nav-btn .mb-ico { font-size: 15px; line-height: 1.1; }
+    .mb-nav-btn.active {
+      color: var(--accent-text);
+      background: var(--accent-soft);
+      border-color: rgba(91, 141, 239, 0.42);
+    }
+  }
 </style>
 </head>
 <body>
@@ -1139,7 +1452,8 @@
   <div class="topbar-left">
     <div class="brand">
       <button class="btn" id="btnToggleSide" title="折叠/展开左侧目录">☰</button>
-      <span>Lessons in Love <small>v0.61.0</small></span>
+      <span class="brand-full">Lessons in Love <small>v0.61.0</small></span>
+      <span class="brand-short">LIL <small>0.61</small></span>
     </div>
     <nav class="mode-tabs" aria-label="主菜单">
       <button class="mode-tab active" id="tabReader" data-mode="reader">📖 内容阅读器</button>
@@ -1359,6 +1673,12 @@
         <div class="menu-divider"></div>
         <div class="menu-sec-title">重置与数据</div>
         <div class="menu-item-row">
+          <button class="menu-action-btn" id="btnClearSwCache" type="button">
+            <span>🧹 清理离线媒体缓存</span>
+            <span class="menu-badge" id="swCacheBadge">检测中</span>
+          </button>
+        </div>
+        <div class="menu-item-row">
           <button class="menu-action-btn danger" id="btnResetSettings" type="button"><span>↺ 恢复默认设置</span></button>
         </div>
         <div class="menu-item-row">
@@ -1500,6 +1820,10 @@
 
 <!-- Mode 2: Music Appreciation Room -->
 <div class="music-workspace hidden" id="musicWorkspace">
+  <div class="mr-mobile-tabs" id="mrMobileTabs">
+    <button class="mr-mobile-tab active" data-mr-pane="list" type="button">🎧 曲目列表</button>
+    <button class="mr-mobile-tab" data-mr-pane="player" type="button">💿 正在播放</button>
+  </div>
   <aside class="music-left">
     <div class="card">
       <div class="card-title">
@@ -1616,6 +1940,56 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="localMountModal">
+  <div class="modal-card mount-modal-card">
+    <h3 class="modal-title">📂 资源加载模式与本地直读</h3>
+    <div class="mount-mode-grid">
+      <button class="mount-mode-card" id="cardModeOnline" type="button">
+        <div class="mount-mode-title">
+          <span>🌐 在线模式</span>
+          <span class="mount-mode-tag" id="tagModeOnline">默认</span>
+        </div>
+        <div class="mount-mode-desc">通过图床与音频仓库在线加载，搭配浏览器离线缓存，二次访问即刻打开（推荐手机端使用）。</div>
+      </button>
+      <button class="mount-mode-card" id="cardModeLocal" type="button">
+        <div class="mount-mode-title">
+          <span>⚡ 本地直读</span>
+          <span class="mount-mode-tag" id="tagModeLocal">未挂载</span>
+        </div>
+        <div class="mount-mode-desc">直接读取硬盘中的原版游戏图片、中文 CG 与音乐，完全 0 延迟、不耗流量。</div>
+      </button>
+    </div>
+
+    <div class="mount-status-txt" id="mountModalStatus" style="margin-bottom:12px;">当前：在线图床与音频仓</div>
+
+    <div class="mount-guide-box">
+      <strong>📍 选择文件夹时请选以下任一路径：</strong>
+      <ul class="mount-guide-list">
+        <li>推荐选游戏根目录：<code>.../LessonsInLove 0.61/</code>（内部包含 <code>game</code> 文件夹的那一层）</li>
+        <li>或直接选资源子目录：<code>.../LessonsInLove 0.61/game/</code>（内部可直接看到 <code>images</code>、<code>tl</code>、<code>gui</code> 和 <code>.mp3</code>）</li>
+      </ul>
+      <div style="margin-top:6px; color:var(--muted);">说明：浏览器仅以只读方式访问图片与音频资源，不会修改或上传你的任何本地文件。</div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn primary" id="btnModalRestoreMount" type="button" style="display:none;">🔑 恢复上次目录</button>
+      <button class="btn" id="btnModalPickDir" type="button">📂 选择 / 更换游戏目录</button>
+      <button class="btn danger" id="btnModalForgetDir" type="button" style="display:none; color:#ffe4ec; border-color:var(--rose);">🗑️ 断开并遗忘目录</button>
+      <button class="btn" id="btnModalCloseMount" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
+
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端导航">
+  <button class="mb-nav-btn active" data-mb-pane="script" type="button"><span class="mb-ico">📖</span><span>剧情</span></button>
+  <button class="mb-nav-btn" data-mb-pane="dir" type="button"><span class="mb-ico">📂</span><span>目录</span></button>
+  <button class="mb-nav-btn" data-mb-pane="inspector" type="button"><span class="mb-ico">🧠</span><span>音画/变量</span></button>
+  <button class="mb-nav-btn" data-mb-pane="menu" type="button"><span class="mb-ico">⚙️</span><span>菜单</span></button>
+  <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
+</nav>
+
 <script src="./viewer_data/catalog.js"></script>
 <script src="./viewer_data/music_catalog.js"></script>
 <script>
@@ -1705,6 +2079,8 @@
     canSaveProgress: false,
     charGridOpen: false,
     zenMode: false,
+    mobilePane: "script", // "script" | "dir" | "inspector"
+    mobileMrPane: "list", // "list" | "player"
     bookmarks: [],
     navHistory: [],
     navHistoryIdx: -1,
@@ -2076,6 +2452,7 @@
   const MOUNT_IDB_KEY = "game_dir";
 
   const localMount = {
+    enabled: true,
     mode: "none", // "none" | "fsa" | "files"
     rootLabel: "",
     dirHandle: null,
@@ -2085,6 +2462,10 @@
     blobCache: new Map(),
     inFlight: new Map(),
   };
+
+  function isLocalMountActive() {
+    return localMount.mode !== "none" && localMount.enabled;
+  }
 
   function extractGameRelPath(url) {
     if (!url || typeof url !== "string") return "";
@@ -2181,7 +2562,7 @@
   }
 
   function peekLocalBlobUrl(url) {
-    if (localMount.mode === "none") return "";
+    if (!isLocalMountActive()) return "";
     const rel = extractGameRelPath(url);
     if (!rel) return "";
     const key = rel.toLowerCase();
@@ -2231,7 +2612,7 @@
   async function resolveMediaUrlAsync(url) {
     if (!url) return "";
     if (/^(?:https?:|data:|blob:)/i.test(url)) return url;
-    if (localMount.mode === "none") return encodeMediaUrl(url);
+    if (!isLocalMountActive()) return encodeMediaUrl(url);
     const rel = extractGameRelPath(url);
     if (!rel) return encodeMediaUrl(url);
 
@@ -2265,42 +2646,108 @@
     }
   }
 
+  function openLocalMountModal() {
+    closeAllMenuPopovers();
+    updateLocalMountUi();
+    const mm = document.getElementById("localMountModal");
+    if (mm) mm.classList.add("open");
+  }
+
+  function closeLocalMountModal() {
+    const mm = document.getElementById("localMountModal");
+    if (mm) mm.classList.remove("open");
+  }
+
+  function setLocalMountEnabled(enabled) {
+    const next = Boolean(enabled);
+    if (next && localMount.mode === "none") {
+      triggerLocalMountAction(false);
+      return;
+    }
+    if (localMount.enabled === next) {
+      updateLocalMountUi();
+      return;
+    }
+    localMount.enabled = next;
+    updateLocalMountUi();
+    refreshMediaAfterMountChange();
+    showToast(localMount.enabled ? "⚡ 已切换为本地直读模式" : "🌐 已切换为在线加载模式");
+  }
+
   function updateLocalMountUi() {
     const topBtn = document.getElementById("btnLocalMount");
     const menuBtn = document.getElementById("btnLocalMountMenu");
     const unBtn = document.getElementById("btnLocalUnmount");
     const stEl = document.getElementById("localMountStatus");
-    if (!topBtn || !stEl) return;
 
+    const modalSt = document.getElementById("mountModalStatus");
+    const cardOnline = document.getElementById("cardModeOnline");
+    const cardLocal = document.getElementById("cardModeLocal");
+    const tagOnline = document.getElementById("tagModeOnline");
+    const tagLocal = document.getElementById("tagModeLocal");
+    const btnRestore = document.getElementById("btnModalRestoreMount");
+    const btnForget = document.getElementById("btnModalForgetDir");
+
+    const activeLocal = isLocalMountActive();
     const isZen = state.appMode === "reader" && state.zenMode;
-    topBtn.classList.remove("mounted-ok", "primary");
 
-    if (localMount.mode !== "none") {
-      topBtn.style.display = isZen ? "none" : "";
-      topBtn.textContent = "⚡ 本地直读";
-      topBtn.classList.add("mounted-ok");
-      stEl.textContent = `已挂载本地目录：${localMount.rootLabel}（图片 / 中文 CG / 音频 0 延迟直读）`;
-      if (menuBtn) menuBtn.textContent = "📂 更换目录";
-      if (unBtn) unBtn.style.display = "";
-    } else if (localMount.pendingHandle) {
-      topBtn.style.display = isZen ? "none" : "";
-      topBtn.textContent = "📂 恢复本地目录";
-      topBtn.classList.add("primary");
-      stEl.textContent = `检测到上次挂载目录：${localMount.pendingHandle.name}（点击一键恢复直读权限）`;
-      if (menuBtn) menuBtn.textContent = "📂 恢复 / 重选目录";
-      if (unBtn) unBtn.style.display = "none";
-    } else if (IS_LOCAL_HOST) {
-      topBtn.style.display = "none";
-      stEl.textContent = "当前：本地服务直读模式 (localhost)";
-      if (menuBtn) menuBtn.textContent = "📂 手动挂载其他目录";
-      if (unBtn) unBtn.style.display = "none";
-    } else {
-      topBtn.style.display = isZen ? "none" : "";
-      topBtn.textContent = "📂 挂载本地目录";
-      stEl.textContent = "当前：在线图床与音频仓（点击按钮可挂载本地游戏目录 0 延迟加载）";
-      if (menuBtn) menuBtn.textContent = "📂 挂载本地目录";
-      if (unBtn) unBtn.style.display = "none";
+    if (topBtn) {
+      topBtn.classList.remove("mounted-ok", "primary");
+      if (activeLocal) {
+        topBtn.style.display = isZen ? "none" : "";
+        topBtn.textContent = "⚡ 本地直读";
+        topBtn.classList.add("mounted-ok");
+      } else if (localMount.mode !== "none" && !localMount.enabled) {
+        topBtn.style.display = isZen ? "none" : "";
+        topBtn.textContent = "🌐 在线中(本地就绪)";
+      } else if (localMount.pendingHandle) {
+        topBtn.style.display = isZen ? "none" : "";
+        topBtn.textContent = "📂 恢复本地目录";
+        topBtn.classList.add("primary");
+      } else if (IS_LOCAL_HOST) {
+        topBtn.style.display = isZen ? "none" : "";
+        topBtn.textContent = "💻 本地服务";
+      } else {
+        topBtn.style.display = isZen ? "none" : "";
+        topBtn.textContent = "📂 资源模式";
+      }
     }
+
+    let summaryText = "";
+    if (activeLocal) {
+      summaryText = `已开启本地直读：${localMount.rootLabel}（图片 / 中文 CG / 音频 0 延迟加载）`;
+    } else if (localMount.mode !== "none" && !localMount.enabled) {
+      summaryText = `已切回在线模式（本地目录 ${localMount.rootLabel} 仍保留，可随时一键切回）`;
+    } else if (localMount.pendingHandle) {
+      summaryText = `检测到上次挂载目录：${localMount.pendingHandle.name}（点击「恢复上次目录」即可一键恢复授权）`;
+    } else if (IS_LOCAL_HOST) {
+      summaryText = "当前处于本地静态服务环境 (localhost)，默认直接读取本地资源；也可切换挂载其他目录。";
+    } else {
+      summaryText = "当前使用在线图床与音频仓（已配合离线缓存）；挂载本地游戏目录后可体验 0 延迟加载。";
+    }
+
+    if (stEl) stEl.textContent = summaryText;
+    if (modalSt) modalSt.textContent = summaryText;
+    if (menuBtn) menuBtn.textContent = "⚙️ 模式切换 / 选择目录";
+    if (unBtn) unBtn.style.display = (localMount.mode !== "none" || localMount.pendingHandle) ? "" : "none";
+
+    if (cardOnline && cardLocal && tagOnline && tagLocal) {
+      cardOnline.classList.toggle("active", !activeLocal);
+      cardLocal.classList.toggle("active", activeLocal);
+      cardLocal.classList.toggle("is-local", activeLocal);
+      tagOnline.textContent = !activeLocal ? "使用中" : "可切换";
+      if (activeLocal) {
+        tagLocal.textContent = "使用中";
+      } else if (localMount.mode !== "none") {
+        tagLocal.textContent = "已暂停";
+      } else if (localMount.pendingHandle) {
+        tagLocal.textContent = "待恢复";
+      } else {
+        tagLocal.textContent = "未挂载";
+      }
+    }
+    if (btnRestore) btnRestore.style.display = (localMount.mode === "none" && localMount.pendingHandle) ? "" : "none";
+    if (btnForget) btnForget.style.display = (localMount.mode !== "none" || localMount.pendingHandle) ? "" : "none";
   }
 
   function refreshMediaAfterMountChange() {
@@ -2346,6 +2793,7 @@
     }
 
     clearMountBlobCache();
+    localMount.enabled = true;
     localMount.mode = "fsa";
     localMount.dirHandle = gameHandle;
     localMount.pendingHandle = null;
@@ -2356,6 +2804,7 @@
     updateLocalMountUi();
     refreshMediaAfterMountChange();
     closeAllMenuPopovers();
+    closeLocalMountModal();
     showToast(`⚡ 已挂载本地目录：${localMount.rootLabel}（0 延迟直读）`);
     return true;
   }
@@ -2387,6 +2836,7 @@
     }
 
     clearMountBlobCache();
+    localMount.enabled = true;
     localMount.mode = "files";
     localMount.dirHandle = null;
     localMount.pendingHandle = null;
@@ -2395,11 +2845,13 @@
     updateLocalMountUi();
     refreshMediaAfterMountChange();
     closeAllMenuPopovers();
+    closeLocalMountModal();
     showToast(`⚡ 已挂载本地目录：${matchedHits} 个媒体文件就绪`);
   }
 
   async function unmountLocalDir() {
     clearMountBlobCache();
+    localMount.enabled = true;
     localMount.mode = "none";
     localMount.dirHandle = null;
     localMount.pendingHandle = null;
@@ -2409,6 +2861,7 @@
     updateLocalMountUi();
     refreshMediaAfterMountChange();
     closeAllMenuPopovers();
+    closeLocalMountModal();
     showToast("已断开本地挂载，切回默认资源模式");
   }
 
@@ -2451,9 +2904,21 @@
     } catch (_) {}
   }
 
-  document.getElementById("btnLocalMount").addEventListener("click", () => triggerLocalMountAction(false));
-  document.getElementById("btnLocalMountMenu").addEventListener("click", () => triggerLocalMountAction(true));
+  document.getElementById("btnLocalMount").addEventListener("click", () => openLocalMountModal());
+  document.getElementById("btnLocalMountMenu").addEventListener("click", () => openLocalMountModal());
   document.getElementById("btnLocalUnmount").addEventListener("click", () => unmountLocalDir());
+  document.getElementById("cardModeOnline").addEventListener("click", () => setLocalMountEnabled(false));
+  document.getElementById("cardModeLocal").addEventListener("click", () => {
+    if (localMount.mode !== "none") setLocalMountEnabled(true);
+    else triggerLocalMountAction(false);
+  });
+  document.getElementById("btnModalRestoreMount").addEventListener("click", () => triggerLocalMountAction(false));
+  document.getElementById("btnModalPickDir").addEventListener("click", () => triggerLocalMountAction(true));
+  document.getElementById("btnModalForgetDir").addEventListener("click", () => unmountLocalDir());
+  document.getElementById("btnModalCloseMount").addEventListener("click", () => closeLocalMountModal());
+  document.getElementById("localMountModal").addEventListener("click", (e) => {
+    if (e.target && e.target.id === "localMountModal") closeLocalMountModal();
+  });
   document.getElementById("inpLocalDirFallback").addEventListener("change", (e) => {
     if (e.target.files && e.target.files.length) activateFileListFallback(e.target.files);
     e.target.value = "";
@@ -2741,8 +3206,14 @@
     }
   }
 
+  function isMobileViewport() {
+    return window.innerWidth <= 860;
+  }
+
   function closeAllMenuPopovers() {
     document.querySelectorAll(".menu-dropdown.open").forEach((d) => d.classList.remove("open"));
+    const mb = document.getElementById("mobileMenuBackdrop");
+    if (mb) mb.classList.remove("show");
   }
 
   function updateMenuBadges() {
@@ -2815,7 +3286,12 @@
       closeAllMenuPopovers();
       if (willOpen) {
         dd.classList.add("open");
-        if (pop) {
+        if (isMobileViewport()) {
+          const mb = document.getElementById("mobileMenuBackdrop");
+          if (mb) mb.classList.add("show");
+        }
+        if (dd.dataset.menu === "tools") refreshSwCacheStats();
+        if (pop && !isMobileViewport()) {
           pop.classList.remove("align-right");
           const r = pop.getBoundingClientRect();
           if (r.right > window.innerWidth - 10) pop.classList.add("align-right");
@@ -2827,6 +3303,10 @@
   document.addEventListener("click", (e) => {
     if (!e.target.closest(".menu-dropdown")) closeAllMenuPopovers();
   });
+  const mobileMenuBackdropEl = document.getElementById("mobileMenuBackdrop");
+  if (mobileMenuBackdropEl) {
+    mobileMenuBackdropEl.addEventListener("click", () => closeAllMenuPopovers());
+  }
   document.getElementById("btnToggleMenuBar").addEventListener("click", () => {
     state.menuBarCollapsed = !state.menuBarCollapsed;
     saveUserSettings();
@@ -2987,9 +3467,77 @@
     syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
     const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
     rightPane.classList.toggle("hidden", isZen || !anyRight);
+    rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
+
+    document.body.classList.remove(
+      "mobile-pane-script", "mobile-pane-dir", "mobile-pane-inspector",
+      "mobile-mr-list", "mobile-mr-player"
+    );
+    document.body.classList.add("mobile-pane-" + (state.mobilePane || "script"));
+    document.body.classList.add("mobile-mr-" + (state.mobileMrPane || "list"));
+
+    const mbNav = document.getElementById("mobileBottomNav");
+    if (mbNav) {
+      mbNav.classList.toggle("hidden", isZen);
+      mbNav.querySelectorAll(".mb-nav-btn").forEach((btn) => {
+        const p = btn.dataset.mbPane;
+        let isActive = false;
+        if (p === "music") isActive = state.appMode === "music";
+        else if (p === "menu") isActive = state.appMode === "reader" && !state.menuBarCollapsed;
+        else isActive = state.appMode === "reader" && state.mobilePane === p;
+        btn.classList.toggle("active", isActive);
+      });
+    }
+    document.querySelectorAll("#mrMobileTabs .mr-mobile-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mrPane === (state.mobileMrPane || "list"));
+    });
+
     updateMenuBadges();
     updateLocalMountUi();
   }
+
+  function setMobileReaderPane(pane) {
+    closeAllMenuPopovers();
+    state.mobilePane = pane;
+    if (state.appMode !== "reader") {
+      switchAppMode("reader", { recordHistory: true });
+    } else {
+      updateLayoutVisibility();
+    }
+  }
+
+  function setMobileMusicPane(pane) {
+    state.mobileMrPane = pane === "player" ? "player" : "list";
+    updateLayoutVisibility();
+  }
+
+  document.querySelectorAll("#mobileBottomNav .mb-nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const p = btn.dataset.mbPane;
+      if (p === "music") {
+        switchAppMode("music");
+      } else if (p === "menu") {
+        closeAllMenuPopovers();
+        if (state.appMode !== "reader") {
+          state.menuBarCollapsed = false;
+          saveUserSettings();
+          switchAppMode("reader");
+        } else {
+          state.menuBarCollapsed = !state.menuBarCollapsed;
+          saveUserSettings();
+          updateLayoutVisibility();
+        }
+      } else {
+        setMobileReaderPane(p || "script");
+      }
+    });
+  });
+
+  document.querySelectorAll("#mrMobileTabs .mr-mobile-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setMobileMusicPane(btn.dataset.mrPane));
+  });
+
+  window.addEventListener("resize", () => updateLayoutVisibility());
 
   function setAudioBlocked(blocked) {
     state.audioBlocked = blocked;
@@ -3463,6 +4011,10 @@
     scheduleSaveProgress();
     if (opts.recordHistory !== false && !state.isHistoryNav && state.appMode === "reader") {
       recordNavHistory(snapshotCurrentLocation());
+    }
+    if (opts.switchMobileToScript !== false && isMobileViewport() && state.mobilePane === "dir") {
+      state.mobilePane = "script";
+      updateLayoutVisibility();
     }
   }
 
@@ -4953,11 +5505,17 @@
   }
 
   const loreTooltip = document.getElementById("loreTooltip");
+  let activeLoreTrigger = null;
   function hideLoreTooltip() {
+    activeLoreTrigger = null;
     if (loreTooltip) loreTooltip.classList.remove("show");
+  }
+  function canHoverDevice() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(hover: hover)").matches;
   }
   function positionLoreTooltip(el) {
     if (!loreTooltip || !el || !el.dataset.lore) return;
+    activeLoreTrigger = el;
     loreTooltip.textContent = el.dataset.lore;
     loreTooltip.classList.add("show");
     const r = el.getBoundingClientRect();
@@ -4970,14 +5528,36 @@
     loreTooltip.style.left = `${Math.round(left)}px`;
   }
   scriptScroll.addEventListener("mouseover", (e) => {
+    if (!canHoverDevice()) return;
     const loreEl = e.target.closest(".rt-lore");
     if (loreEl) positionLoreTooltip(loreEl);
   });
   scriptScroll.addEventListener("mouseout", (e) => {
+    if (!canHoverDevice()) return;
     const loreEl = e.target.closest(".rt-lore");
     if (!loreEl) return;
     const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".rt-lore") : null;
     if (rel !== loreEl) hideLoreTooltip();
+  });
+  scriptScroll.addEventListener("click", (e) => {
+    const loreEl = e.target.closest(".rt-lore");
+    if (!loreEl) {
+      if (loreTooltip && loreTooltip.classList.contains("show")) hideLoreTooltip();
+      return;
+    }
+    if (!canHoverDevice()) {
+      e.stopPropagation();
+      if (loreTooltip && loreTooltip.classList.contains("show") && activeLoreTrigger === loreEl) {
+        hideLoreTooltip();
+      } else {
+        positionLoreTooltip(loreEl);
+      }
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".rt-lore") && !e.target.closest("#loreTooltip")) {
+      hideLoreTooltip();
+    }
   });
 
   ["wheel", "pointerdown", "touchstart"].forEach((evName) => {
@@ -5045,7 +5625,10 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      if (document.querySelector(".menu-dropdown.open")) {
+      const lmm = document.getElementById("localMountModal");
+      if (lmm && lmm.classList.contains("open")) {
+        closeLocalMountModal();
+      } else if (document.querySelector(".menu-dropdown.open")) {
         closeAllMenuPopovers();
       } else if (state.zenMode) {
         toggleZenMode(false);
@@ -5056,7 +5639,8 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const rm = document.getElementById("resumeModal");
     const lb = document.getElementById("lightbox");
-    if ((rm && rm.classList.contains("open")) || (lb && lb.classList.contains("open"))) return;
+    const lmm = document.getElementById("localMountModal");
+    if ((rm && rm.classList.contains("open")) || (lb && lb.classList.contains("open")) || (lmm && lmm.classList.contains("open"))) return;
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
     const dir = resolveStepDirection(e);
@@ -5167,7 +5751,7 @@
       const coverImg = document.getElementById("mrCoverImg");
       const rawBg = t.bg || MCAT.default_bg;
       const bgSeq = ++mrState.coverSeq;
-      const fastBg = localMount.mode === "none" ? encodeMediaUrl(rawBg) : peekLocalBlobUrl(rawBg);
+      const fastBg = !isLocalMountActive() ? encodeMediaUrl(rawBg) : peekLocalBlobUrl(rawBg);
       if (fastBg) {
         coverImg.src = fastBg;
       } else {
@@ -5190,6 +5774,7 @@
             const bid = el.dataset.bid;
             const eidx = Number(el.dataset.eidx);
             syncCurrentHistoryPosition();
+            state.mobilePane = "script";
             switchAppMode("reader", { recordHistory: false });
             selectBundle(bid, eidx);
           });
@@ -5427,6 +6012,109 @@
     };
   }
 
+  // Service Worker Offline Media Cache
+  let swRegistration = null;
+
+  function getActiveSwWorker() {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+      return navigator.serviceWorker.controller;
+    }
+    if (swRegistration) {
+      return swRegistration.active || swRegistration.waiting || swRegistration.installing || null;
+    }
+    return null;
+  }
+
+  function postSwMessage(payload) {
+    return new Promise((resolve) => {
+      const worker = getActiveSwWorker();
+      if (!worker || typeof MessageChannel === "undefined") {
+        resolve(null);
+        return;
+      }
+      const ch = new MessageChannel();
+      const timer = setTimeout(() => resolve(null), 2000);
+      ch.port1.onmessage = (ev) => {
+        clearTimeout(timer);
+        resolve(ev.data || null);
+      };
+      try {
+        worker.postMessage(payload, [ch.port2]);
+      } catch (_) {
+        clearTimeout(timer);
+        resolve(null);
+      }
+    });
+  }
+
+  async function refreshSwCacheStats() {
+    const badge = document.getElementById("swCacheBadge");
+    if (!badge) return;
+    if (IS_LOCAL_HOST || !("serviceWorker" in navigator)) {
+      badge.textContent = IS_LOCAL_HOST ? "本地调试" : "不支持";
+      return;
+    }
+    const stats = await postSwMessage({ type: "GET_CACHE_STATS" });
+    if (stats && typeof stats.mediaCount === "number") {
+      badge.textContent = `${stats.mediaCount} 媒体`;
+    } else if (typeof caches !== "undefined") {
+      try {
+        const c = await caches.open("lil-media-v1");
+        const keys = await c.keys();
+        badge.textContent = `${keys.length} 媒体`;
+      } catch (_) {
+        badge.textContent = "就绪";
+      }
+    } else {
+      badge.textContent = "就绪";
+    }
+  }
+
+  async function clearSwMediaCache() {
+    if (IS_LOCAL_HOST || !("serviceWorker" in navigator)) {
+      showToast("本地调试环境未启用 Service Worker 缓存");
+      return;
+    }
+    let cleared = false;
+    const res = await postSwMessage({ type: "CLEAR_MEDIA_CACHE" });
+    if (res && res.ok) cleared = true;
+    if (!cleared && typeof caches !== "undefined") {
+      try {
+        await caches.delete("lil-media-v1");
+        cleared = true;
+      } catch (_) {}
+    }
+    await refreshSwCacheStats();
+    closeAllMenuPopovers();
+    showToast(cleared ? "🧹 已清空离线图片与音频缓存" : "⚠️ 清理缓存失败或当前无缓存");
+  }
+
+  function registerServiceWorker() {
+    const badge = document.getElementById("swCacheBadge");
+    if (IS_LOCAL_HOST || !("serviceWorker" in navigator)) {
+      if (badge) badge.textContent = IS_LOCAL_HOST ? "本地调试" : "不支持";
+      return;
+    }
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        swRegistration = reg;
+        if (navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then((readyReg) => {
+            swRegistration = readyReg;
+            refreshSwCacheStats();
+          }).catch(() => {});
+        }
+        refreshSwCacheStats();
+      })
+      .catch(() => {
+        if (badge) badge.textContent = "未启用";
+      });
+  }
+
+  const clearSwBtn = document.getElementById("btnClearSwCache");
+  if (clearSwBtn) clearSwBtn.addEventListener("click", () => clearSwMediaCache());
+
   // Init Reader & Music Room
   loadUserSettings();
   loadBookmarks();
@@ -5436,6 +6124,7 @@
   updateLayoutVisibility();
   updateLocalMountUi();
   initLocalMountPersistence();
+  registerServiceWorker();
   populateBundles(0);
   initMusicRoom();
   showResumeModalIfNeeded(savedProgress);

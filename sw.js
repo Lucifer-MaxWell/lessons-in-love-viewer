@@ -1,0 +1,290 @@
+const SW_VERSION = "lil-sw-v1";
+const SHELL_CACHE = "lil-shell-v1";
+const DATA_CACHE = "lil-data-v1";
+const MEDIA_CACHE = "lil-media-v1";
+const MAX_MEDIA_ENTRIES = 600;
+
+const ALLOWED_CACHES = new Set([SHELL_CACHE, DATA_CACHE, MEDIA_CACHE]);
+
+function isHtmlRequest(request, url) {
+  if (request.mode === "navigate") return true;
+  if (url.origin !== self.location.origin) return false;
+  return (
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/index") ||
+    url.pathname.endsWith("/viewer")
+  );
+}
+
+function isStaticDataRequest(url) {
+  if (url.origin !== self.location.origin) return false;
+  return (
+    url.pathname.includes("/viewer_data/") ||
+    url.pathname.includes("/assets/gui/")
+  );
+}
+
+function isExternalImageRequest(url) {
+  return (
+    url.hostname === "anchorfly.github.io" &&
+    url.pathname.startsWith("/lessons-in-love-pic/pic/")
+  );
+}
+
+function isExternalAudioRequest(url) {
+  return (
+    url.hostname === "lucifer-maxwell.github.io" &&
+    url.pathname.startsWith("/lessons-in-love-audio/audio/")
+  );
+}
+
+function parseByteRange(rangeHeader, totalSize) {
+  if (!rangeHeader || typeof rangeHeader !== "string") return null;
+  if (!Number.isFinite(totalSize) || totalSize <= 0) return null;
+  const trimmed = rangeHeader.trim();
+  const match = /^bytes=(\d*)-(\d*)$/i.exec(trimmed);
+  if (!match) return null;
+
+  const startRaw = match[1];
+  const endRaw = match[2];
+  if (!startRaw && !endRaw) return null;
+
+  let start;
+  let end;
+
+  if (!startRaw) {
+    const suffixLen = Number(endRaw);
+    if (!Number.isFinite(suffixLen) || suffixLen <= 0) return null;
+    start = Math.max(0, totalSize - suffixLen);
+    end = totalSize - 1;
+  } else {
+    start = Number(startRaw);
+    end = endRaw ? Number(endRaw) : totalSize - 1;
+    if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+    if (start < 0 || start >= totalSize || end < start) return null;
+    end = Math.min(end, totalSize - 1);
+  }
+
+  return { start, end };
+}
+
+async function buildRangeResponse(fullResponse, rangeHeader) {
+  const buf = await fullResponse.arrayBuffer();
+  const total = buf.byteLength;
+  const headers = new Headers(fullResponse.headers);
+  headers.set("Accept-Ranges", "bytes");
+
+  if (!rangeHeader) {
+    headers.set("Content-Length", String(total));
+    return new Response(buf, {
+      status: 200,
+      statusText: "OK",
+      headers,
+    });
+  }
+
+  const parsed = parseByteRange(rangeHeader, total);
+  if (!parsed) {
+    headers.set("Content-Range", `bytes */${total}`);
+    headers.delete("Content-Length");
+    return new Response(null, {
+      status: 416,
+      statusText: "Range Not Satisfiable",
+      headers,
+    });
+  }
+
+  const chunk = buf.slice(parsed.start, parsed.end + 1);
+  headers.set("Content-Range", `bytes ${parsed.start}-${parsed.end}/${total}`);
+  headers.set("Content-Length", String(chunk.byteLength));
+  return new Response(chunk, {
+    status: 206,
+    statusText: "Partial Content",
+    headers,
+  });
+}
+
+async function trimCache(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  const excess = keys.length - maxEntries;
+  if (excess <= 0) return;
+  for (let i = 0; i < excess; i++) {
+    await cache.delete(keys[i]);
+  }
+}
+
+async function handleHtmlShell(request) {
+  const cache = await caches.open(SHELL_CACHE);
+  try {
+    const networkRes = await fetch(request);
+    if (networkRes && networkRes.ok && networkRes.status === 200) {
+      await cache.put(request, networkRes.clone());
+    }
+    return networkRes;
+  } catch (err) {
+    const cached =
+      (await cache.match(request, { ignoreSearch: true })) ||
+      (await cache.match("./index.html")) ||
+      (await cache.match("./viewer.html"));
+    if (cached) return cached;
+    throw err;
+  }
+}
+
+async function handleCacheFirst(request, cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  const networkRes = await fetch(request);
+  if (networkRes && networkRes.ok && networkRes.status === 200) {
+    await cache.put(request, networkRes.clone());
+    if (maxEntries > 0) {
+      trimCache(cacheName, maxEntries).catch(() => {});
+    }
+  }
+  return networkRes;
+}
+
+async function handleExternalImage(request, url) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const cacheKey = new Request(url.href, { mode: "cors" });
+  const cached = await cache.match(cacheKey);
+  if (cached) return cached;
+
+  try {
+    const networkRes = await fetch(cacheKey);
+    if (networkRes && networkRes.ok && networkRes.status === 200) {
+      await cache.put(cacheKey, networkRes.clone());
+      trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES).catch(() => {});
+      return networkRes;
+    }
+    return networkRes;
+  } catch (err) {
+    return fetch(request);
+  }
+}
+
+async function handleExternalAudio(request, url) {
+  const cache = await caches.open(MEDIA_CACHE);
+  const cacheKey = new Request(url.href, { mode: "cors" });
+  const rangeHeader = request.headers.get("range");
+  const cached = await cache.match(cacheKey);
+
+  if (cached) {
+    if (rangeHeader) {
+      return buildRangeResponse(cached.clone(), rangeHeader);
+    }
+    return cached;
+  }
+
+  try {
+    const networkRes = await fetch(cacheKey);
+    if (networkRes && networkRes.ok && networkRes.status === 200) {
+      await cache.put(cacheKey, networkRes.clone());
+      trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES).catch(() => {});
+      if (rangeHeader) {
+        return buildRangeResponse(networkRes, rangeHeader);
+      }
+      return networkRes;
+    }
+    return networkRes;
+  } catch (err) {
+    return fetch(request);
+  }
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !ALLOWED_CACHES.has(key))
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+
+  if (isHtmlRequest(request, url)) {
+    event.respondWith(handleHtmlShell(request));
+    return;
+  }
+
+  if (isStaticDataRequest(url)) {
+    event.respondWith(handleCacheFirst(request, DATA_CACHE, 0));
+    return;
+  }
+
+  if (isExternalImageRequest(url)) {
+    event.respondWith(handleExternalImage(request, url));
+    return;
+  }
+
+  if (isExternalAudioRequest(url)) {
+    event.respondWith(handleExternalAudio(request, url));
+  }
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  const port = event.ports && event.ports[0];
+
+  const reply = (payload) => {
+    if (port) {
+      port.postMessage(payload);
+    } else if (event.source && typeof event.source.postMessage === "function") {
+      event.source.postMessage(payload);
+    }
+  };
+
+  if (data.type === "GET_CACHE_STATS") {
+    event.waitUntil(
+      Promise.all([
+        caches.open(MEDIA_CACHE).then((c) => c.keys()),
+        caches.open(DATA_CACHE).then((c) => c.keys()),
+        caches.open(SHELL_CACHE).then((c) => c.keys()),
+      ])
+        .then(([mediaKeys, dataKeys, shellKeys]) => {
+          reply({
+            type: "CACHE_STATS",
+            version: SW_VERSION,
+            mediaCount: mediaKeys.length,
+            dataCount: dataKeys.length,
+            shellCount: shellKeys.length,
+            totalCount: mediaKeys.length + dataKeys.length + shellKeys.length,
+          });
+        })
+        .catch((err) => {
+          reply({ type: "CACHE_STATS", error: String(err && err.message ? err.message : err) });
+        })
+    );
+  } else if (data.type === "CLEAR_MEDIA_CACHE") {
+    event.waitUntil(
+      caches
+        .delete(MEDIA_CACHE)
+        .then((deleted) => {
+          reply({ type: "CACHE_CLEARED", ok: true, deleted: !!deleted });
+        })
+        .catch((err) => {
+          reply({ type: "CACHE_CLEARED", ok: false, error: String(err && err.message ? err.message : err) });
+        })
+    );
+  }
+});
