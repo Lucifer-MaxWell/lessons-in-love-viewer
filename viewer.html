@@ -1231,6 +1231,7 @@
     z-index: 2400;
   }
   .mobile-menu-backdrop.show { display: block; }
+  .mobile-menu-sheet { display: none; }
 
   @media (max-width: 860px) {
     .topbar {
@@ -1268,22 +1269,83 @@
     .submenu-right { display: none; }
     .menu-trigger { padding: 5px 9px; font-size: 11.5px; }
     .menu-dropdown { position: static; }
-    .menu-popover,
-    .menu-popover.align-right {
+    .menu-dropdown.open .menu-popover:not(.in-mobile-sheet) { display: none; }
+    .mobile-menu-sheet.open {
+      display: flex;
+      flex-direction: column;
       position: fixed;
-      left: 10px;
-      right: 10px;
-      top: auto;
-      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-      min-width: 0;
-      width: auto;
-      max-height: 68dvh;
-      overflow-y: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      max-height: 78dvh;
+      background: #151821;
+      border-top: 1px solid #303748;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.78);
       z-index: 3000;
-      border-radius: 14px;
-      padding: 12px 14px;
-      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.72);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    .mobile-sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px 9px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .mobile-sheet-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f3f5fa;
+    }
+    .mobile-sheet-body {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px 14px 16px;
+      flex: 1;
+      min-height: 0;
+    }
+    .mobile-sheet-body .menu-popover.in-mobile-sheet {
+      display: block !important;
+      position: static !important;
+      left: auto !important;
+      right: auto !important;
+      top: auto !important;
+      bottom: auto !important;
+      min-width: 0 !important;
+      width: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      padding: 0 !important;
+    }
+    .mobile-sheet-body .menu-item-row { padding: 6px 0; gap: 10px; }
+    .mobile-sheet-body .toggle-pill {
+      min-height: 38px;
+      padding: 7px 10px;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+    .mobile-sheet-body .ctl-select {
+      min-height: 36px;
+      font-size: 13px;
+      max-width: none !important;
+      flex: 1;
+    }
+    .mobile-sheet-body .menu-action-btn {
+      min-height: 38px;
+      padding: 8px 10px;
+      font-size: 13px;
+      touch-action: manipulation;
+    }
+    .mobile-sheet-body .font-size-ctl .btn {
+      min-height: 36px;
+      padding: 5px 12px;
+    }
+    .mobile-sheet-body .bm-list { max-height: 40dvh; }
 
     .workspace {
       flex-direction: column;
@@ -1981,6 +2043,14 @@
 </div>
 
 <div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
+
+<div class="mobile-menu-sheet" id="mobileMenuSheet" role="dialog" aria-modal="true" aria-label="菜单设置">
+  <div class="mobile-sheet-head">
+    <span class="mobile-sheet-title" id="mobileSheetTitle">菜单设置</span>
+    <button class="btn" id="btnCloseMobileSheet" type="button">✕ 关闭</button>
+  </div>
+  <div class="mobile-sheet-body" id="mobileSheetBody"></div>
+</div>
 
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端导航">
   <button class="mb-nav-btn active" data-mb-pane="script" type="button"><span class="mb-ico">📖</span><span>剧情</span></button>
@@ -3210,7 +3280,23 @@
     return window.innerWidth <= 860;
   }
 
+  let activeMobilePortal = null;
+
+  function restoreMobilePortal() {
+    if (activeMobilePortal) {
+      const { dd, pop } = activeMobilePortal;
+      if (pop) {
+        pop.classList.remove("in-mobile-sheet");
+        if (dd) dd.appendChild(pop);
+      }
+      activeMobilePortal = null;
+    }
+    const sheet = document.getElementById("mobileMenuSheet");
+    if (sheet) sheet.classList.remove("open");
+  }
+
   function closeAllMenuPopovers() {
+    restoreMobilePortal();
     document.querySelectorAll(".menu-dropdown.open").forEach((d) => d.classList.remove("open"));
     const mb = document.getElementById("mobileMenuBackdrop");
     if (mb) mb.classList.remove("show");
@@ -3286,12 +3372,22 @@
       closeAllMenuPopovers();
       if (willOpen) {
         dd.classList.add("open");
-        if (isMobileViewport()) {
-          const mb = document.getElementById("mobileMenuBackdrop");
-          if (mb) mb.classList.add("show");
-        }
         if (dd.dataset.menu === "tools") refreshSwCacheStats();
-        if (pop && !isMobileViewport()) {
+        if (isMobileViewport() && pop) {
+          const sheet = document.getElementById("mobileMenuSheet");
+          const sheetBody = document.getElementById("mobileSheetBody");
+          const sheetTitle = document.getElementById("mobileSheetTitle");
+          const mb = document.getElementById("mobileMenuBackdrop");
+          if (sheet && sheetBody) {
+            const titleSpan = trig.querySelector("span");
+            if (sheetTitle) sheetTitle.textContent = (titleSpan && titleSpan.textContent ? titleSpan.textContent.trim() : "") || "菜单设置";
+            pop.classList.add("in-mobile-sheet");
+            sheetBody.appendChild(pop);
+            activeMobilePortal = { dd, pop };
+            sheet.classList.add("open");
+            if (mb) mb.classList.add("show");
+          }
+        } else if (pop) {
           pop.classList.remove("align-right");
           const r = pop.getBoundingClientRect();
           if (r.right > window.innerWidth - 10) pop.classList.add("align-right");
@@ -3301,11 +3397,19 @@
     if (pop) pop.addEventListener("click", (e) => e.stopPropagation());
   });
   document.addEventListener("click", (e) => {
-    if (!e.target.closest(".menu-dropdown")) closeAllMenuPopovers();
+    if (!e.target.closest(".menu-dropdown") && !e.target.closest("#mobileMenuSheet")) closeAllMenuPopovers();
   });
   const mobileMenuBackdropEl = document.getElementById("mobileMenuBackdrop");
   if (mobileMenuBackdropEl) {
     mobileMenuBackdropEl.addEventListener("click", () => closeAllMenuPopovers());
+  }
+  const mobileMenuSheetEl = document.getElementById("mobileMenuSheet");
+  if (mobileMenuSheetEl) {
+    mobileMenuSheetEl.addEventListener("click", (e) => e.stopPropagation());
+  }
+  const btnCloseMobileSheet = document.getElementById("btnCloseMobileSheet");
+  if (btnCloseMobileSheet) {
+    btnCloseMobileSheet.addEventListener("click", () => closeAllMenuPopovers());
   }
   document.getElementById("btnToggleMenuBar").addEventListener("click", () => {
     state.menuBarCollapsed = !state.menuBarCollapsed;
@@ -3537,7 +3641,10 @@
     btn.addEventListener("click", () => setMobileMusicPane(btn.dataset.mrPane));
   });
 
-  window.addEventListener("resize", () => updateLayoutVisibility());
+  window.addEventListener("resize", () => {
+    if (activeMobilePortal && !isMobileViewport()) closeAllMenuPopovers();
+    updateLayoutVisibility();
+  });
 
   function setAudioBlocked(blocked) {
     state.audioBlocked = blocked;
@@ -5626,9 +5733,10 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       const lmm = document.getElementById("localMountModal");
+      const mms = document.getElementById("mobileMenuSheet");
       if (lmm && lmm.classList.contains("open")) {
         closeLocalMountModal();
-      } else if (document.querySelector(".menu-dropdown.open")) {
+      } else if (document.querySelector(".menu-dropdown.open") || (mms && mms.classList.contains("open"))) {
         closeAllMenuPopovers();
       } else if (state.zenMode) {
         toggleZenMode(false);
