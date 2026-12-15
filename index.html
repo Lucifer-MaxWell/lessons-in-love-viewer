@@ -1000,6 +1000,21 @@
     border-color: rgba(212, 167, 74, 0.65);
     color: #f6dc9c;
   }
+  .btn.mounted-ok {
+    background: rgba(52, 211, 153, 0.16);
+    border-color: rgba(52, 211, 153, 0.62);
+    color: #a7f3d0;
+  }
+  .mount-status-txt {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.45;
+    padding: 5px 7px;
+    border-radius: 6px;
+    background: rgba(12, 13, 17, 0.55);
+    border: 1px solid var(--border);
+    word-break: break-word;
+  }
   .ev-star { color: var(--amber); margin-right: 4px; font-size: 11.5px; }
   .bm-toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
   .bm-search {
@@ -1133,6 +1148,8 @@
   </div>
 
   <div class="topbar-right">
+    <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 挂载本地目录</button>
+    <input type="file" id="inpLocalDirFallback" webkitdirectory multiple style="display:none;" />
     <button class="btn primary" id="btnExitZen" style="display:none;" title="退出沉浸阅读模式 (Esc)">🧘 退出沉浸</button>
     <button class="btn primary" id="btnToggleMenuBar" title="收起或展开上方分类菜单栏">⚙️ 菜单栏 ▲</button>
     <div class="nav-history-group" aria-label="历史导航">
@@ -1175,6 +1192,15 @@
           <label class="toggle-pill on" id="pillSound">
             <input type="checkbox" id="chkSound" checked /> 🔊 剧情音效 (SFX)
           </label>
+        </div>
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">本地资源加速</div>
+        <div class="mount-status-txt" id="localMountStatus">当前：在线图床与音频仓</div>
+        <div class="menu-item-row" style="margin-top:4px;">
+          <div class="menu-btn-pair">
+            <button class="menu-action-btn" id="btnLocalMountMenu" type="button">📂 挂载本地目录</button>
+            <button class="menu-action-btn danger" id="btnLocalUnmount" type="button" style="display:none;">断开挂载</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1674,6 +1700,8 @@
     jumpCarryBgm: null,
     lastStageNode: null,
     stageRenderSeq: 0,
+    bgmLoadSeq: 0,
+    sfxLoadSeq: 0,
     canSaveProgress: false,
     charGridOpen: false,
     zenMode: false,
@@ -2041,6 +2069,395 @@
     if (!resolved) return "";
     return encodeURI(resolved).replace(/#/g, "%23");
   }
+
+  // ==================== Local Directory Mount (0-latency Local Assets) ====================
+  const MOUNT_IDB_NAME = "lil_local_mount_db_v1";
+  const MOUNT_IDB_STORE = "handles";
+  const MOUNT_IDB_KEY = "game_dir";
+
+  const localMount = {
+    mode: "none", // "none" | "fsa" | "files"
+    rootLabel: "",
+    dirHandle: null,
+    pendingHandle: null,
+    fileMap: null, // Map<lowerRelPath, File> for webkitdirectory fallback
+    subDirCache: new Map(),
+    blobCache: new Map(),
+    inFlight: new Map(),
+  };
+
+  function extractGameRelPath(url) {
+    if (!url || typeof url !== "string") return "";
+    if (/^(?:https?:|data:|blob:)/i.test(url)) return "";
+    if (url.startsWith("../game/")) return url.slice("../game/".length);
+    if (url.startsWith("game/")) return url.slice("game/".length);
+    return "";
+  }
+
+  function idbOpenMountDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") { reject(new Error("no indexedDB")); return; }
+      const req = indexedDB.open(MOUNT_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(MOUNT_IDB_STORE)) db.createObjectStore(MOUNT_IDB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb open failed"));
+    });
+  }
+
+  async function idbSaveDirHandle(handle) {
+    try {
+      const db = await idbOpenMountDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(MOUNT_IDB_STORE, "readwrite");
+        tx.objectStore(MOUNT_IDB_STORE).put(handle, MOUNT_IDB_KEY);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  async function idbLoadDirHandle() {
+    try {
+      const db = await idbOpenMountDb();
+      const val = await new Promise((res, rej) => {
+        const tx = db.transaction(MOUNT_IDB_STORE, "readonly");
+        const r = tx.objectStore(MOUNT_IDB_STORE).get(MOUNT_IDB_KEY);
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+      db.close();
+      return val;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function idbClearDirHandle() {
+    try {
+      const db = await idbOpenMountDb();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(MOUNT_IDB_STORE, "readwrite");
+        tx.objectStore(MOUNT_IDB_STORE).delete(MOUNT_IDB_KEY);
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  function isBlobInActiveUse(blobUrl) {
+    if (!blobUrl) return false;
+    return bgmPlayer.src === blobUrl || sfxPlayer.src === blobUrl || mrPlayer.src === blobUrl;
+  }
+
+  function clearMountBlobCache() {
+    for (const url of localMount.blobCache.values()) {
+      if (!isBlobInActiveUse(url) && typeof URL !== "undefined" && URL.revokeObjectURL) {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+      }
+    }
+    localMount.blobCache.clear();
+    localMount.inFlight.clear();
+    localMount.subDirCache.clear();
+  }
+
+  function cacheBlobUrl(lowerKey, blobUrl) {
+    if (localMount.blobCache.has(lowerKey)) localMount.blobCache.delete(lowerKey);
+    localMount.blobCache.set(lowerKey, blobUrl);
+    if (localMount.blobCache.size > 260) {
+      for (const [k, oldUrl] of localMount.blobCache.entries()) {
+        if (k === lowerKey || isBlobInActiveUse(oldUrl)) continue;
+        localMount.blobCache.delete(k);
+        if (typeof URL !== "undefined" && URL.revokeObjectURL) {
+          try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+        }
+        if (localMount.blobCache.size <= 240) break;
+      }
+    }
+  }
+
+  function peekLocalBlobUrl(url) {
+    if (localMount.mode === "none") return "";
+    const rel = extractGameRelPath(url);
+    if (!rel) return "";
+    const key = rel.toLowerCase();
+    if (!localMount.blobCache.has(key)) return "";
+    const val = localMount.blobCache.get(key);
+    localMount.blobCache.delete(key);
+    localMount.blobCache.set(key, val);
+    return val;
+  }
+
+  async function getFileFromDirHandle(relPath) {
+    if (!localMount.dirHandle) return null;
+    const parts = relPath.split("/").filter(Boolean);
+    if (!parts.length) return null;
+    const dirParts = parts.slice(0, -1);
+    const fileName = parts[parts.length - 1];
+    const dirKey = dirParts.join("/");
+
+    let dir = dirKey ? localMount.subDirCache.get(dirKey) : localMount.dirHandle;
+    if (!dir) {
+      let cur = localMount.dirHandle;
+      let prefix = "";
+      for (const seg of dirParts) {
+        prefix = prefix ? `${prefix}/${seg}` : seg;
+        let nextDir = localMount.subDirCache.get(prefix);
+        if (!nextDir) {
+          try {
+            nextDir = await cur.getDirectoryHandle(seg);
+            localMount.subDirCache.set(prefix, nextDir);
+          } catch (_) {
+            return null;
+          }
+        }
+        cur = nextDir;
+      }
+      dir = cur;
+    }
+
+    try {
+      const fh = await dir.getFileHandle(fileName);
+      return await fh.getFile();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function resolveMediaUrlAsync(url) {
+    if (!url) return "";
+    if (/^(?:https?:|data:|blob:)/i.test(url)) return url;
+    if (localMount.mode === "none") return encodeMediaUrl(url);
+    const rel = extractGameRelPath(url);
+    if (!rel) return encodeMediaUrl(url);
+
+    const key = rel.toLowerCase();
+    const cached = peekLocalBlobUrl(url);
+    if (cached) return cached;
+    if (localMount.inFlight.has(key)) return localMount.inFlight.get(key);
+
+    const prom = (async () => {
+      try {
+        let file = null;
+        if (localMount.mode === "fsa") {
+          file = await getFileFromDirHandle(rel);
+        } else if (localMount.mode === "files" && localMount.fileMap) {
+          file = localMount.fileMap.get(key) || null;
+        }
+        if (file) {
+          const blob = URL.createObjectURL(file);
+          cacheBlobUrl(key, blob);
+          return blob;
+        }
+      } catch (_) {}
+      return encodeMediaUrl(url);
+    })();
+
+    localMount.inFlight.set(key, prom);
+    try {
+      return await prom;
+    } finally {
+      localMount.inFlight.delete(key);
+    }
+  }
+
+  function updateLocalMountUi() {
+    const topBtn = document.getElementById("btnLocalMount");
+    const menuBtn = document.getElementById("btnLocalMountMenu");
+    const unBtn = document.getElementById("btnLocalUnmount");
+    const stEl = document.getElementById("localMountStatus");
+    if (!topBtn || !stEl) return;
+
+    const isZen = state.appMode === "reader" && state.zenMode;
+    topBtn.classList.remove("mounted-ok", "primary");
+
+    if (localMount.mode !== "none") {
+      topBtn.style.display = isZen ? "none" : "";
+      topBtn.textContent = "⚡ 本地直读";
+      topBtn.classList.add("mounted-ok");
+      stEl.textContent = `已挂载本地目录：${localMount.rootLabel}（图片 / 中文 CG / 音频 0 延迟直读）`;
+      if (menuBtn) menuBtn.textContent = "📂 更换目录";
+      if (unBtn) unBtn.style.display = "";
+    } else if (localMount.pendingHandle) {
+      topBtn.style.display = isZen ? "none" : "";
+      topBtn.textContent = "📂 恢复本地目录";
+      topBtn.classList.add("primary");
+      stEl.textContent = `检测到上次挂载目录：${localMount.pendingHandle.name}（点击一键恢复直读权限）`;
+      if (menuBtn) menuBtn.textContent = "📂 恢复 / 重选目录";
+      if (unBtn) unBtn.style.display = "none";
+    } else if (IS_LOCAL_HOST) {
+      topBtn.style.display = "none";
+      stEl.textContent = "当前：本地服务直读模式 (localhost)";
+      if (menuBtn) menuBtn.textContent = "📂 手动挂载其他目录";
+      if (unBtn) unBtn.style.display = "none";
+    } else {
+      topBtn.style.display = isZen ? "none" : "";
+      topBtn.textContent = "📂 挂载本地目录";
+      stEl.textContent = "当前：在线图床与音频仓（点击按钮可挂载本地游戏目录 0 延迟加载）";
+      if (menuBtn) menuBtn.textContent = "📂 挂载本地目录";
+      if (unBtn) unBtn.style.display = "none";
+    }
+  }
+
+  function refreshMediaAfterMountChange() {
+    imgCache.clear();
+    state.currentBgmSrc = "";
+    state.lastStageNode = null;
+    if (state.bundleId) {
+      const f = findBundleMeta(state.bundleId);
+      if (f) renderCharacterPicker(CAT.sections[f.si], state.bundleId);
+    }
+    applyMediaUpTo(state.activeNodeIdx, "init");
+    if (typeof window.__LIL_REFRESH_MR_MEDIA__ === "function") {
+      window.__LIL_REFRESH_MR_MEDIA__();
+    }
+  }
+
+  async function probeGameDirHandle(dirHandle) {
+    for (const marker of ["images", "tl", "gui", "andlove.mp3"]) {
+      try {
+        if (marker.includes(".")) await dirHandle.getFileHandle(marker);
+        else await dirHandle.getDirectoryHandle(marker);
+        return true;
+      } catch (_) {}
+    }
+    return false;
+  }
+
+  async function activateDirHandle(pickedHandle, persist = true) {
+    if (!pickedHandle) return false;
+    let gameHandle = pickedHandle;
+    let usedSubGame = false;
+    try {
+      gameHandle = await pickedHandle.getDirectoryHandle("game");
+      usedSubGame = true;
+    } catch (_) {
+      gameHandle = pickedHandle;
+    }
+
+    const ok = await probeGameDirHandle(gameHandle);
+    if (!ok) {
+      showToast("⚠️ 未在该目录下找到游戏资源（images / 音频），请选择游戏根目录或 game 文件夹", 3200);
+      return false;
+    }
+
+    clearMountBlobCache();
+    localMount.mode = "fsa";
+    localMount.dirHandle = gameHandle;
+    localMount.pendingHandle = null;
+    localMount.fileMap = null;
+    localMount.rootLabel = usedSubGame ? `${pickedHandle.name}/game` : pickedHandle.name;
+    if (persist) await idbSaveDirHandle(pickedHandle);
+
+    updateLocalMountUi();
+    refreshMediaAfterMountChange();
+    closeAllMenuPopovers();
+    showToast(`⚡ 已挂载本地目录：${localMount.rootLabel}（0 延迟直读）`);
+    return true;
+  }
+
+  function activateFileListFallback(fileList) {
+    if (!fileList || !fileList.length) return;
+    const map = new Map();
+    let rootName = "";
+    let matchedHits = 0;
+
+    for (let i = 0; i < fileList.length; i++) {
+      const f = fileList[i];
+      const relRaw = String(f.webkitRelativePath || f.name || "").replace(/\\/g, "/");
+      const parts = relRaw.split("/").filter(Boolean);
+      if (!rootName && parts.length > 0) rootName = parts[0];
+      const gameIdx = parts.findIndex((p) => p.toLowerCase() === "game");
+      const rel = gameIdx >= 0 ? parts.slice(gameIdx + 1).join("/") : (parts.length > 1 ? parts.slice(1).join("/") : relRaw);
+      if (!rel) continue;
+      const lower = rel.toLowerCase();
+      if (lower.startsWith("images/") || lower.startsWith("tl/") || lower.startsWith("gui/") || lower.endsWith(".mp3") || lower.endsWith(".wav")) {
+        matchedHits++;
+      }
+      map.set(lower, f);
+    }
+
+    if (!matchedHits) {
+      showToast("⚠️ 所选目录中未检测到游戏图片或音频，请选择游戏根目录或 game 文件夹", 3200);
+      return;
+    }
+
+    clearMountBlobCache();
+    localMount.mode = "files";
+    localMount.dirHandle = null;
+    localMount.pendingHandle = null;
+    localMount.fileMap = map;
+    localMount.rootLabel = `${rootName || "本地目录"} (${matchedHits} 媒体)`;
+    updateLocalMountUi();
+    refreshMediaAfterMountChange();
+    closeAllMenuPopovers();
+    showToast(`⚡ 已挂载本地目录：${matchedHits} 个媒体文件就绪`);
+  }
+
+  async function unmountLocalDir() {
+    clearMountBlobCache();
+    localMount.mode = "none";
+    localMount.dirHandle = null;
+    localMount.pendingHandle = null;
+    localMount.fileMap = null;
+    localMount.rootLabel = "";
+    await idbClearDirHandle();
+    updateLocalMountUi();
+    refreshMediaAfterMountChange();
+    closeAllMenuPopovers();
+    showToast("已断开本地挂载，切回默认资源模式");
+  }
+
+  async function triggerLocalMountAction(forcePick = false) {
+    if (!forcePick && localMount.pendingHandle && localMount.mode === "none") {
+      try {
+        const perm = await localMount.pendingHandle.requestPermission({ mode: "read" });
+        if (perm === "granted") {
+          const ok = await activateDirHandle(localMount.pendingHandle, true);
+          if (ok) return;
+        }
+      } catch (_) {}
+    }
+
+    if (typeof window.showDirectoryPicker === "function") {
+      try {
+        const picked = await window.showDirectoryPicker({ id: "lil-game-dir", mode: "read" });
+        await activateDirHandle(picked, true);
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        document.getElementById("inpLocalDirFallback").click();
+      }
+    } else {
+      document.getElementById("inpLocalDirFallback").click();
+    }
+  }
+
+  async function initLocalMountPersistence() {
+    if (IS_LOCAL_HOST || typeof window.showDirectoryPicker !== "function") return;
+    const saved = await idbLoadDirHandle();
+    if (!saved) return;
+    try {
+      const perm = await saved.queryPermission({ mode: "read" });
+      if (perm === "granted") {
+        await activateDirHandle(saved, false);
+      } else if (perm === "prompt") {
+        localMount.pendingHandle = saved;
+        updateLocalMountUi();
+      }
+    } catch (_) {}
+  }
+
+  document.getElementById("btnLocalMount").addEventListener("click", () => triggerLocalMountAction(false));
+  document.getElementById("btnLocalMountMenu").addEventListener("click", () => triggerLocalMountAction(true));
+  document.getElementById("btnLocalUnmount").addEventListener("click", () => unmountLocalDir());
+  document.getElementById("inpLocalDirFallback").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files.length) activateFileListFallback(e.target.files);
+    e.target.value = "";
+  });
 
   function escHtml(s) {
     return String(s || "")
@@ -2571,6 +2988,7 @@
     const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
     rightPane.classList.toggle("hidden", isZen || !anyRight);
     updateMenuBadges();
+    updateLocalMountUi();
   }
 
   function setAudioBlocked(blocked) {
@@ -2615,19 +3033,20 @@
       imgCache.set(url, val);
       return val;
     }
-    const prom = new Promise((resolve, reject) => {
+    const prom = resolveMediaUrlAsync(url).then((resolvedSrc) => new Promise((resolve, reject) => {
+      if (!resolvedSrc) { reject(new Error("empty resolved")); return; }
       const im = new Image();
       im.decoding = "async";
       im.onload = () => {
         if (typeof im.decode === "function") {
-          im.decode().then(() => resolve(url)).catch(() => resolve(url));
+          im.decode().then(() => resolve(resolvedSrc)).catch(() => resolve(resolvedSrc));
         } else {
-          resolve(url);
+          resolve(resolvedSrc);
         }
       };
       im.onerror = () => reject(new Error("load failed: " + url));
-      im.src = encodeMediaUrl(url);
-    }).catch((err) => {
+      im.src = resolvedSrc;
+    })).catch((err) => {
       imgCache.delete(url);
       throw err;
     });
@@ -2664,8 +3083,27 @@
   const PROGRESS_KEY = "lil_reading_progress_v1";
   let saveProgressTimer = null;
 
+  function charThumbRawUrl(charKey, variant = 1) {
+    return "../game/images/" + String(charKey || "").toLowerCase() + "thumb" + variant + ".png";
+  }
+
   function charThumbUrl(charKey, variant = 1) {
-    return encodeMediaUrl("../game/images/" + String(charKey || "").toLowerCase() + "thumb" + variant + ".png");
+    const raw = charThumbRawUrl(charKey, variant);
+    return peekLocalBlobUrl(raw) || encodeMediaUrl(raw);
+  }
+
+  function applyAvatarImgSrc(imgEl, charKey, variant = 1) {
+    if (!imgEl || !charKey) return;
+    const raw = charThumbRawUrl(charKey, variant);
+    const fast = localMount.mode === "none" ? encodeMediaUrl(raw) : peekLocalBlobUrl(raw);
+    if (fast) {
+      imgEl.src = fast;
+      return;
+    }
+    imgEl.src = encodeMediaUrl(raw);
+    resolveMediaUrlAsync(raw).then((resolved) => {
+      if (resolved && imgEl.isConnected) imgEl.src = resolved;
+    }).catch(() => {});
   }
 
   function getCharKeyFromBundle(bundleMeta) {
@@ -2704,12 +3142,12 @@
     if (activeKey) {
       const dispName = getCharDisplayName(activeKey);
       const col = readableSpeakerColor(CAT.char_colors[dispName], dispName);
-      document.getElementById("charSelectedImg").src = charThumbUrl(activeKey, 1);
+      applyAvatarImgSrc(document.getElementById("charSelectedImg"), activeKey, 1);
       const nameEl = document.getElementById("charSelectedName");
       nameEl.textContent = activeB.title;
       nameEl.style.color = col;
       document.getElementById("charSelectedSub").textContent = `${activeB.events.length} 个事件 · 点击切换角色`;
-      evAvatar.src = charThumbUrl(activeKey, 1);
+      applyAvatarImgSrc(evAvatar, activeKey, 1);
       evAvatar.classList.add("show");
     }
 
@@ -2736,12 +3174,13 @@
     panel.querySelectorAll(".char-card").forEach((card) => {
       const ck = card.dataset.ck;
       const img = card.querySelector("img");
+      if (localMount.mode !== "none") applyAvatarImgSrc(img, ck, 1);
       card.addEventListener("mouseenter", () => {
-        img.onerror = () => { img.src = charThumbUrl(ck, 1); };
-        img.src = charThumbUrl(ck, 2);
+        img.onerror = () => { applyAvatarImgSrc(img, ck, 1); };
+        applyAvatarImgSrc(img, ck, 2);
       });
       card.addEventListener("mouseleave", () => {
-        img.src = charThumbUrl(ck, 1);
+        applyAvatarImgSrc(img, ck, 1);
       });
       card.addEventListener("click", () => {
         state.jumpCarryBgm = null;
@@ -3318,9 +3757,9 @@
     }
     setStageStatus("加载中...");
     loadDecodedImage(cand.primary)
-      .then((okUrl) => {
+      .then((okSrc) => {
         if (seqToken !== state.stageRenderSeq) return;
-        imgEl.src = encodeMediaUrl(okUrl);
+        imgEl.src = okSrc;
         imgEl.style.display = "block";
         setStageStatus("");
         onReady(true, cand.isZhCg);
@@ -3329,9 +3768,9 @@
         if (seqToken !== state.stageRenderSeq) return;
         if (cand.fallback) {
           loadDecodedImage(cand.fallback)
-            .then((fbUrl) => {
+            .then((fbSrc) => {
               if (seqToken !== state.stageRenderSeq) return;
-              imgEl.src = encodeMediaUrl(fbUrl);
+              imgEl.src = fbSrc;
               imgEl.style.display = "block";
               setStageStatus("");
               onReady(true, false);
@@ -3400,10 +3839,12 @@
       bgColEl.style.display = "none";
       if (scCand.isVideo) {
         scImg.style.display = "none";
-        const enc = encodeMediaUrl(scCand.primary);
-        if (scVid.getAttribute("src") !== enc) scVid.setAttribute("src", enc);
         scVid.style.display = "block";
-        scVid.play().catch(() => {});
+        resolveMediaUrlAsync(scCand.primary).then((enc) => {
+          if (seqToken !== state.stageRenderSeq || !enc) return;
+          if (scVid.getAttribute("src") !== enc) scVid.setAttribute("src", enc);
+          scVid.play().catch(() => {});
+        });
         setStageStatus("");
         hasAnySync = true;
       } else {
@@ -3424,10 +3865,12 @@
     if (shCand.primary) {
       if (shCand.isVideo) {
         shImg.style.display = "none";
-        const enc = encodeMediaUrl(shCand.primary);
-        if (shVid.getAttribute("src") !== enc) shVid.setAttribute("src", enc);
         shVid.style.display = "block";
-        shVid.play().catch(() => {});
+        resolveMediaUrlAsync(shCand.primary).then((enc) => {
+          if (seqToken !== state.stageRenderSeq || !enc) return;
+          if (shVid.getAttribute("src") !== enc) shVid.setAttribute("src", enc);
+          shVid.play().catch(() => {});
+        });
         hasAnySync = true;
       } else {
         shVid.pause(); shVid.style.display = "none";
@@ -3807,24 +4250,38 @@
 
   function playSfxFile(src, playIdx = -1, burstMs = 0) {
     stopSfx(0);
-    sfxPlayer.loop = false;
-    sfxPlayer.volume = state.sfxVolume;
-    sfxPlayer.src = encodeMediaUrl(src);
-    sfxPlayer.currentTime = 0;
-    state.activeSfxPlayIdx = playIdx;
-    setSfxStopBtnEnabled(true);
-    const p = sfxPlayer.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {
-        state.activeSfxPlayIdx = -1;
-        setSfxStopBtnEnabled(false);
+    const sSeq = ++state.sfxLoadSeq;
+    const startWithEnc = (enc) => {
+      if (!enc) return;
+      sfxPlayer.loop = false;
+      sfxPlayer.volume = state.sfxVolume;
+      sfxPlayer.src = enc;
+      sfxPlayer.currentTime = 0;
+      state.activeSfxPlayIdx = playIdx;
+      setSfxStopBtnEnabled(true);
+      const p = sfxPlayer.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          state.activeSfxPlayIdx = -1;
+          setSfxStopBtnEnabled(false);
+        });
+      }
+      if (burstMs > 0) {
+        state.sfxBurstTimer = setTimeout(() => {
+          state.sfxBurstTimer = null;
+          stopSfx(60);
+        }, burstMs);
+      }
+    };
+
+    const fast = localMount.mode === "none" ? encodeMediaUrl(src) : peekLocalBlobUrl(src);
+    if (fast) {
+      startWithEnc(fast);
+    } else {
+      resolveMediaUrlAsync(src).then((enc) => {
+        if (sSeq !== state.sfxLoadSeq) return;
+        startWithEnc(enc);
       });
-    }
-    if (burstMs > 0) {
-      state.sfxBurstTimer = setTimeout(() => {
-        state.sfxBurstTimer = null;
-        stopSfx(60);
-      }, burstMs);
     }
   }
 
@@ -3851,9 +4308,13 @@
         state.currentBgmSrc = bgmState.src;
         state.currentBgmName = bgmState.file;
         state.userPausedBgm = false;
-        bgmPlayer.src = encodeMediaUrl(bgmState.src);
-        bgmPlayer.load();
-        if (state.enableMusic) tryPlayBgm();
+        const bSeq = ++state.bgmLoadSeq;
+        resolveMediaUrlAsync(bgmState.src).then((enc) => {
+          if (bSeq !== state.bgmLoadSeq || state.currentBgmSrc !== bgmState.src) return;
+          bgmPlayer.src = enc;
+          bgmPlayer.load();
+          if (state.enableMusic) tryPlayBgm();
+        });
       } else if (state.enableMusic && bgmPlayer.paused && !state.userPausedBgm) {
         tryPlayBgm();
       }
@@ -4664,6 +5125,8 @@
       filtered: [],
       currentId: null,
       seeking: false,
+      coverSeq: 0,
+      trackSeq: 0,
     };
 
     const mrArtistSel = document.getElementById("mrArtistSel");
@@ -4702,7 +5165,17 @@
       lbtn.style.color = liked ? "#f43f5e" : "";
 
       const coverImg = document.getElementById("mrCoverImg");
-      coverImg.src = encodeMediaUrl(t.bg || MCAT.default_bg);
+      const rawBg = t.bg || MCAT.default_bg;
+      const bgSeq = ++mrState.coverSeq;
+      const fastBg = localMount.mode === "none" ? encodeMediaUrl(rawBg) : peekLocalBlobUrl(rawBg);
+      if (fastBg) {
+        coverImg.src = fastBg;
+      } else {
+        coverImg.src = encodeMediaUrl(rawBg);
+        resolveMediaUrlAsync(rawBg).then((enc) => {
+          if (bgSeq === mrState.coverSeq && enc) coverImg.src = enc;
+        });
+      }
 
       const appBox = document.getElementById("mrAppearances");
       if (t.evs && t.evs.length) {
@@ -4732,21 +5205,24 @@
       renderNowPlaying(track);
       renderTracklist();
 
-      const enc = encodeMediaUrl(track.src);
-      if (mrPlayer.getAttribute("src") !== enc) {
-        mrPlayer.src = enc;
-        mrPlayer.load();
-      }
+      const tSeq = ++mrState.trackSeq;
       mrPlayer.loop = mrState.loopMode === "one";
-      if (autoPlay) {
-        bgmPlayer.pause();
-        sfxPlayer.pause();
-        mrPlayer.play().then(() => {
-          document.getElementById("mrPlayPause").textContent = "⏸ 暂停";
-        }).catch(() => {
-          document.getElementById("mrPlayPause").textContent = "▶ 播放";
-        });
-      }
+      resolveMediaUrlAsync(track.src).then((enc) => {
+        if (tSeq !== mrState.trackSeq || !enc) return;
+        if (mrPlayer.getAttribute("src") !== enc) {
+          mrPlayer.src = enc;
+          mrPlayer.load();
+        }
+        if (autoPlay) {
+          bgmPlayer.pause();
+          sfxPlayer.pause();
+          mrPlayer.play().then(() => {
+            document.getElementById("mrPlayPause").textContent = "⏸ 暂停";
+          }).catch(() => {
+            document.getElementById("mrPlayPause").textContent = "▶ 播放";
+          });
+        }
+      });
     }
 
     function playStep(delta) {
@@ -4936,10 +5412,19 @@
     if (MCAT.tracks.length) {
       const defTrack = MCAT.tracks.find((t) => t.file.toLowerCase() === "shiningstarvocals.mp3") || MCAT.tracks[0];
       mrState.currentId = defTrack.id;
-      mrPlayer.src = encodeMediaUrl(defTrack.src);
+      resolveMediaUrlAsync(defTrack.src).then((enc) => {
+        if (mrState.currentId === defTrack.id && enc) mrPlayer.src = enc;
+      });
       renderNowPlaying(defTrack);
       renderTracklist();
     }
+
+    window.__LIL_REFRESH_MR_MEDIA__ = () => {
+      const t = getCurrentTrack();
+      if (!t) return;
+      const wasPlaying = !mrPlayer.paused;
+      playTrack(t, wasPlaying);
+    };
   }
 
   // Init Reader & Music Room
@@ -4949,6 +5434,8 @@
   updateBookmarkUi();
   const savedProgress = loadSavedProgress();
   updateLayoutVisibility();
+  updateLocalMountUi();
+  initLocalMountPersistence();
   populateBundles(0);
   initMusicRoom();
   showResumeModalIfNeeded(savedProgress);
