@@ -1332,6 +1332,72 @@
 
   @media (min-width: 861px) {
     .mobile-only-fs { display: none !important; }
+
+    /* Desktop Stage Size Presets & Zen Visual Mode */
+    body.desktop-zen-visual #cardAudio,
+    body.desktop-zen-visual #cardInspector {
+      display: none !important;
+    }
+    body.desktop-stage-wide .right-pane {
+      width: clamp(480px, 38vw, 620px);
+      min-width: 440px;
+    }
+    body.desktop-stage-split .right-pane {
+      width: 50vw;
+      min-width: 460px;
+      max-width: 56vw;
+    }
+    body.desktop-stage-split .center-pane {
+      min-width: 300px;
+    }
+    body.desktop-stage-cinema .workspace {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+    body.desktop-stage-cinema #sidebar {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      height: 100%;
+    }
+    body.desktop-stage-cinema #rightPane {
+      grid-column: 2;
+      grid-row: 1;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      border-left: none;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 12px;
+      overflow: visible;
+      max-height: 58vh;
+    }
+    body.desktop-stage-cinema #rightPane #cardVisual {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 12px;
+    }
+    body.desktop-stage-cinema #rightPane #stageBox {
+      width: 100%;
+      max-width: min(100%, 84vh);
+      margin: 0 auto;
+    }
+    body.desktop-stage-cinema #rightPane #cardAudio,
+    body.desktop-stage-cinema #rightPane #cardInspector {
+      width: 310px;
+      flex-shrink: 0;
+      max-height: 53vh;
+      overflow-y: auto;
+    }
+    body.desktop-stage-cinema .center-pane {
+      grid-column: 2;
+      grid-row: 2;
+      min-height: 0;
+      min-width: 0;
+    }
   }
 
   /* Optional Fullscreen Mode (Mobile Only) */
@@ -1343,35 +1409,41 @@
     z-index: 2200;
     gap: 6px;
     align-items: center;
+    opacity: 0.72;
+    transition: opacity 0.18s;
+  }
+  .floating-fs-bar:hover,
+  .floating-fs-bar:active {
+    opacity: 1;
   }
   .floating-fs-btn {
-    background: rgba(19, 21, 27, 0.82);
+    background: rgba(19, 21, 27, 0.86);
     backdrop-filter: blur(6px);
     border: 1px solid rgba(91, 141, 239, 0.55);
     color: var(--accent-text);
     border-radius: 99px;
-    padding: 6px 12px;
-    font-size: 12px;
+    padding: 6px 11px;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-    opacity: 0.82;
-    transition: opacity 0.15s, background 0.15s;
+    transition: background 0.15s, border-color 0.15s;
   }
-  .floating-fs-btn:hover { opacity: 1; background: rgba(27, 30, 39, 0.94); }
+  .floating-fs-btn:hover { background: rgba(27, 30, 39, 0.96); }
   .floating-fs-btn.primary {
-    background: rgba(52, 84, 150, 0.85);
+    background: rgba(52, 84, 150, 0.88);
     border-color: var(--accent);
     color: #fff;
   }
 
   @media (max-width: 860px) {
+    .desktop-only-stage-size { display: none !important; }
     body.app-fullscreen .topbar,
     body.app-fullscreen .submenu-bar,
     body.app-fullscreen .mobile-bottom-nav,
     body.app-fullscreen .event-header,
     body.app-fullscreen .sidebar { display: none !important; }
-    body.app-fullscreen .floating-fs-bar { display: inline-flex; }
+    body.app-fullscreen .floating-fs-bar { display: inline-flex; opacity: 0.72; }
     body.app-fullscreen .script-scroll { padding-bottom: 64px; }
     .topbar {
       height: 44px;
@@ -1752,6 +1824,15 @@
             <option value="zh">🖼️ 中文 CG</option>
           </select>
         </div>
+        <div class="menu-item-row desktop-only-stage-size">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">画面尺寸 (W)</span>
+          <select class="ctl-select" id="selStageSize" title="切换电脑端画面预览区大小，或按 W 键循环切换" style="max-width:140px;">
+            <option value="compact" selected>📐 紧凑侧栏 (440px)</option>
+            <option value="wide">🖼️ 宽屏大图 (580px)</option>
+            <option value="split">◧ 半屏对开 (50%)</option>
+            <option value="cinema">🎬 影院顶部大图</option>
+          </select>
+        </div>
         <div class="menu-divider"></div>
         <div class="menu-sec-title">音乐与音效</div>
         <div class="menu-item-row">
@@ -2023,7 +2104,10 @@
     <div class="card hidden" id="cardVisual">
       <div class="card-title">
         <span>🖼️ 游戏画面预览 (Stage)</span>
-        <select class="ctl-select" id="selVariant" style="display:none; max-width: 190px;"></select>
+        <span style="display:inline-flex; align-items:center; gap:6px;">
+          <button class="btn desktop-only-stage-size" id="btnCycleStageSize" type="button" title="切换画面预览尺寸 (快捷键 W)" style="padding:2px 7px; font-size:11px;">📐 紧凑</button>
+          <select class="ctl-select" id="selVariant" style="display:none; max-width: 190px;"></select>
+        </span>
       </div>
       <div class="stage-box" id="stageBox" title="点击放大查看">
         <div class="stage-empty" id="stageEmpty">点击任意对话或 scene 指令查看画面</div>
@@ -2308,7 +2392,6 @@
 
 <div class="floating-fs-bar mobile-only-fs" id="floatingFsBar">
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
-  <button class="floating-fs-btn" id="btnFloatingExitFs" type="button" title="退出全屏模式 (Esc)">✕ 退出全屏</button>
 </div>
 
 <script src="./viewer_data/catalog.js"></script>
@@ -2378,6 +2461,7 @@
   const DEFAULT_USER_SETTINGS = {
     showVisuals: false,
     cgLang: "en", // "zh" | "en"
+    stageSize: "compact", // "compact" | "wide" | "split" | "cinema"
     enableMusic: true,
     enableSound: true,
     preloadMedia: true,
@@ -2399,6 +2483,14 @@
     sidebarCollapsed: false,
     mrShowBg: true,
     mrLoopMode: "list",
+  };
+
+  const STAGE_SIZE_ORDER = ["compact", "wide", "split", "cinema"];
+  const STAGE_SIZE_PRESETS = {
+    compact: { label: "📐 紧凑侧栏 (440px)", short: "📐 紧凑" },
+    wide:    { label: "🖼️ 宽屏大图 (580px)", short: "🖼️ 宽屏" },
+    split:   { label: "◧ 半屏对开 (50%)",  short: "◧ 对开" },
+    cinema:  { label: "🎬 影院顶部大图",      short: "🎬 影院" },
   };
 
   const state = {
@@ -2448,15 +2540,16 @@
     halves: {
       label: "左右半区盲操 (默认)",
       badge: "左右半区",
-      hintHtml: `快捷键：<span class="mono">左手区 / ↑←</span> 后退 · <span class="mono">右手区 / ↓→</span> 推进`,
+      hintHtml: `快捷键：<span class="mono">左手区 / ↑←</span> 后退 · <span class="mono">右手区 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切画面尺寸`,
       rows: [
-        ["左手半区 / ↑ ←", "后退到上一条（` 1-5 Q-T A-G Z-B）"],
+        ["左手半区 / ↑ ←", "后退到上一条（` 1-5 E-T A-G Z-B）"],
         ["右手半区 / ↓ →", "推进到下一条（6-0 Y-P H-L N-M 及右侧标点）"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set([
         "Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
-        "KeyQ", "KeyW", "KeyE", "KeyR", "KeyT",
+        "KeyE", "KeyR", "KeyT",
         "KeyA", "KeyS", "KeyD", "KeyF", "KeyG",
         "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB",
         "ArrowUp", "ArrowLeft",
@@ -2475,11 +2568,12 @@
     arrows_wasd: {
       label: "方向键 + WASD + 空格",
       badge: "WASD",
-      hintHtml: `快捷键：<span class="mono">W/A / ↑←</span> 后退 · <span class="mono">S/D / 空格 / ↓→</span> 推进`,
+      hintHtml: `快捷键：<span class="mono">W/A / ↑←</span> 后退 · <span class="mono">S/D / 空格 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">Shift+W</span> 切尺寸`,
       rows: [
         ["W / A / ↑ / ←", "后退到上一条"],
         ["S / D / 空格 / ↓ / →", "推进到下一条"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / Shift+W (电脑端)", "Q 显隐游戏画面 · Shift+W 切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set(["KeyW", "KeyA", "ArrowUp", "ArrowLeft"]),
       fwdCodes: new Set(["KeyS", "KeyD", "Space", "ArrowDown", "ArrowRight"]),
@@ -2490,11 +2584,12 @@
     arrows_jk: {
       label: "方向键 + J / K (阅读器习惯)",
       badge: "J / K",
-      hintHtml: `快捷键：<span class="mono">K / ↑←</span> 后退 · <span class="mono">J / ↓→</span> 推进`,
+      hintHtml: `快捷键：<span class="mono">K / ↑←</span> 后退 · <span class="mono">J / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
       rows: [
         ["K / ↑ / ←", "后退到上一条"],
         ["J / ↓ / →", "推进到下一条"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set(["KeyK", "ArrowUp", "ArrowLeft"]),
       fwdCodes: new Set(["KeyJ", "ArrowDown", "ArrowRight"]),
@@ -2505,11 +2600,12 @@
     vn_space: {
       label: "视觉小说模式 (空格 / 回车推进)",
       badge: "空格/回车",
-      hintHtml: `快捷键：<span class="mono">↑← / PgUp / 退格</span> 后退 · <span class="mono">空格 / 回车 / ↓→</span> 推进`,
+      hintHtml: `快捷键：<span class="mono">↑← / PgUp / 退格</span> 后退 · <span class="mono">空格 / 回车 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
       rows: [
         ["↑ / ← / PgUp / 退格", "后退到上一条"],
         ["空格 / 回车 / ↓ / → / PgDn", "推进到下一条"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set(["ArrowUp", "ArrowLeft", "PageUp", "Backspace"]),
       fwdCodes: new Set(["ArrowDown", "ArrowRight", "PageDown", "Space", "Enter", "NumpadEnter"]),
@@ -2520,11 +2616,12 @@
     arrows_only: {
       label: "仅方向键 (↑↓←→)",
       badge: "方向键",
-      hintHtml: `快捷键：<span class="mono">↑ / ←</span> 后退 · <span class="mono">↓ / →</span> 推进`,
+      hintHtml: `快捷键：<span class="mono">↑ / ←</span> 后退 · <span class="mono">↓ / →</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
       rows: [
         ["↑ / ←", "后退到上一条"],
         ["↓ / →", "推进到下一条"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set(["ArrowUp", "ArrowLeft"]),
       fwdCodes: new Set(["ArrowDown", "ArrowRight"]),
@@ -2535,10 +2632,11 @@
     off: {
       label: "关闭键盘步进",
       badge: "已关闭",
-      hintHtml: `键盘步进已关闭 · 可在「<span class="mono">⌨️ 键位设置</span>」切换方案`,
+      hintHtml: `键盘步进已关闭（仍保留 <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸）`,
       rows: [
         ["全部步进键", "已禁用（仅保留滚轮与点击）"],
-        ["Esc", "收起当前展开的子菜单"],
+        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
+        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
       ],
       backCodes: new Set(),
       fwdCodes: new Set(),
@@ -2593,6 +2691,7 @@
     const payload = {
       showVisuals: Boolean(state.showVisuals),
       cgLang: state.cgLang,
+      stageSize: STAGE_SIZE_PRESETS[state.stageSize] ? state.stageSize : "compact",
       enableMusic: Boolean(state.enableMusic),
       enableSound: Boolean(state.enableSound),
       preloadMedia: Boolean(state.preloadMedia),
@@ -2648,6 +2747,7 @@
     if (raw.audioQuality === "lite" || raw.audioQuality === "original") state.audioQuality = raw.audioQuality;
 
     if (raw.cgLang === "zh" || raw.cgLang === "en") state.cgLang = raw.cgLang;
+    if (typeof raw.stageSize === "string" && STAGE_SIZE_PRESETS[raw.stageSize]) state.stageSize = raw.stageSize;
     if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
     if (["all", "bonus_true", "bonus_false"].includes(raw.bonusFilter)) state.bonusFilter = raw.bonusFilter;
     if (typeof raw.keymap === "string" && KEYMAP_PRESETS[raw.keymap]) state.keymap = raw.keymap;
@@ -2708,6 +2808,8 @@
       syncPillStyle(chkId, pillId);
     }
     document.getElementById("selCgLang").value = state.cgLang;
+    const stageSel = document.getElementById("selStageSize");
+    if (stageSel) stageSel.value = STAGE_SIZE_PRESETS[state.stageSize] ? state.stageSize : "compact";
     const aqSel = document.getElementById("selAudioQuality");
     if (aqSel) aqSel.value = state.audioQuality;
     document.getElementById("selLang").value = state.lang;
@@ -3880,16 +3982,19 @@
       toggleZenBtn.innerHTML = isZen ? "<span>🧘 退出沉浸阅读模式</span>" : "<span>🧘 进入沉浸阅读模式</span>";
     }
 
+    const showDesktopZenStage = isZen && !isMobileViewport() && state.showVisuals;
     cardVisual.classList.toggle("hidden", !state.showVisuals);
     document.getElementById("selCgLang").classList.toggle("dimmed", !state.showVisuals);
-    cardAudio.classList.toggle("hidden", !state.enableMusic && !state.enableSound);
-    cardInspector.classList.toggle("hidden", !state.showLogic);
+    cardAudio.classList.toggle("hidden", showDesktopZenStage || (!state.enableMusic && !state.enableSound));
+    cardInspector.classList.toggle("hidden", showDesktopZenStage || !state.showLogic);
     syncAnchorLine.classList.toggle("hidden", !state.syncScroll);
     syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
     const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
-    rightPane.classList.toggle("hidden", isZen || !anyRight);
+    rightPane.classList.toggle("hidden", (isZen && !showDesktopZenStage) || !anyRight);
     rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
     document.body.classList.toggle("mobile-visuals-on", Boolean(state.showVisuals));
+    document.body.classList.toggle("desktop-zen-visual", showDesktopZenStage);
+    syncStageSizeUi();
 
     document.body.classList.remove(
       "mobile-pane-script", "mobile-pane-dir", "mobile-pane-inspector",
@@ -3918,6 +4023,43 @@
     updateLocalMountUi();
     syncFullscreenUi();
     syncVisualToggleButtons();
+  }
+
+  function syncStageSizeUi() {
+    const key = STAGE_SIZE_PRESETS[state.stageSize] ? state.stageSize : "compact";
+    const isDesktopVisual = state.appMode === "reader" && state.showVisuals && !isMobileViewport();
+    for (const k of STAGE_SIZE_ORDER) {
+      if (k !== "compact") {
+        document.body.classList.toggle("desktop-stage-" + k, isDesktopVisual && key === k);
+      }
+    }
+    const sel = document.getElementById("selStageSize");
+    if (sel) {
+      sel.value = key;
+      sel.classList.toggle("dimmed", !state.showVisuals);
+    }
+    const quickCycleBtn = document.getElementById("btnCycleStageSize");
+    if (quickCycleBtn) {
+      quickCycleBtn.textContent = STAGE_SIZE_PRESETS[key].short;
+      quickCycleBtn.classList.toggle("primary", key !== "compact");
+    }
+  }
+
+  function setStageSize(nextKey, notify = false) {
+    const key = STAGE_SIZE_PRESETS[nextKey] ? nextKey : "compact";
+    state.stageSize = key;
+    syncStageSizeUi();
+    saveUserSettings();
+    if (notify) {
+      const hint = state.showVisuals ? STAGE_SIZE_PRESETS[key].label : `${STAGE_SIZE_PRESETS[key].label}（画面当前已隐藏，按 Q 显示）`;
+      showToast(`🖼️ 画面尺寸：${hint}`);
+    }
+  }
+
+  function cycleStageSizePreset() {
+    const cur = STAGE_SIZE_PRESETS[state.stageSize] ? state.stageSize : "compact";
+    const nextIdx = (STAGE_SIZE_ORDER.indexOf(cur) + 1) % STAGE_SIZE_ORDER.length;
+    setStageSize(STAGE_SIZE_ORDER[nextIdx], true);
   }
 
   function syncVisualToggleButtons() {
@@ -3995,7 +4137,7 @@
       }
     }
     updateLayoutVisibility();
-    showToast(next ? "⛶ 已进入全屏模式（点右下角或按 Esc 退出）" : "已退出全屏模式");
+    showToast(next ? (isMobileViewport() ? "⛶ 已进入全屏模式（按系统返回键退出）" : "⛶ 已进入全屏模式（按 Esc 退出）") : "已退出全屏模式");
   }
 
   ["fullscreenchange", "webkitfullscreenchange"].forEach((evName) => {
@@ -4020,8 +4162,6 @@
   if (fsTopBtn) fsTopBtn.addEventListener("click", () => toggleFullscreenMode());
   const fsMenuBtnEl = document.getElementById("btnToggleFullscreenMenu");
   if (fsMenuBtnEl) fsMenuBtnEl.addEventListener("click", () => toggleFullscreenMode());
-  const fsExitFloatBtn = document.getElementById("btnFloatingExitFs");
-  if (fsExitFloatBtn) fsExitFloatBtn.addEventListener("click", () => toggleFullscreenMode(false));
 
   function setMobileReaderPane(pane) {
     closeAllMenuPopovers();
@@ -6264,6 +6404,14 @@
       renderStage(state.lastStageNode.sceneNode, state.lastStageNode.showNode);
     }
   });
+  const selStageSizeEl = document.getElementById("selStageSize");
+  if (selStageSizeEl) {
+    selStageSizeEl.addEventListener("change", (e) => setStageSize(e.target.value, true));
+  }
+  const btnCycleStageSizeEl = document.getElementById("btnCycleStageSize");
+  if (btnCycleStageSizeEl) {
+    btnCycleStageSizeEl.addEventListener("click", () => cycleStageSizePreset());
+  }
   document.getElementById("chkMusic").addEventListener("change", (e) => {
     state.enableMusic = e.target.checked;
     syncPillStyle("chkMusic", "pillMusic");
@@ -6860,6 +7008,22 @@
     if ((rm && rm.classList.contains("open")) || (lb && lb.classList.contains("open")) || (lmm && lmm.classList.contains("open"))) return;
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
+    if (!isMobileViewport()) {
+      if (e.code === "KeyQ" && !e.shiftKey) {
+        e.preventDefault();
+        if (!e.repeat) {
+          setShowVisuals(!state.showVisuals);
+          showToast(state.showVisuals ? "🖼️ 已显示游戏画面 (Q)" : "🙈 已隐藏游戏画面 (Q)");
+        }
+        return;
+      }
+      const isStageCycleKey = e.code === "KeyW" && (state.keymap === "arrows_wasd" ? e.shiftKey : !e.shiftKey);
+      if (isStageCycleKey) {
+        e.preventDefault();
+        if (!e.repeat) cycleStageSizePreset();
+        return;
+      }
+    }
     const dir = resolveStepDirection(e);
     if (!dir) return;
     e.preventDefault();
