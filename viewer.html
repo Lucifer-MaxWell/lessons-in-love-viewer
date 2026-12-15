@@ -1902,24 +1902,12 @@
 
     <div class="menu-dropdown" data-menu="keys">
       <button class="menu-trigger" type="button">
-        <span>⌨️ 键位设置</span>
-        <span class="menu-badge" id="badgeMenuKeys">左右半区</span>
+        <span>⌨️ 键位介绍</span>
+        <span class="menu-badge" id="badgeMenuKeys">介绍</span>
         <span class="menu-caret">▾</span>
       </button>
       <div class="menu-popover" style="min-width: 315px;">
-        <div class="menu-sec-title">步进键位方案</div>
-        <div class="menu-item-row">
-          <select class="ctl-select" id="selKeymap" title="选择键盘翻行推进/后退方案">
-            <option value="halves">左右半区盲操 (默认)</option>
-            <option value="arrows_wasd">方向键 + WASD + 空格</option>
-            <option value="arrows_jk">方向键 + J / K (阅读器习惯)</option>
-            <option value="vn_space">视觉小说模式 (空格 / 回车推进)</option>
-            <option value="arrows_only">仅方向键 (↑↓←→)</option>
-            <option value="off">关闭键盘步进</option>
-          </select>
-        </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">当前方案键位对照</div>
+        <div class="menu-sec-title">键盘快捷键一览</div>
         <div class="keymap-grid" id="keymapPreviewGrid"></div>
       </div>
     </div>
@@ -2432,7 +2420,7 @@
     lang: "bi",
     bonusFilter: "all",
     fontScale: 1,
-    keymap: "halves",
+    keymap: "fixed",
     menuBarCollapsed: false,
     sidebarCollapsed: false,
     mrShowBg: true,
@@ -2490,112 +2478,23 @@
   const VALID_SYNC_ANCHORS = [0.12, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85];
 
   const KEYMAP_PRESETS = {
-    halves: {
-      label: "左右半区盲操 (默认)",
-      badge: "左右半区",
-      hintHtml: `快捷键：<span class="mono">左手区 / ↑←</span> 后退 · <span class="mono">右手区 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切画面尺寸`,
+    fixed: {
+      label: "固定键位",
+      badge: "介绍",
+      hintHtml: `快捷键：<span class="mono">A / K / ↑←</span> 后退 · <span class="mono">D / J / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸 · <span class="mono">E</span> 放大图片`,
       rows: [
-        ["左手半区 / ↑ ←", "后退到上一条（` 1-5 E-T A-G Z-B）"],
-        ["右手半区 / ↓ →", "推进到下一条（6-0 Y-P H-L N-M 及右侧标点）"],
-        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
+        ["A / K / ↑ / ←", "后退到上一条（PgUp 同样可用）"],
+        ["D / J / ↓ / →", "推进到下一条（空格 / PgDn 同样可用）"],
+        ["Q", "显示 / 隐藏游戏画面（电脑端）"],
+        ["W", "循环切换画面尺寸：紧凑 → 宽屏 → 对开（电脑端）"],
+        ["E", "放大查看当前画面 / 取消放大"],
+        ["Esc", "关闭放大图 / 收起菜单 / 退出沉浸或全屏"],
       ],
-      backCodes: new Set([
-        "Backquote", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5",
-        "KeyE", "KeyR", "KeyT",
-        "KeyA", "KeyS", "KeyD", "KeyF", "KeyG",
-        "KeyZ", "KeyX", "KeyC", "KeyV", "KeyB",
-        "ArrowUp", "ArrowLeft",
-      ]),
-      fwdCodes: new Set([
-        "Digit6", "Digit7", "Digit8", "Digit9", "Digit0", "Minus", "Equal",
-        "KeyY", "KeyU", "KeyI", "KeyO", "KeyP", "BracketLeft", "BracketRight", "Backslash",
-        "KeyH", "KeyJ", "KeyK", "KeyL", "Semicolon", "Quote",
-        "KeyN", "KeyM", "Comma", "Period", "Slash",
-        "ArrowDown", "ArrowRight",
-      ]),
-      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
-      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
-      skipButtonKeys: false,
-    },
-    arrows_wasd: {
-      label: "方向键 + WASD + 空格",
-      badge: "WASD",
-      hintHtml: `快捷键：<span class="mono">W/A / ↑←</span> 后退 · <span class="mono">S/D / 空格 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">Shift+W</span> 切尺寸`,
-      rows: [
-        ["W / A / ↑ / ←", "后退到上一条"],
-        ["S / D / 空格 / ↓ / →", "推进到下一条"],
-        ["Q / Shift+W (电脑端)", "Q 显隐游戏画面 · Shift+W 切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
-      ],
-      backCodes: new Set(["KeyW", "KeyA", "ArrowUp", "ArrowLeft"]),
-      fwdCodes: new Set(["KeyS", "KeyD", "Space", "ArrowDown", "ArrowRight"]),
-      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
-      fwdKeys: new Set(["ArrowDown", "ArrowRight", " "]),
+      backCodes: new Set(["KeyA", "KeyK", "ArrowUp", "ArrowLeft", "PageUp"]),
+      fwdCodes: new Set(["KeyD", "KeyJ", "ArrowDown", "ArrowRight", "PageDown", "Space"]),
+      backKeys: new Set(["ArrowUp", "ArrowLeft", "PageUp"]),
+      fwdKeys: new Set(["ArrowDown", "ArrowRight", "PageDown", " "]),
       skipButtonKeys: true,
-    },
-    arrows_jk: {
-      label: "方向键 + J / K (阅读器习惯)",
-      badge: "J / K",
-      hintHtml: `快捷键：<span class="mono">K / ↑←</span> 后退 · <span class="mono">J / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
-      rows: [
-        ["K / ↑ / ←", "后退到上一条"],
-        ["J / ↓ / →", "推进到下一条"],
-        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
-      ],
-      backCodes: new Set(["KeyK", "ArrowUp", "ArrowLeft"]),
-      fwdCodes: new Set(["KeyJ", "ArrowDown", "ArrowRight"]),
-      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
-      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
-      skipButtonKeys: false,
-    },
-    vn_space: {
-      label: "视觉小说模式 (空格 / 回车推进)",
-      badge: "空格/回车",
-      hintHtml: `快捷键：<span class="mono">↑← / PgUp / 退格</span> 后退 · <span class="mono">空格 / 回车 / ↓→</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
-      rows: [
-        ["↑ / ← / PgUp / 退格", "后退到上一条"],
-        ["空格 / 回车 / ↓ / → / PgDn", "推进到下一条"],
-        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
-      ],
-      backCodes: new Set(["ArrowUp", "ArrowLeft", "PageUp", "Backspace"]),
-      fwdCodes: new Set(["ArrowDown", "ArrowRight", "PageDown", "Space", "Enter", "NumpadEnter"]),
-      backKeys: new Set(["ArrowUp", "ArrowLeft", "PageUp", "Backspace"]),
-      fwdKeys: new Set(["ArrowDown", "ArrowRight", "PageDown", " ", "Enter"]),
-      skipButtonKeys: true,
-    },
-    arrows_only: {
-      label: "仅方向键 (↑↓←→)",
-      badge: "方向键",
-      hintHtml: `快捷键：<span class="mono">↑ / ←</span> 后退 · <span class="mono">↓ / →</span> 推进 · <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸`,
-      rows: [
-        ["↑ / ←", "后退到上一条"],
-        ["↓ / →", "推进到下一条"],
-        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
-      ],
-      backCodes: new Set(["ArrowUp", "ArrowLeft"]),
-      fwdCodes: new Set(["ArrowDown", "ArrowRight"]),
-      backKeys: new Set(["ArrowUp", "ArrowLeft"]),
-      fwdKeys: new Set(["ArrowDown", "ArrowRight"]),
-      skipButtonKeys: false,
-    },
-    off: {
-      label: "关闭键盘步进",
-      badge: "已关闭",
-      hintHtml: `键盘步进已关闭（仍保留 <span class="mono">Q</span> 显隐画面 · <span class="mono">W</span> 切尺寸）`,
-      rows: [
-        ["全部步进键", "已禁用（仅保留滚轮与点击）"],
-        ["Q / W (电脑端)", "Q 显隐游戏画面 · W 循环切换画面尺寸"],
-        ["Esc", "收起当前展开的子菜单或退出沉浸模式"],
-      ],
-      backCodes: new Set(),
-      fwdCodes: new Set(),
-      backKeys: new Set(),
-      fwdKeys: new Set(),
-      skipButtonKeys: false,
     },
   };
 
@@ -2707,7 +2606,7 @@
     }
     if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
     if (["all", "bonus_true", "bonus_false"].includes(raw.bonusFilter)) state.bonusFilter = raw.bonusFilter;
-    if (typeof raw.keymap === "string" && KEYMAP_PRESETS[raw.keymap]) state.keymap = raw.keymap;
+    state.keymap = "fixed";
     if (["list", "one", "shuffle", "none"].includes(raw.mrLoopMode)) state.mrLoopMode = raw.mrLoopMode;
 
     if (typeof raw.volume === "number" && Number.isFinite(raw.volume)) {
@@ -2731,7 +2630,7 @@
   }
 
   function updateKeymapUI() {
-    const preset = KEYMAP_PRESETS[state.keymap] || KEYMAP_PRESETS.halves;
+    const preset = KEYMAP_PRESETS.fixed;
     const sel = document.getElementById("selKeymap");
     const badge = document.getElementById("badgeMenuKeys");
     const hint = document.getElementById("shortcutHintText");
@@ -3790,11 +3689,6 @@
     saveUserSettings();
     closeAllMenuPopovers();
     updateLayoutVisibility();
-  });
-  document.getElementById("selKeymap").addEventListener("change", (e) => {
-    state.keymap = KEYMAP_PRESETS[e.target.value] ? e.target.value : "halves";
-    updateKeymapUI();
-    saveUserSettings();
   });
 
   function snapshotCurrentLocation() {
@@ -6932,7 +6826,7 @@
   }
 
   function resolveStepDirection(e) {
-    const preset = KEYMAP_PRESETS[state.keymap] || KEYMAP_PRESETS.halves;
+    const preset = KEYMAP_PRESETS.fixed;
     const ae = document.activeElement;
     if (preset.skipButtonKeys && (e.code === "Space" || e.code === "Enter" || e.code === "NumpadEnter") && ae && ["BUTTON", "A", "LABEL"].includes(ae.tagName)) {
       return 0;
@@ -6950,6 +6844,8 @@
         closeLocalMountModal();
       } else if (document.querySelector(".menu-dropdown.open") || (mms && mms.classList.contains("open"))) {
         closeAllMenuPopovers();
+      } else if (isStageLightboxOpen()) {
+        closeStageLightbox();
       } else if (state.fullscreenMode) {
         toggleFullscreenMode(false);
       } else if (state.zenMode) {
@@ -6960,11 +6856,23 @@
     if (state.appMode !== "reader") return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const rm = document.getElementById("resumeModal");
-    const lb = document.getElementById("lightbox");
     const lmm = document.getElementById("localMountModal");
-    if ((rm && rm.classList.contains("open")) || (lb && lb.classList.contains("open")) || (lmm && lmm.classList.contains("open"))) return;
+    if ((rm && rm.classList.contains("open")) || (lmm && lmm.classList.contains("open"))) return;
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
+    if (e.code === "KeyE" && !e.shiftKey) {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (isStageLightboxOpen()) {
+        closeStageLightbox();
+      } else if (!state.showVisuals) {
+        showToast("画面当前已隐藏，按 Q 显示后再按 E 放大");
+      } else if (!openStageLightbox()) {
+        showToast("当前没有可放大的画面");
+      }
+      return;
+    }
+    if (isStageLightboxOpen()) return;
     if (!isMobileViewport()) {
       if (e.code === "KeyQ" && !e.shiftKey) {
         e.preventDefault();
@@ -6974,7 +6882,7 @@
         }
         return;
       }
-      const isStageCycleKey = e.code === "KeyW" && (state.keymap === "arrows_wasd" ? e.shiftKey : !e.shiftKey);
+      const isStageCycleKey = e.code === "KeyW" && !e.shiftKey;
       if (isStageCycleKey) {
         e.preventDefault();
         if (!e.repeat) cycleStageSizePreset();
@@ -6995,7 +6903,11 @@
   const lightbox = document.getElementById("lightbox");
   const lbImg = document.getElementById("lbImg");
   const lbVid = document.getElementById("lbVid");
-  document.getElementById("stageBox").addEventListener("click", () => {
+  function isStageLightboxOpen() {
+    const lbEl = document.getElementById("lightbox");
+    return Boolean(lbEl && lbEl.classList.contains("open"));
+  }
+  function openStageLightbox() {
     const shImg = document.getElementById("stageShowImg");
     const scImg = document.getElementById("stageSceneImg");
     const shVid = document.getElementById("stageShowVid");
@@ -7003,19 +6915,25 @@
     lbImg.style.display = "none";
     lbVid.style.display = "none";
     if (shVid.style.display !== "none" && shVid.src) {
-      lbVid.src = shVid.src; lbVid.style.display = "block"; lightbox.classList.add("open");
+      lbVid.src = shVid.src; lbVid.style.display = "block";
     } else if (scVid.style.display !== "none" && scVid.src) {
-      lbVid.src = scVid.src; lbVid.style.display = "block"; lightbox.classList.add("open");
+      lbVid.src = scVid.src; lbVid.style.display = "block";
     } else if (shImg.style.display !== "none" && shImg.src) {
-      lbImg.src = shImg.src; lbImg.style.display = "block"; lightbox.classList.add("open");
+      lbImg.src = shImg.src; lbImg.style.display = "block";
     } else if (scImg.style.display !== "none" && scImg.src) {
-      lbImg.src = scImg.src; lbImg.style.display = "block"; lightbox.classList.add("open");
+      lbImg.src = scImg.src; lbImg.style.display = "block";
+    } else {
+      return false;
     }
-  });
-  lightbox.addEventListener("click", () => {
+    lightbox.classList.add("open");
+    return true;
+  }
+  function closeStageLightbox() {
     lbVid.pause();
     lightbox.classList.remove("open");
-  });
+  }
+  document.getElementById("stageBox").addEventListener("click", () => openStageLightbox());
+  lightbox.addEventListener("click", () => closeStageLightbox());
 
   // ==================== Music Appreciation Room ====================
   function initMusicRoom() {
