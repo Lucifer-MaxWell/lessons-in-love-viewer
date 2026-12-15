@@ -656,6 +656,18 @@
     gap: 8px;
     flex-wrap: wrap;
   }
+  .stage-caption-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+  }
+  .stage-hide-btn {
+    padding: 1px 7px;
+    font-size: 11px;
+    line-height: 1.45;
+    border-radius: 5px;
+  }
   .audio-controls { display: flex; flex-direction: column; gap: 7px; }
   .audio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .audio-notice {
@@ -1234,12 +1246,16 @@
   .mobile-menu-sheet { display: none; }
 
   /* Optional Fullscreen Mode */
-  .floating-exit-fs {
+  .floating-fs-bar {
     display: none;
     position: fixed;
     right: 12px;
     bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     z-index: 2200;
+    gap: 6px;
+    align-items: center;
+  }
+  .floating-fs-btn {
     background: rgba(19, 21, 27, 0.82);
     backdrop-filter: blur(6px);
     border: 1px solid rgba(91, 141, 239, 0.55);
@@ -1253,17 +1269,18 @@
     opacity: 0.82;
     transition: opacity 0.15s, background 0.15s;
   }
-  .floating-exit-fs:hover { opacity: 1; background: rgba(27, 30, 39, 0.94); }
+  .floating-fs-btn:hover { opacity: 1; background: rgba(27, 30, 39, 0.94); }
+  .floating-fs-btn.primary {
+    background: rgba(52, 84, 150, 0.85);
+    border-color: var(--accent);
+    color: #fff;
+  }
   body.app-fullscreen .topbar,
   body.app-fullscreen .submenu-bar,
   body.app-fullscreen .mobile-bottom-nav,
   body.app-fullscreen .event-header,
   body.app-fullscreen .sidebar { display: none !important; }
-  body.app-fullscreen #btnFloatingExitFs {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-  }
+  body.app-fullscreen .floating-fs-bar { display: inline-flex; }
   body.app-fullscreen .script-scroll { padding-bottom: 64px; }
 
   @media (max-width: 860px) {
@@ -1873,6 +1890,7 @@
         <button class="btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开全部分支</button>
         <button class="btn" id="btnCollapseAllBranches" title="收起当前事件全部分支">收起全部分支</button>
         <button class="btn" id="btnPrevEv">← 上一事件</button>
+        <button class="btn" id="btnQuickToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
         <button class="btn" id="btnNextEv">下一事件 →</button>
       </div>
     </div>
@@ -1899,7 +1917,10 @@
       </div>
       <div class="stage-caption">
         <span id="stageLabel" class="mono">无画面</span>
-        <span id="stageCgBadge" class="mono" style="color:var(--accent-hover);"></span>
+        <span class="stage-caption-right">
+          <span id="stageCgBadge" class="mono" style="color:var(--accent-hover);"></span>
+          <button class="btn stage-hide-btn" id="btnHideVisualStage" type="button" title="隐藏游戏画面预览">🙈 隐藏画面</button>
+        </span>
       </div>
     </div>
 
@@ -2136,7 +2157,10 @@
   <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
 </nav>
 
-<button class="floating-exit-fs" id="btnFloatingExitFs" type="button" title="退出全屏模式 (Esc)">✕ 退出全屏</button>
+<div class="floating-fs-bar" id="floatingFsBar">
+  <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
+  <button class="floating-fs-btn" id="btnFloatingExitFs" type="button" title="退出全屏模式 (Esc)">✕ 退出全屏</button>
+</div>
 
 <script src="./viewer_data/catalog.js"></script>
 <script src="./viewer_data/music_catalog.js"></script>
@@ -3708,6 +3732,22 @@
     updateMenuBadges();
     updateLocalMountUi();
     syncFullscreenUi();
+    syncVisualToggleButtons();
+  }
+
+  function syncVisualToggleButtons() {
+    const show = Boolean(state.showVisuals);
+    const label = show ? "🙈 隐藏画面" : "🖼️ 显示画面";
+    const quickBtn = document.getElementById("btnQuickToggleVisuals");
+    if (quickBtn) {
+      quickBtn.textContent = label;
+      quickBtn.classList.toggle("primary", show);
+    }
+    const floatVisBtn = document.getElementById("btnFloatingToggleVisuals");
+    if (floatVisBtn) {
+      floatVisBtn.textContent = label;
+      floatVisBtn.classList.toggle("primary", show);
+    }
   }
 
   let enteredNativeFullscreen = false;
@@ -5462,8 +5502,10 @@
     saveUserSettings();
   });
 
-  document.getElementById("chkVisuals").addEventListener("change", (e) => {
-    state.showVisuals = e.target.checked;
+  function setShowVisuals(nextVal) {
+    state.showVisuals = Boolean(nextVal);
+    const chk = document.getElementById("chkVisuals");
+    if (chk) chk.checked = state.showVisuals;
     syncPillStyle("chkVisuals", "pillVisuals");
     updateLayoutVisibility();
     saveUserSettings();
@@ -5472,7 +5514,17 @@
       document.getElementById("stageSceneVid").pause();
       document.getElementById("stageShowVid").pause();
     }
+  }
+
+  document.getElementById("chkVisuals").addEventListener("change", (e) => {
+    setShowVisuals(e.target.checked);
   });
+  const quickToggleVisBtn = document.getElementById("btnQuickToggleVisuals");
+  if (quickToggleVisBtn) quickToggleVisBtn.addEventListener("click", () => setShowVisuals(!state.showVisuals));
+  const hideStageBtn = document.getElementById("btnHideVisualStage");
+  if (hideStageBtn) hideStageBtn.addEventListener("click", () => setShowVisuals(false));
+  const floatToggleVisBtn = document.getElementById("btnFloatingToggleVisuals");
+  if (floatToggleVisBtn) floatToggleVisBtn.addEventListener("click", () => setShowVisuals(!state.showVisuals));
   document.getElementById("selCgLang").addEventListener("change", (e) => {
     state.cgLang = e.target.value;
     updateMenuBadges();
