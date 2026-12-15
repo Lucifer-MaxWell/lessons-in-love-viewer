@@ -1233,6 +1233,39 @@
   .mobile-menu-backdrop.show { display: block; }
   .mobile-menu-sheet { display: none; }
 
+  /* Optional Fullscreen Mode */
+  .floating-exit-fs {
+    display: none;
+    position: fixed;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    z-index: 2200;
+    background: rgba(19, 21, 27, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(91, 141, 239, 0.55);
+    color: var(--accent-text);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    opacity: 0.82;
+    transition: opacity 0.15s, background 0.15s;
+  }
+  .floating-exit-fs:hover { opacity: 1; background: rgba(27, 30, 39, 0.94); }
+  body.app-fullscreen .topbar,
+  body.app-fullscreen .submenu-bar,
+  body.app-fullscreen .mobile-bottom-nav,
+  body.app-fullscreen .event-header,
+  body.app-fullscreen .sidebar { display: none !important; }
+  body.app-fullscreen #btnFloatingExitFs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  body.app-fullscreen .script-scroll { padding-bottom: 64px; }
+
   @media (max-width: 860px) {
     .topbar {
       height: 44px;
@@ -1254,6 +1287,8 @@
     }
     .nav-hist-btn { padding: 4px 7px; font-size: 11.5px; }
     #btnExitZen { padding: 4px 8px; font-size: 11.5px; }
+    .btn-fs-label { display: none; }
+    #btnToggleFullscreen { padding: 4px 7px; font-size: 12.5px; }
 
     .submenu-bar {
       padding: 5px 8px;
@@ -1376,23 +1411,52 @@
     body.mobile-pane-script .right-pane {
       order: 1;
       flex: 0 0 auto;
-      max-height: 36dvh;
-      padding: 6px 8px;
+      max-height: 44dvh;
+      padding: 4px 6px 3px;
       border-bottom: 1px solid var(--border);
-      background: #101218;
+      background: #0d0f14;
       overflow: hidden;
     }
     body.mobile-pane-script .right-pane.mobile-no-visual { display: none !important; }
     body.mobile-pane-script #cardAudio,
     body.mobile-pane-script #cardInspector { display: none !important; }
-    body.mobile-pane-script #cardVisual { padding: 6px 8px; margin-bottom: 0; }
-    body.mobile-pane-script #cardVisual .card-title { margin-bottom: 5px; font-size: 11.5px; }
-    body.mobile-pane-script #cardVisual .stage-box {
-      height: 22dvh;
-      min-height: 132px;
-      max-height: 210px;
+    body.mobile-pane-script #cardVisual {
+      padding: 0;
+      border: none;
+      background: transparent;
+      margin-bottom: 0;
     }
-    body.mobile-pane-script #cardVisual .stage-caption { margin-top: 4px; font-size: 10.5px; }
+    body.mobile-pane-script #cardVisual .card-title {
+      margin-bottom: 0;
+      gap: 0;
+      min-height: 0;
+    }
+    body.mobile-pane-script #cardVisual .card-title > span { display: none !important; }
+    body.mobile-pane-script #cardVisual .card-title #selVariant {
+      width: 100%;
+      max-width: none !important;
+      margin-bottom: 4px;
+    }
+    body.mobile-pane-script #cardVisual .stage-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      min-height: 150px;
+      max-height: 34dvh;
+      border-radius: 6px;
+    }
+    body.mobile-pane-script #cardVisual .stage-caption {
+      margin-top: 3px;
+      padding: 0 2px;
+      font-size: 10.5px;
+    }
+    body.app-fullscreen.mobile-pane-script .right-pane {
+      padding: 2px 4px 3px;
+      max-height: 48dvh;
+    }
+    body.app-fullscreen.mobile-pane-script #cardVisual .stage-box {
+      max-height: 40dvh;
+    }
 
     body.mobile-pane-dir .center-pane,
     body.mobile-pane-dir .right-pane { display: none !important; }
@@ -1408,13 +1472,21 @@
     }
 
     .event-header {
-      padding: 8px 10px;
+      padding: 4px 8px;
+      gap: 6px;
+      justify-content: flex-end;
+      min-height: 0;
+    }
+    .event-header-title { display: none !important; }
+    #btnBookmarkEvent,
+    #btnExpandAllBranches,
+    #btnCollapseAllBranches { display: none !important; }
+    .event-nav-btns {
+      width: 100%;
+      justify-content: space-between;
       gap: 6px;
     }
-    .event-header h2 { font-size: 14px; }
-    .ev-char-avatar.show { width: 34px; height: 34px; }
-    .event-nav-btns { gap: 4px; }
-    .event-nav-btns .btn { padding: 4px 7px; font-size: 11px; }
+    .event-nav-btns .btn { padding: 3px 9px; font-size: 11px; }
     .script-scroll {
       padding: 10px 10px 64px;
       -webkit-overflow-scrolling: touch;
@@ -1526,6 +1598,7 @@
   <div class="topbar-right">
     <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 挂载本地目录</button>
     <input type="file" id="inpLocalDirFallback" webkitdirectory multiple style="display:none;" />
+    <button class="btn" id="btnToggleFullscreen" title="进入或退出全屏省空间模式">⛶<span class="btn-fs-label"> 全屏</span></button>
     <button class="btn primary" id="btnExitZen" style="display:none;" title="退出沉浸阅读模式 (Esc)">🧘 退出沉浸</button>
     <button class="btn primary" id="btnToggleMenuBar" title="收起或展开上方分类菜单栏">⚙️ 菜单栏 ▲</button>
     <div class="nav-history-group" aria-label="历史导航">
@@ -1731,6 +1804,9 @@
         <div class="menu-sec-title">阅读视图</div>
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnToggleZen" type="button"><span>🧘 进入沉浸阅读模式</span></button>
+        </div>
+        <div class="menu-item-row">
+          <button class="menu-action-btn" id="btnToggleFullscreenMenu" type="button"><span>⛶ 进入全屏省空间模式</span></button>
         </div>
         <div class="menu-divider"></div>
         <div class="menu-sec-title">重置与数据</div>
@@ -2060,6 +2136,8 @@
   <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
 </nav>
 
+<button class="floating-exit-fs" id="btnFloatingExitFs" type="button" title="退出全屏模式 (Esc)">✕ 退出全屏</button>
+
 <script src="./viewer_data/catalog.js"></script>
 <script src="./viewer_data/music_catalog.js"></script>
 <script>
@@ -2177,6 +2255,7 @@
     canSaveProgress: false,
     charGridOpen: false,
     zenMode: false,
+    fullscreenMode: false,
     mobilePane: "script", // "script" | "dir" | "inspector"
     mobileMrPane: "list", // "list" | "player"
     bookmarks: [],
@@ -3628,7 +3707,91 @@
 
     updateMenuBadges();
     updateLocalMountUi();
+    syncFullscreenUi();
   }
+
+  let enteredNativeFullscreen = false;
+
+  function getNativeFullscreenElement() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function syncFullscreenUi() {
+    const isFs = Boolean(state.fullscreenMode);
+    document.body.classList.toggle("app-fullscreen", isFs);
+    const fsBtn = document.getElementById("btnToggleFullscreen");
+    if (fsBtn) {
+      fsBtn.classList.toggle("primary", isFs);
+      fsBtn.title = isFs ? "退出全屏省空间模式" : "进入全屏省空间模式";
+      const lbl = fsBtn.querySelector(".btn-fs-label");
+      if (lbl) lbl.textContent = isFs ? " 退出全屏" : " 全屏";
+    }
+    const fsMenuBtn = document.getElementById("btnToggleFullscreenMenu");
+    if (fsMenuBtn) {
+      fsMenuBtn.innerHTML = isFs ? "<span>✕ 退出全屏省空间模式</span>" : "<span>⛶ 进入全屏省空间模式</span>";
+    }
+  }
+
+  function toggleFullscreenMode(forceVal = null) {
+    const next = forceVal === null ? !state.fullscreenMode : Boolean(forceVal);
+    state.fullscreenMode = next;
+    closeAllMenuPopovers();
+    if (next) {
+      if (state.appMode === "reader" && isMobileViewport() && state.mobilePane !== "script") {
+        state.mobilePane = "script";
+      }
+      const el = document.documentElement;
+      const req = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+      if (typeof req === "function" && !getNativeFullscreenElement()) {
+        try {
+          const p = req.call(el);
+          if (p && typeof p.then === "function") {
+            p.then(() => { enteredNativeFullscreen = true; }).catch(() => {});
+          } else {
+            enteredNativeFullscreen = true;
+          }
+        } catch (_) {}
+      }
+    } else {
+      enteredNativeFullscreen = false;
+      if (getNativeFullscreenElement()) {
+        const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+        if (typeof exitFn === "function") {
+          try {
+            const p = exitFn.call(document);
+            if (p && typeof p.catch === "function") p.catch(() => {});
+          } catch (_) {}
+        }
+      }
+    }
+    updateLayoutVisibility();
+    showToast(next ? "⛶ 已进入全屏模式（点右下角或按 Esc 退出）" : "已退出全屏模式");
+  }
+
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((evName) => {
+    document.addEventListener(evName, () => {
+      if (getNativeFullscreenElement()) {
+        enteredNativeFullscreen = true;
+        if (!state.fullscreenMode) {
+          state.fullscreenMode = true;
+          updateLayoutVisibility();
+        }
+      } else if (enteredNativeFullscreen) {
+        enteredNativeFullscreen = false;
+        if (state.fullscreenMode) {
+          state.fullscreenMode = false;
+          updateLayoutVisibility();
+        }
+      }
+    });
+  });
+
+  const fsTopBtn = document.getElementById("btnToggleFullscreen");
+  if (fsTopBtn) fsTopBtn.addEventListener("click", () => toggleFullscreenMode());
+  const fsMenuBtnEl = document.getElementById("btnToggleFullscreenMenu");
+  if (fsMenuBtnEl) fsMenuBtnEl.addEventListener("click", () => toggleFullscreenMode());
+  const fsExitFloatBtn = document.getElementById("btnFloatingExitFs");
+  if (fsExitFloatBtn) fsExitFloatBtn.addEventListener("click", () => toggleFullscreenMode(false));
 
   function setMobileReaderPane(pane) {
     closeAllMenuPopovers();
@@ -5876,6 +6039,8 @@
         closeLocalMountModal();
       } else if (document.querySelector(".menu-dropdown.open") || (mms && mms.classList.contains("open"))) {
         closeAllMenuPopovers();
+      } else if (state.fullscreenMode) {
+        toggleFullscreenMode(false);
       } else if (state.zenMode) {
         toggleZenMode(false);
       }
