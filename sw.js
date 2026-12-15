@@ -1,4 +1,4 @@
-const SW_VERSION = "lil-sw-v1";
+const SW_VERSION = "lil-sw-v2";
 const SHELL_CACHE = "lil-shell-v1";
 const DATA_CACHE = "lil-data-v1";
 const MEDIA_CACHE = "lil-media-v1";
@@ -148,7 +148,7 @@ async function handleCacheFirst(request, cacheName, maxEntries) {
   return networkRes;
 }
 
-async function handleExternalImage(request, url) {
+async function handleExternalImage(request, url, event) {
   const cache = await caches.open(MEDIA_CACHE);
   const cacheKey = new Request(url.href, { mode: "cors" });
   const cached = await cache.match(cacheKey);
@@ -157,8 +157,13 @@ async function handleExternalImage(request, url) {
   try {
     const networkRes = await fetch(cacheKey);
     if (networkRes && networkRes.ok && networkRes.status === 200) {
-      await cache.put(cacheKey, networkRes.clone());
-      trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES).catch(() => {});
+      const bgWrite = cache
+        .put(cacheKey, networkRes.clone())
+        .then(() => trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES))
+        .catch(() => {});
+      if (event && typeof event.waitUntil === "function") {
+        event.waitUntil(bgWrite);
+      }
       return networkRes;
     }
     return networkRes;
@@ -167,7 +172,7 @@ async function handleExternalImage(request, url) {
   }
 }
 
-async function handleExternalAudio(request, url) {
+async function handleExternalAudio(request, url, event) {
   const cache = await caches.open(MEDIA_CACHE);
   const cacheKey = new Request(url.href, { mode: "cors" });
   const rangeHeader = request.headers.get("range");
@@ -183,10 +188,23 @@ async function handleExternalAudio(request, url) {
   try {
     const networkRes = await fetch(cacheKey);
     if (networkRes && networkRes.ok && networkRes.status === 200) {
-      await cache.put(cacheKey, networkRes.clone());
-      trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES).catch(() => {});
       if (rangeHeader) {
-        return buildRangeResponse(networkRes, rangeHeader);
+        const forRange = networkRes.clone();
+        const bgWrite = cache
+          .put(cacheKey, networkRes)
+          .then(() => trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES))
+          .catch(() => {});
+        if (event && typeof event.waitUntil === "function") {
+          event.waitUntil(bgWrite);
+        }
+        return buildRangeResponse(forRange, rangeHeader);
+      }
+      const bgWrite = cache
+        .put(cacheKey, networkRes.clone())
+        .then(() => trimCache(MEDIA_CACHE, MAX_MEDIA_ENTRIES))
+        .catch(() => {});
+      if (event && typeof event.waitUntil === "function") {
+        event.waitUntil(bgWrite);
       }
       return networkRes;
     }
@@ -233,12 +251,12 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (isExternalImageRequest(url)) {
-    event.respondWith(handleExternalImage(request, url));
+    event.respondWith(handleExternalImage(request, url, event));
     return;
   }
 
   if (isExternalAudioRequest(url)) {
-    event.respondWith(handleExternalAudio(request, url));
+    event.respondWith(handleExternalAudio(request, url, event));
   }
 });
 

@@ -668,6 +668,93 @@
     line-height: 1.45;
     border-radius: 5px;
   }
+  .stage-box.is-loading img.stage-layer,
+  .stage-box.is-loading video.stage-layer {
+    opacity: 0.38;
+    transition: opacity 0.16s;
+  }
+  .stage-loading-overlay {
+    position: absolute;
+    inset: auto 10px 10px 10px;
+    z-index: 8;
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: rgba(11, 13, 18, 0.9);
+    border: 1px solid rgba(91, 141, 239, 0.55);
+    border-radius: 8px;
+    padding: 7px 10px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .stage-loading-overlay.show { display: flex; }
+  .stage-loading-overlay.is-error {
+    border-color: rgba(217, 119, 148, 0.72);
+    pointer-events: auto;
+  }
+  .media-prog-track {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .media-prog-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--teal));
+    transition: width 0.12s linear;
+  }
+  @keyframes mediaIndet {
+    0% { transform: translateX(-100%); width: 42%; }
+    50% { transform: translateX(70%); width: 55%; }
+    100% { transform: translateX(220%); width: 42%; }
+  }
+  .media-prog-fill.indeterminate {
+    width: 45%;
+    animation: mediaIndet 1.2s ease-in-out infinite;
+  }
+  .reader-media-banner {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    width: min(380px, calc(100% - 20px));
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    background: rgba(15, 18, 26, 0.92);
+    border: 1px solid rgba(91, 141, 239, 0.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(5px);
+    font-size: 11.5px;
+    color: var(--accent-text);
+    pointer-events: none;
+  }
+  .reader-media-banner.show { display: flex; }
+  .reader-media-banner.is-error {
+    border-color: rgba(217, 119, 148, 0.72);
+    color: #fecdd3;
+  }
+  .rmb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .audio-load-box {
+    background: rgba(12, 13, 17, 0.65);
+    border: 1px solid rgba(91, 141, 239, 0.35);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .audio-load-box.is-error {
+    border-color: rgba(217, 119, 148, 0.68);
+  }
   .audio-controls { display: flex; flex-direction: column; gap: 7px; }
   .audio-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .audio-notice {
@@ -1895,6 +1982,13 @@
       </div>
     </div>
     <div class="script-wrap">
+      <div class="reader-media-banner" id="readerMediaBanner" role="status" aria-live="polite">
+        <div class="rmb-row">
+          <span id="readerMediaBannerText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          <span id="readerMediaBannerPct" class="mono" style="color:var(--accent-hover); flex-shrink:0;"></span>
+        </div>
+        <div class="media-prog-track"><div class="media-prog-fill" id="readerMediaBannerFill"></div></div>
+      </div>
       <div class="sync-anchor-line" id="syncAnchorLine" style="top:30%;"></div>
       <div class="script-scroll" id="scriptScroll"></div>
     </div>
@@ -1914,6 +2008,13 @@
         <img class="stage-layer" id="stageShowImg" style="display:none;" alt="show" />
         <video class="stage-layer" id="stageShowVid" style="display:none;" autoplay loop muted playsinline></video>
         <div class="stage-status" id="stageStatus"></div>
+        <div class="stage-loading-overlay" id="stageLoadingOverlay">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11.5px;">
+            <span id="stageLoadingText" style="color:#eef2ff; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">⏳ 画面加载中...</span>
+            <span id="stageLoadingMeta" class="mono" style="font-size:10.5px; color:var(--accent-hover); flex-shrink:0;"></span>
+          </div>
+          <div class="media-prog-track"><div class="media-prog-fill" id="stageLoadingFill"></div></div>
+        </div>
       </div>
       <div class="stage-caption">
         <span id="stageLabel" class="mono">无画面</span>
@@ -1931,6 +2032,13 @@
       </div>
       <div class="audio-controls">
         <div class="audio-notice" id="audioNotice">🔇 浏览器拦截了首次自动播放 — 点击页面任意处或此处立即激活音频</div>
+        <div class="audio-load-box" id="audioLoadBox" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11px; color:var(--accent-text); margin-bottom:4px;">
+            <span id="audioLoadText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+            <span id="audioLoadPct" class="mono" style="color:var(--accent-hover); flex-shrink:0;"></span>
+          </div>
+          <div class="media-prog-track"><div class="media-prog-fill" id="audioLoadFill"></div></div>
+        </div>
         <div class="audio-row">
           <button class="btn primary" id="btnAudioPlayPause">▶ 播放/暂停 BGM</button>
           <button class="btn" id="btnSfxReplay" disabled>🔊 重放最新音效</button>
@@ -2005,6 +2113,14 @@
           <span class="mono" id="mrTrackFile">-</span>
           <span id="mrTrackUsed">登场 0 次</span>
         </div>
+      </div>
+
+      <div class="audio-load-box" id="mrLoadBox" style="display:none; margin-top:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11px; color:var(--accent-text); margin-bottom:4px;">
+          <span id="mrLoadText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+          <span id="mrLoadPct" class="mono" style="color:var(--accent-hover); flex-shrink:0;"></span>
+        </div>
+        <div class="media-prog-track"><div class="media-prog-fill" id="mrLoadFill"></div></div>
       </div>
 
       <div class="mr-progress-wrap" style="margin-top:12px;">
@@ -2952,6 +3068,7 @@
   }
 
   function refreshMediaAfterMountChange() {
+    clearRemoteMediaCaches();
     imgCache.clear();
     state.currentBgmSrc = "";
     state.lastStageNode = null;
@@ -3909,39 +4026,278 @@
     tryPlayBgm();
   });
 
+  // Streaming media download with real-time byte percentage + LRU caches
+  const remoteImgBlobUrls = new Map();
+  const imgProgressSubs = new Map();
+  const imgLastProgress = new Map();
+  const remoteAudioBlobCache = new Map();
+  const remoteAudioInFlight = new Map();
+  let activeBgmAbortCtrl = null;
+  let activeMrAbortCtrl = null;
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+    if (bytes < 1024) return `${Math.round(bytes)} B`;
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${Math.round(kb)} KB`;
+    return `${(kb / 1024).toFixed(1)} MB`;
+  }
+
+  function isOnlineRemoteUrl(resolvedSrc) {
+    return typeof resolvedSrc === "string" && /^https?:\/\//i.test(resolvedSrc) && !isLocalMountActive();
+  }
+
+  function revokeIfUnusedBlob(blobUrl) {
+    if (!blobUrl || typeof URL === "undefined" || !URL.revokeObjectURL) return;
+    if (isBlobInActiveUse(blobUrl)) return;
+    const scImg = document.getElementById("stageSceneImg");
+    const shImg = document.getElementById("stageShowImg");
+    if ((scImg && scImg.src === blobUrl) || (shImg && shImg.src === blobUrl)) return;
+    try { URL.revokeObjectURL(blobUrl); } catch (_) {}
+  }
+
+  function clearRemoteMediaCaches() {
+    for (const blobUrl of remoteImgBlobUrls.values()) revokeIfUnusedBlob(blobUrl);
+    remoteImgBlobUrls.clear();
+    imgProgressSubs.clear();
+    imgLastProgress.clear();
+    for (const blobUrl of remoteAudioBlobCache.values()) revokeIfUnusedBlob(blobUrl);
+    remoteAudioBlobCache.clear();
+  }
+
+  async function fetchBlobWithProgress(resolvedUrl, onProgress, signal) {
+    const res = await fetch(resolvedUrl, { mode: "cors", signal });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const contentType = res.headers.get("content-type") || "";
+    const total = Number(res.headers.get("content-length") || 0);
+
+    if (!res.body || typeof res.body.getReader !== "function") {
+      const blob = await res.blob();
+      const size = total > 0 ? total : blob.size;
+      if (typeof onProgress === "function") {
+        onProgress({ loaded: blob.size, total: size, pct: size > 0 ? 100 : null });
+      }
+      return URL.createObjectURL(blob);
+    }
+
+    const reader = res.body.getReader();
+    const chunks = [];
+    let loaded = 0;
+    let lastEmit = 0;
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength) {
+        chunks.push(value);
+        loaded += value.byteLength;
+        const now = Date.now();
+        if (typeof onProgress === "function" && now - lastEmit >= 55) {
+          lastEmit = now;
+          const pct = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : null;
+          onProgress({ loaded, total, pct });
+        }
+      }
+    }
+
+    if (typeof onProgress === "function") {
+      const finalTotal = total > 0 ? total : loaded;
+      onProgress({ loaded, total: finalTotal, pct: finalTotal > 0 ? 100 : 100 });
+    }
+    const blob = new Blob(chunks, contentType ? { type: contentType } : undefined);
+    return URL.createObjectURL(blob);
+  }
+
+  function cacheRemoteAudioBlob(key, blobUrl) {
+    if (remoteAudioBlobCache.has(key)) remoteAudioBlobCache.delete(key);
+    remoteAudioBlobCache.set(key, blobUrl);
+    if (remoteAudioBlobCache.size > 18) {
+      for (const [k, oldUrl] of remoteAudioBlobCache.entries()) {
+        if (k === key || isBlobInActiveUse(oldUrl)) continue;
+        remoteAudioBlobCache.delete(k);
+        revokeIfUnusedBlob(oldUrl);
+        if (remoteAudioBlobCache.size <= 14) break;
+      }
+    }
+  }
+
+  async function resolveAudioWithProgress(rawUrl, onProgress, abortHolder) {
+    const resolvedSrc = await resolveMediaUrlAsync(rawUrl);
+    if (!resolvedSrc || !isOnlineRemoteUrl(resolvedSrc)) {
+      return resolvedSrc;
+    }
+    if (remoteAudioBlobCache.has(resolvedSrc)) {
+      const hit = remoteAudioBlobCache.get(resolvedSrc);
+      remoteAudioBlobCache.delete(resolvedSrc);
+      remoteAudioBlobCache.set(resolvedSrc, hit);
+      return hit;
+    }
+
+    let entry = remoteAudioInFlight.get(resolvedSrc);
+    if (!entry) {
+      const controller = new AbortController();
+      const subs = new Set();
+      const emit = (info) => {
+        entry.lastProgress = info;
+        for (const fn of subs) {
+          try { fn(info); } catch (_) {}
+        }
+      };
+      const promise = fetchBlobWithProgress(resolvedSrc, emit, controller.signal)
+        .then((blobUrl) => {
+          cacheRemoteAudioBlob(resolvedSrc, blobUrl);
+          return blobUrl;
+        })
+        .catch((err) => {
+          if (err && err.name === "AbortError") throw err;
+          return resolvedSrc;
+        })
+        .finally(() => {
+          remoteAudioInFlight.delete(resolvedSrc);
+        });
+
+      entry = { promise, subs, lastProgress: { loaded: 0, total: 0, pct: null }, controller };
+      remoteAudioInFlight.set(resolvedSrc, entry);
+    }
+
+    if (abortHolder) {
+      abortHolder.abort = () => {
+        if (entry.subs.size <= 1 && remoteAudioInFlight.get(resolvedSrc) === entry) {
+          try { entry.controller.abort(); } catch (_) {}
+        }
+      };
+    }
+    if (typeof onProgress === "function") {
+      entry.subs.add(onProgress);
+      if (entry.lastProgress && (entry.lastProgress.loaded > 0 || entry.lastProgress.pct !== null)) {
+        onProgress(entry.lastProgress);
+      }
+    }
+    try {
+      return await entry.promise;
+    } finally {
+      if (typeof onProgress === "function") entry.subs.delete(onProgress);
+    }
+  }
+
+  function applyProgressBar(fillEl, pct) {
+    if (!fillEl) return;
+    if (typeof pct === "number" && Number.isFinite(pct)) {
+      fillEl.classList.remove("indeterminate");
+      fillEl.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+    } else {
+      fillEl.classList.add("indeterminate");
+      fillEl.style.width = "";
+    }
+  }
+
+  function setReaderAudioProgress(active, text = "", pctText = "", pct = null, isError = false) {
+    const box = document.getElementById("audioLoadBox");
+    const txtEl = document.getElementById("audioLoadText");
+    const pctEl = document.getElementById("audioLoadPct");
+    const fillEl = document.getElementById("audioLoadFill");
+    if (box && txtEl && pctEl && fillEl) {
+      box.style.display = active ? "block" : "none";
+      box.classList.toggle("is-error", Boolean(isError));
+      txtEl.textContent = text || "";
+      pctEl.textContent = pctText || "";
+      applyProgressBar(fillEl, isError ? 100 : pct);
+    }
+
+    const banner = document.getElementById("readerMediaBanner");
+    const bTxt = document.getElementById("readerMediaBannerText");
+    const bPct = document.getElementById("readerMediaBannerPct");
+    const bFill = document.getElementById("readerMediaBannerFill");
+    if (banner && bTxt && bPct && bFill) {
+      const showBanner = Boolean(active && state.appMode === "reader");
+      banner.classList.toggle("show", showBanner);
+      banner.classList.toggle("is-error", Boolean(isError));
+      bTxt.textContent = text || "";
+      bPct.textContent = pctText || "";
+      applyProgressBar(bFill, isError ? 100 : pct);
+    }
+  }
+
   // Image decode & LRU cache
   const imgCache = new Map();
   let preloadTimer = null;
 
-  function loadDecodedImage(url) {
+  function loadDecodedImage(url, onProgress = null) {
     if (!url) return Promise.reject(new Error("empty"));
+    if (typeof onProgress === "function") {
+      if (!imgProgressSubs.has(url)) imgProgressSubs.set(url, new Set());
+      imgProgressSubs.get(url).add(onProgress);
+      const last = imgLastProgress.get(url);
+      if (last) onProgress(last);
+    }
     if (imgCache.has(url)) {
       const val = imgCache.get(url);
       imgCache.delete(url);
       imgCache.set(url, val);
       return val;
     }
-    const prom = resolveMediaUrlAsync(url).then((resolvedSrc) => new Promise((resolve, reject) => {
-      if (!resolvedSrc) { reject(new Error("empty resolved")); return; }
+
+    const emitImgProgress = (info) => {
+      imgLastProgress.set(url, info);
+      const subs = imgProgressSubs.get(url);
+      if (subs) {
+        for (const fn of subs) {
+          try { fn(info); } catch (_) {}
+        }
+      }
+    };
+
+    const loadViaHtmlImg = (srcUrl) => new Promise((resolve, reject) => {
+      if (!srcUrl) { reject(new Error("empty resolved")); return; }
       const im = new Image();
       im.decoding = "async";
       im.onload = () => {
         if (typeof im.decode === "function") {
-          im.decode().then(() => resolve(resolvedSrc)).catch(() => resolve(resolvedSrc));
+          im.decode().then(() => resolve(srcUrl)).catch(() => resolve(srcUrl));
         } else {
-          resolve(resolvedSrc);
+          resolve(srcUrl);
         }
       };
       im.onerror = () => reject(new Error("load failed: " + url));
-      im.src = resolvedSrc;
-    })).catch((err) => {
+      im.src = srcUrl;
+    });
+
+    const prom = resolveMediaUrlAsync(url).then(async (resolvedSrc) => {
+      if (!resolvedSrc) throw new Error("empty resolved");
+      if (isOnlineRemoteUrl(resolvedSrc)) {
+        try {
+          const blobUrl = await fetchBlobWithProgress(resolvedSrc, emitImgProgress);
+          remoteImgBlobUrls.set(url, blobUrl);
+          return await loadViaHtmlImg(blobUrl);
+        } catch (_) {
+          return await loadViaHtmlImg(resolvedSrc);
+        }
+      }
+      return await loadViaHtmlImg(resolvedSrc);
+    }).catch((err) => {
       imgCache.delete(url);
+      const b = remoteImgBlobUrls.get(url);
+      if (b) {
+        remoteImgBlobUrls.delete(url);
+        revokeIfUnusedBlob(b);
+      }
       throw err;
+    }).finally(() => {
+      imgLastProgress.delete(url);
+      imgProgressSubs.delete(url);
     });
 
     imgCache.set(url, prom);
     if (imgCache.size > 48) {
-      imgCache.delete(imgCache.keys().next().value);
+      const oldestKey = imgCache.keys().next().value;
+      imgCache.delete(oldestKey);
+      const oldBlob = remoteImgBlobUrls.get(oldestKey);
+      if (oldBlob) {
+        remoteImgBlobUrls.delete(oldestKey);
+        revokeIfUnusedBlob(oldBlob);
+      }
     }
     return prom;
   }
@@ -4747,48 +5103,168 @@
     }
   }
 
-  function applyImageLayer(imgEl, cand, seqToken, onReady) {
+  const stageLayersState = new Map();
+
+  function setStageLoading(active, text = "", meta = "", pct = null, isError = false) {
+    const box = document.getElementById("stageBox");
+    const ov = document.getElementById("stageLoadingOverlay");
+    const txtEl = document.getElementById("stageLoadingText");
+    const metaEl = document.getElementById("stageLoadingMeta");
+    const fillEl = document.getElementById("stageLoadingFill");
+    if (box) box.classList.toggle("is-loading", Boolean(active && !isError));
+    if (ov) {
+      ov.classList.toggle("show", Boolean(active));
+      ov.classList.toggle("is-error", Boolean(isError));
+    }
+    if (txtEl) txtEl.textContent = text || "";
+    if (metaEl) metaEl.textContent = meta || "";
+    applyProgressBar(fillEl, isError ? 100 : pct);
+  }
+
+  function refreshStageLoadingUi(seqToken) {
+    if (seqToken !== undefined && seqToken !== state.stageRenderSeq) return;
+    const loadingEntry = stageLayersState.get("scene") || stageLayersState.get("show");
+    if (loadingEntry) {
+      setStageLoading(true, loadingEntry.text, loadingEntry.meta, loadingEntry.pct, loadingEntry.isError);
+    } else {
+      setStageLoading(false);
+    }
+  }
+
+  function formatDownloadMeta(info) {
+    if (!info || !info.loaded) return "";
+    if (info.total > 0) return `${formatBytes(info.loaded)} / ${formatBytes(info.total)}`;
+    return formatBytes(info.loaded);
+  }
+
+  function applyImageLayer(imgEl, cand, seqToken, onReady, layerKey = "scene", layerLabel = "画面") {
     if (!cand.primary) {
+      stageLayersState.delete(layerKey);
+      refreshStageLoadingUi(seqToken);
       imgEl.style.display = "none";
       onReady(false, false);
       return;
     }
-    setStageStatus("加载中...");
-    loadDecodedImage(cand.primary)
+    let layerFinished = false;
+    const deferredShowTimer = setTimeout(() => {
+      if (layerFinished || seqToken !== state.stageRenderSeq) return;
+      if (!stageLayersState.has(layerKey)) {
+        stageLayersState.set(layerKey, { text: `⏳ 正在下载${layerLabel}...`, meta: "", pct: null, isError: false });
+        refreshStageLoadingUi(seqToken);
+      }
+    }, 45);
+
+    const onProg = (info) => {
+      if (layerFinished || seqToken !== state.stageRenderSeq) return;
+      const pctTxt = typeof info.pct === "number" ? ` ${info.pct}%` : "";
+      stageLayersState.set(layerKey, {
+        text: `⏳ 正在下载${layerLabel}${pctTxt}`,
+        meta: formatDownloadMeta(info),
+        pct: info.pct,
+        isError: false,
+      });
+      refreshStageLoadingUi(seqToken);
+    };
+
+    loadDecodedImage(cand.primary, onProg)
       .then((okSrc) => {
+        layerFinished = true;
+        clearTimeout(deferredShowTimer);
         if (seqToken !== state.stageRenderSeq) return;
+        stageLayersState.delete(layerKey);
+        refreshStageLoadingUi(seqToken);
         imgEl.src = okSrc;
         imgEl.style.display = "block";
         setStageStatus("");
         onReady(true, cand.isZhCg);
       })
       .catch(() => {
-        if (seqToken !== state.stageRenderSeq) return;
+        if (seqToken !== state.stageRenderSeq) {
+          layerFinished = true;
+          clearTimeout(deferredShowTimer);
+          return;
+        }
         if (cand.fallback) {
-          loadDecodedImage(cand.fallback)
+          stageLayersState.set(layerKey, { text: `⏳ 尝试备用${layerLabel}...`, meta: "", pct: null, isError: false });
+          refreshStageLoadingUi(seqToken);
+          loadDecodedImage(cand.fallback, onProg)
             .then((fbSrc) => {
+              layerFinished = true;
+              clearTimeout(deferredShowTimer);
               if (seqToken !== state.stageRenderSeq) return;
+              stageLayersState.delete(layerKey);
+              refreshStageLoadingUi(seqToken);
               imgEl.src = fbSrc;
               imgEl.style.display = "block";
               setStageStatus("");
               onReady(true, false);
             })
             .catch(() => {
+              layerFinished = true;
+              clearTimeout(deferredShowTimer);
               if (seqToken !== state.stageRenderSeq) return;
+              stageLayersState.delete(layerKey);
               imgEl.style.display = "none";
+              setStageLoading(true, `❌ ${layerLabel}加载失败（网络波动或资源缺失）`, "", 100, true);
               setStageStatus("加载失败");
               onReady(false, false);
             });
         } else {
+          layerFinished = true;
+          clearTimeout(deferredShowTimer);
+          stageLayersState.delete(layerKey);
           imgEl.style.display = "none";
+          setStageLoading(true, `❌ ${layerLabel}加载失败（网络波动或资源缺失）`, "", 100, true);
           setStageStatus("加载失败");
           onReady(false, false);
         }
       });
   }
 
+  function bindStageVideoEvents(vidEl, layerKey, layerLabel) {
+    if (!vidEl) return;
+    const updateVidProgress = () => {
+      if (vidEl.style.display === "none") return;
+      let pct = null;
+      try {
+        if (vidEl.duration > 0 && vidEl.buffered && vidEl.buffered.length > 0) {
+          const end = vidEl.buffered.end(vidEl.buffered.length - 1);
+          pct = Math.min(100, Math.round((end / vidEl.duration) * 100));
+        }
+      } catch (_) {}
+      const pctTxt = typeof pct === "number" ? ` ${pct}%` : "";
+      stageLayersState.set(layerKey, {
+        text: `⏳ 正在缓冲${layerLabel}视频${pctTxt}`,
+        meta: "",
+        pct,
+        isError: false,
+      });
+      refreshStageLoadingUi();
+    };
+    vidEl.addEventListener("loadstart", updateVidProgress);
+    vidEl.addEventListener("waiting", updateVidProgress);
+    vidEl.addEventListener("progress", () => {
+      if (stageLayersState.has(layerKey)) updateVidProgress();
+    });
+    const clearVid = () => {
+      stageLayersState.delete(layerKey);
+      refreshStageLoadingUi();
+    };
+    vidEl.addEventListener("canplay", clearVid);
+    vidEl.addEventListener("playing", clearVid);
+    vidEl.addEventListener("error", () => {
+      if (vidEl.style.display === "none") return;
+      stageLayersState.delete(layerKey);
+      setStageLoading(true, `❌ ${layerLabel}视频加载失败`, "", 100, true);
+    });
+  }
+  bindStageVideoEvents(document.getElementById("stageSceneVid"), "scene", "背景");
+  bindStageVideoEvents(document.getElementById("stageShowVid"), "show", "立绘");
+
   function renderStage(sceneNode, showNode, variantIdx = 0) {
     const seqToken = ++state.stageRenderSeq;
+    stageLayersState.clear();
+    setStageLoading(false);
     const emptyEl = document.getElementById("stageEmpty");
     const bgColEl = document.getElementById("stageBgColor");
     const scImg = document.getElementById("stageSceneImg");
@@ -4852,7 +5328,7 @@
           if (seqToken !== state.stageRenderSeq) return;
           if (!ok && !shCand.primary) emptyEl.style.display = "block";
           if (ok) badgeEl.textContent = usedZh ? "[中文汉化CG]" : (state.cgLang === "zh" ? "[无汉化图·显示英文CG]" : "[英文原版CG]");
-        });
+        }, "scene", "背景");
       }
     } else {
       bgColEl.style.display = "none";
@@ -4873,7 +5349,7 @@
       } else {
         shVid.pause(); shVid.style.display = "none";
         hasAnySync = true;
-        applyImageLayer(shImg, shCand, seqToken, () => {});
+        applyImageLayer(shImg, shCand, seqToken, () => {}, "show", "立绘");
       }
     } else {
       shImg.style.display = "none";
@@ -5250,6 +5726,7 @@
   function playSfxFile(src, playIdx = -1, burstMs = 0) {
     stopSfx(0);
     const sSeq = ++state.sfxLoadSeq;
+    const sfxBaseName = String(src || "").split("/").pop() || "SFX";
     const startWithEnc = (enc) => {
       if (!enc) return;
       sfxPlayer.loop = false;
@@ -5273,16 +5750,49 @@
       }
     };
 
-    const fast = !isLocalMountActive() ? encodeMediaUrl(src) : peekLocalBlobUrl(src);
+    const fast = !isLocalMountActive() ? "" : peekLocalBlobUrl(src);
     if (fast) {
       startWithEnc(fast);
     } else {
-      resolveMediaUrlAsync(src).then((enc) => {
+      let sfxSettled = false;
+      const showTimer = setTimeout(() => {
+        if (!sfxSettled && sSeq === state.sfxLoadSeq && isOnlineRemoteUrl(encodeMediaUrl(src))) {
+          setReaderAudioProgress(true, `🔊 下载音效：${sfxBaseName}`, "", null, false);
+        }
+      }, 60);
+      resolveAudioWithProgress(src, (info) => {
+        if (sfxSettled || sSeq !== state.sfxLoadSeq) return;
+        const pctTxt = typeof info.pct === "number" ? `${info.pct}%` : "";
+        setReaderAudioProgress(true, `🔊 下载音效：${sfxBaseName}`, `${pctTxt}${info.total ? " · " + formatBytes(info.total) : ""}`, info.pct, false);
+      }).then((enc) => {
+        sfxSettled = true;
+        clearTimeout(showTimer);
         if (sSeq !== state.sfxLoadSeq) return;
+        if (!activeBgmAbortCtrl) setReaderAudioProgress(false);
         startWithEnc(enc);
+      }).catch(() => {
+        sfxSettled = true;
+        clearTimeout(showTimer);
       });
     }
   }
+
+  bgmPlayer.addEventListener("canplay", () => {
+    if (!activeBgmAbortCtrl) setReaderAudioProgress(false);
+  });
+  bgmPlayer.addEventListener("playing", () => {
+    if (!activeBgmAbortCtrl) setReaderAudioProgress(false);
+  });
+  bgmPlayer.addEventListener("waiting", () => {
+    if (state.enableMusic && state.currentBgmSrc && !bgmPlayer.paused) {
+      setReaderAudioProgress(true, `🎵 正在缓冲 BGM：${state.currentBgmName}`, "缓冲中", null, false);
+    }
+  });
+  bgmPlayer.addEventListener("error", () => {
+    if (state.currentBgmSrc && state.enableMusic) {
+      setReaderAudioProgress(true, `❌ BGM 加载失败：${state.currentBgmName}`, "失败", 100, true);
+    }
+  });
 
   function applyMediaUpTo(nodeIdx, triggerMode = "scroll") {
     const res = resolveMediaStateAt(state.evIdx, nodeIdx);
@@ -5304,20 +5814,68 @@
         ? `${bgmState.file} (追溯${bgmState.inheritedFrom ? ": " + bgmState.inheritedFrom : ""})`
         : bgmState.file;
       if (state.currentBgmSrc !== bgmState.src) {
+        if (activeBgmAbortCtrl) {
+          try { activeBgmAbortCtrl.abort(); } catch (_) {}
+          activeBgmAbortCtrl = null;
+        }
         state.currentBgmSrc = bgmState.src;
         state.currentBgmName = bgmState.file;
         state.userPausedBgm = false;
         const bSeq = ++state.bgmLoadSeq;
-        resolveMediaUrlAsync(bgmState.src).then((enc) => {
+        const abortHolder = {};
+        activeBgmAbortCtrl = abortHolder;
+        let bgmSettled = false;
+        const bgmShowTimer = setTimeout(() => {
+          if (!bgmSettled && bSeq === state.bgmLoadSeq && isOnlineRemoteUrl(encodeMediaUrl(bgmState.src))) {
+            setReaderAudioProgress(true, `🎵 下载 BGM：${bgmState.file}`, "连接中", null, false);
+          }
+        }, 55);
+
+        resolveAudioWithProgress(
+          bgmState.src,
+          (info) => {
+            if (bgmSettled || bSeq !== state.bgmLoadSeq || state.currentBgmSrc !== bgmState.src) return;
+            const pctTxt = typeof info.pct === "number" ? `${info.pct}%` : "";
+            const szTxt = formatDownloadMeta(info);
+            setReaderAudioProgress(
+              true,
+              `🎵 正在下载 BGM：${bgmState.file}`,
+              [pctTxt, szTxt].filter(Boolean).join(" · "),
+              info.pct,
+              false
+            );
+            trackEl.textContent = pctTxt ? `${bgmState.file} (${pctTxt})` : `${bgmState.file} (下载中)`;
+          },
+          abortHolder
+        ).then((enc) => {
+          bgmSettled = true;
+          clearTimeout(bgmShowTimer);
+          if (activeBgmAbortCtrl === abortHolder) activeBgmAbortCtrl = null;
           if (bSeq !== state.bgmLoadSeq || state.currentBgmSrc !== bgmState.src) return;
+          trackEl.textContent = bgmState.inherited
+            ? `${bgmState.file} (追溯${bgmState.inheritedFrom ? ": " + bgmState.inheritedFrom : ""})`
+            : bgmState.file;
+          setReaderAudioProgress(false);
           bgmPlayer.src = enc;
           bgmPlayer.load();
           if (state.enableMusic) tryPlayBgm();
+        }).catch((err) => {
+          bgmSettled = true;
+          clearTimeout(bgmShowTimer);
+          if (activeBgmAbortCtrl === abortHolder) activeBgmAbortCtrl = null;
+          if (err && err.name === "AbortError") return;
+          if (bSeq !== state.bgmLoadSeq || state.currentBgmSrc !== bgmState.src) return;
+          setReaderAudioProgress(true, `❌ BGM 下载失败：${bgmState.file}`, "失败", 100, true);
         });
       } else if (state.enableMusic && bgmPlayer.paused && !state.userPausedBgm) {
         tryPlayBgm();
       }
     } else {
+      if (activeBgmAbortCtrl) {
+        try { activeBgmAbortCtrl.abort(); } catch (_) {}
+        activeBgmAbortCtrl = null;
+      }
+      setReaderAudioProgress(false);
       bgmPlayer.pause();
       state.currentBgmSrc = "";
       state.currentBgmName = "";
@@ -6247,16 +6805,64 @@
       }
     }
 
+    function setMrLoadProgress(active, text = "", pctText = "", pct = null, isError = false) {
+      const box = document.getElementById("mrLoadBox");
+      const txtEl = document.getElementById("mrLoadText");
+      const pctEl = document.getElementById("mrLoadPct");
+      const fillEl = document.getElementById("mrLoadFill");
+      if (box && txtEl && pctEl && fillEl) {
+        box.style.display = active ? "block" : "none";
+        box.classList.toggle("is-error", Boolean(isError));
+        txtEl.textContent = text || "";
+        pctEl.textContent = pctText || "";
+        applyProgressBar(fillEl, isError ? 100 : pct);
+      }
+    }
+
     function playTrack(track, autoPlay = true) {
       if (!track) return;
+      if (activeMrAbortCtrl) {
+        try { activeMrAbortCtrl.abort(); } catch (_) {}
+        activeMrAbortCtrl = null;
+      }
       mrState.currentId = track.id;
       renderNowPlaying(track);
       renderTracklist();
 
       const tSeq = ++mrState.trackSeq;
+      const abortHolder = {};
+      activeMrAbortCtrl = abortHolder;
       mrPlayer.loop = mrState.loopMode === "one";
-      resolveMediaUrlAsync(track.src).then((enc) => {
+      let mrSettled = false;
+      const mrShowTimer = setTimeout(() => {
+        if (!mrSettled && tSeq === mrState.trackSeq && isOnlineRemoteUrl(encodeMediaUrl(track.src))) {
+          setMrLoadProgress(true, `🎵 下载曲目：${track.name}`, "连接中", null, false);
+          if (autoPlay) document.getElementById("mrPlayPause").textContent = "⏳ 下载中";
+        }
+      }, 55);
+
+      resolveAudioWithProgress(
+        track.src,
+        (info) => {
+          if (mrSettled || tSeq !== mrState.trackSeq) return;
+          const pctTxt = typeof info.pct === "number" ? `${info.pct}%` : "";
+          const szTxt = formatDownloadMeta(info);
+          setMrLoadProgress(
+            true,
+            `🎵 正在下载曲目：${track.name}`,
+            [pctTxt, szTxt].filter(Boolean).join(" · "),
+            info.pct,
+            false
+          );
+          if (autoPlay && pctTxt) document.getElementById("mrPlayPause").textContent = `⏳ ${pctTxt}`;
+        },
+        abortHolder
+      ).then((enc) => {
+        mrSettled = true;
+        clearTimeout(mrShowTimer);
+        if (activeMrAbortCtrl === abortHolder) activeMrAbortCtrl = null;
         if (tSeq !== mrState.trackSeq || !enc) return;
+        setMrLoadProgress(false);
         if (mrPlayer.getAttribute("src") !== enc) {
           mrPlayer.src = enc;
           mrPlayer.load();
@@ -6270,6 +6876,14 @@
             document.getElementById("mrPlayPause").textContent = "▶ 播放";
           });
         }
+      }).catch((err) => {
+        mrSettled = true;
+        clearTimeout(mrShowTimer);
+        if (activeMrAbortCtrl === abortHolder) activeMrAbortCtrl = null;
+        if (err && err.name === "AbortError") return;
+        if (tSeq !== mrState.trackSeq) return;
+        setMrLoadProgress(true, `❌ 曲目下载失败：${track.name}`, "失败", 100, true);
+        document.getElementById("mrPlayPause").textContent = "▶ 播放";
       });
     }
 
