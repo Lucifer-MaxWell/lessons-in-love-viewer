@@ -1350,62 +1350,14 @@
     body.desktop-stage-split .center-pane {
       min-width: 300px;
     }
-    body.desktop-stage-cinema .workspace {
-      display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-    body.desktop-stage-cinema #sidebar {
-      grid-column: 1;
-      grid-row: 1 / span 2;
-      height: 100%;
-    }
-    body.desktop-stage-cinema #rightPane {
-      grid-column: 2;
-      grid-row: 1;
-      width: auto !important;
-      min-width: 0 !important;
-      max-width: none !important;
-      border-left: none;
-      border-bottom: 1px solid var(--border);
-      padding: 8px 16px;
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 12px;
-      overflow: visible;
-      max-height: 58vh;
-    }
-    body.desktop-stage-cinema #rightPane #cardVisual {
-      flex: 1 1 auto;
-      min-width: 0;
-      padding: 8px 12px;
-    }
-    body.desktop-stage-cinema #rightPane #stageBox {
-      width: 100%;
-      max-width: min(100%, 84vh);
-      margin: 0 auto;
-    }
-    body.desktop-stage-cinema #rightPane #cardAudio,
-    body.desktop-stage-cinema #rightPane #cardInspector {
-      width: 310px;
-      flex-shrink: 0;
-      max-height: 53vh;
-      overflow-y: auto;
-    }
-    body.desktop-stage-cinema .center-pane {
-      grid-column: 2;
-      grid-row: 2;
-      min-height: 0;
-      min-width: 0;
-    }
   }
 
   /* Optional Fullscreen Mode (Mobile Only) */
   .floating-fs-bar {
     display: none;
     position: fixed;
-    right: 12px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    right: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     z-index: 2200;
     gap: 6px;
     align-items: center;
@@ -1419,11 +1371,12 @@
   .floating-fs-btn {
     background: rgba(19, 21, 27, 0.86);
     backdrop-filter: blur(6px);
-    border: 1px solid rgba(91, 141, 239, 0.55);
+    border: 1.5px solid rgba(91, 141, 239, 0.55);
     color: var(--accent-text);
-    border-radius: 99px;
-    padding: 6px 11px;
-    font-size: 11.5px;
+    border-radius: 999px;
+    padding: 12px 22px;
+    min-height: 48px;
+    font-size: 15px;
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
@@ -1830,7 +1783,6 @@
             <option value="compact" selected>📐 紧凑侧栏 (440px)</option>
             <option value="wide">🖼️ 宽屏大图 (580px)</option>
             <option value="split">◧ 半屏对开 (50%)</option>
-            <option value="cinema">🎬 影院顶部大图</option>
           </select>
         </div>
         <div class="menu-divider"></div>
@@ -2394,11 +2346,12 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js"></script>
-<script src="./viewer_data/music_catalog.js"></script>
-<script src="./viewer_data/audio_lite_map.js"></script>
+<script src="./viewer_data/catalog.js?v=20261216a"></script>
+<script src="./viewer_data/music_catalog.js?v=20261216a"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261216a"></script>
 <script>
 (function () {
+  const DATA_REV = "20261216a";
   const CAT = window.__LIL_CATALOG__;
   const MCAT = window.__LIL_MUSIC_CATALOG__;
   if (!CAT) {
@@ -2435,7 +2388,8 @@
       bundleInFlight.set(bundleMeta.id, entry);
 
       const s = document.createElement("script");
-      s.src = "./" + bundleMeta.js;
+      const sep = bundleMeta.js.includes("?") ? "&" : "?";
+      s.src = "./" + bundleMeta.js + sep + "v=" + DATA_REV;
       s.onload = () => {
         if (bundleInFlight.get(bundleMeta.id) === entry) {
           bundleInFlight.delete(bundleMeta.id);
@@ -2461,7 +2415,7 @@
   const DEFAULT_USER_SETTINGS = {
     showVisuals: false,
     cgLang: "en", // "zh" | "en"
-    stageSize: "compact", // "compact" | "wide" | "split" | "cinema"
+    stageSize: "compact", // "compact" | "wide" | "split"
     enableMusic: true,
     enableSound: true,
     preloadMedia: true,
@@ -2485,12 +2439,11 @@
     mrLoopMode: "list",
   };
 
-  const STAGE_SIZE_ORDER = ["compact", "wide", "split", "cinema"];
+  const STAGE_SIZE_ORDER = ["compact", "wide", "split"];
   const STAGE_SIZE_PRESETS = {
     compact: { label: "📐 紧凑侧栏 (440px)", short: "📐 紧凑" },
     wide:    { label: "🖼️ 宽屏大图 (580px)", short: "🖼️ 宽屏" },
     split:   { label: "◧ 半屏对开 (50%)",  short: "◧ 对开" },
-    cinema:  { label: "🎬 影院顶部大图",      short: "🎬 影院" },
   };
 
   const state = {
@@ -2747,7 +2700,11 @@
     if (raw.audioQuality === "lite" || raw.audioQuality === "original") state.audioQuality = raw.audioQuality;
 
     if (raw.cgLang === "zh" || raw.cgLang === "en") state.cgLang = raw.cgLang;
-    if (typeof raw.stageSize === "string" && STAGE_SIZE_PRESETS[raw.stageSize]) state.stageSize = raw.stageSize;
+    if (raw.stageSize === "cinema") {
+      state.stageSize = "split";
+    } else if (typeof raw.stageSize === "string" && STAGE_SIZE_PRESETS[raw.stageSize]) {
+      state.stageSize = raw.stageSize;
+    }
     if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
     if (["all", "bonus_true", "bonus_false"].includes(raw.bonusFilter)) state.bonusFilter = raw.bonusFilter;
     if (typeof raw.keymap === "string" && KEYMAP_PRESETS[raw.keymap]) state.keymap = raw.keymap;

@@ -1,6 +1,6 @@
-const SW_VERSION = "lil-sw-v3";
+const SW_VERSION = "lil-sw-v4";
 const SHELL_CACHE = "lil-shell-v1";
-const DATA_CACHE = "lil-data-v1";
+const DATA_CACHE = "lil-data-v2";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
 
@@ -17,12 +17,14 @@ function isHtmlRequest(request, url) {
   );
 }
 
-function isStaticDataRequest(url) {
+function isViewerDataRequest(url) {
   if (url.origin !== self.location.origin) return false;
-  return (
-    url.pathname.includes("/viewer_data/") ||
-    url.pathname.includes("/assets/gui/")
-  );
+  return url.pathname.includes("/viewer_data/");
+}
+
+function isGuiAssetRequest(url) {
+  if (url.origin !== self.location.origin) return false;
+  return url.pathname.includes("/assets/gui/");
 }
 
 function isExternalImageRequest(url) {
@@ -129,6 +131,23 @@ async function handleHtmlShell(request) {
       (await cache.match(request, { ignoreSearch: true })) ||
       (await cache.match("./index.html")) ||
       (await cache.match("./viewer.html"));
+    if (cached) return cached;
+    throw err;
+  }
+}
+
+async function handleNetworkFirst(request, cacheName) {
+  const cache = await caches.open(cacheName);
+  try {
+    const networkRes = await fetch(request, { cache: "no-cache" });
+    if (networkRes && networkRes.ok && networkRes.status === 200) {
+      await cache.put(request, networkRes.clone());
+    }
+    return networkRes;
+  } catch (err) {
+    const cached =
+      (await cache.match(request)) ||
+      (await cache.match(request, { ignoreSearch: true }));
     if (cached) return cached;
     throw err;
   }
@@ -246,7 +265,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isStaticDataRequest(url)) {
+  if (isViewerDataRequest(url)) {
+    event.respondWith(handleNetworkFirst(request, DATA_CACHE));
+    return;
+  }
+
+  if (isGuiAssetRequest(url)) {
     event.respondWith(handleCacheFirst(request, DATA_CACHE, 0));
     return;
   }
