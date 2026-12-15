@@ -2072,29 +2072,55 @@
   }
 
   const bundleCache = new Map();
-  let pendingBundleCb = null;
+  const bundleInFlight = new Map(); // bundleId -> { promise, resolve, reject }
 
   window.__LIL_REGISTER_BUNDLE__ = function (bundleId, data) {
     bundleCache.set(bundleId, data);
-    if (pendingBundleCb && pendingBundleCb.id === bundleId) {
-      const cb = pendingBundleCb.cb;
-      pendingBundleCb = null;
-      cb(data);
+    const entry = bundleInFlight.get(bundleId);
+    if (entry) {
+      bundleInFlight.delete(bundleId);
+      entry.resolve(data);
     }
   };
 
-  function loadBundle(bundleMeta, cb) {
+  function loadBundle(bundleMeta, cb, onError) {
     if (bundleCache.has(bundleMeta.id)) {
-      cb(bundleCache.get(bundleMeta.id));
+      if (typeof cb === "function") cb(bundleCache.get(bundleMeta.id));
       return;
     }
-    pendingBundleCb = { id: bundleMeta.id, cb };
-    const s = document.createElement("script");
-    s.src = "./" + bundleMeta.js;
-    s.onerror = () => {
-      document.getElementById("evTitle").textContent = "加载分册失败：" + bundleMeta.js;
-    };
-    document.head.appendChild(s);
+    let entry = bundleInFlight.get(bundleMeta.id);
+    if (!entry) {
+      let resolveFn;
+      let rejectFn;
+      const promise = new Promise((resolve, reject) => {
+        resolveFn = resolve;
+        rejectFn = reject;
+      });
+      entry = { promise, resolve: resolveFn, reject: rejectFn };
+      bundleInFlight.set(bundleMeta.id, entry);
+
+      const s = document.createElement("script");
+      s.src = "./" + bundleMeta.js;
+      s.onload = () => {
+        if (bundleInFlight.get(bundleMeta.id) === entry) {
+          bundleInFlight.delete(bundleMeta.id);
+          s.remove();
+          rejectFn(new Error("分册脚本未注册数据：" + bundleMeta.js));
+        }
+      };
+      s.onerror = () => {
+        if (bundleInFlight.get(bundleMeta.id) === entry) {
+          bundleInFlight.delete(bundleMeta.id);
+        }
+        s.remove();
+        rejectFn(new Error("加载分册失败：" + bundleMeta.js));
+      };
+      document.head.appendChild(s);
+    }
+    entry.promise.then(
+      (data) => { if (typeof cb === "function") cb(data); },
+      (err) => { if (typeof onError === "function") onError(err); }
+    );
   }
 
   const DEFAULT_USER_SETTINGS = {
@@ -2146,6 +2172,8 @@
     stageRenderSeq: 0,
     bgmLoadSeq: 0,
     sfxLoadSeq: 0,
+    bundleLoadSeq: 0,
+    pendingBundleEvent: null,
     canSaveProgress: false,
     charGridOpen: false,
     zenMode: false,
@@ -3530,8 +3558,10 @@
     } else if (findBundleMeta(entry.bundleId)) {
       selectBundle(entry.bundleId, entry.evNum, () => {
         restoreReaderHistoryPosition(entry);
-        state.isHistoryNav = false;
-      }, { recordHistory: false });
+      }, {
+        recordHistory: false,
+        onSettled: () => { state.isHistoryNav = false; },
+      });
     } else {
       state.isHistoryNav = false;
     }
@@ -3750,7 +3780,7 @@
   function applyAvatarImgSrc(imgEl, charKey, variant = 1) {
     if (!imgEl || !charKey) return;
     const raw = charThumbRawUrl(charKey, variant);
-    const fast = localMount.mode === "none" ? encodeMediaUrl(raw) : peekLocalBlobUrl(raw);
+    const fast = !isLocalMountActive() ? encodeMediaUrl(raw) : peekLocalBlobUrl(raw);
     if (fast) {
       imgEl.src = fast;
       return;
@@ -3829,18 +3859,20 @@
     panel.querySelectorAll(".char-card").forEach((card) => {
       const ck = card.dataset.ck;
       const img = card.querySelector("img");
-      if (localMount.mode !== "none") applyAvatarImgSrc(img, ck, 1);
+      if (isLocalMountActive()) applyAvatarImgSrc(img, ck, 1);
       card.addEventListener("mouseenter", () => {
+        if (!canHoverDevice()) return;
         img.onerror = () => { applyAvatarImgSrc(img, ck, 1); };
         applyAvatarImgSrc(img, ck, 2);
       });
       card.addEventListener("mouseleave", () => {
+        if (!canHoverDevice()) return;
         applyAvatarImgSrc(img, ck, 1);
       });
       card.addEventListener("click", () => {
         state.jumpCarryBgm = null;
         setCharGridOpen(false);
-        selectBundle(card.dataset.bid);
+        selectBundle(card.dataset.bid, null, null, { switchMobileToScript: false });
       });
     });
   }
@@ -4005,7 +4037,7 @@
     selSection.appendChild(opt);
   });
 
-  function populateBundles(secIdx, targetBundleId = null, targetEvNum = null, openCharGrid = false) {
+  function populateBundles(secIdx, targetBundleId = null, targetEvNum = null, openCharGrid = false, opts = {}) {
     state.secIdx = secIdx;
     selSection.value = secIdx;
     const sec = CAT.sections[secIdx];
@@ -4020,7 +4052,7 @@
       ? sec.bundles.find((b) => b.id === targetBundleId) || sec.bundles[0]
       : sec.bundles[0];
     setCharGridOpen(sec.id === "03_Character_Routes" && openCharGrid);
-    if (chosen) selectBundle(chosen.id, targetEvNum);
+    if (chosen) selectBundle(chosen.id, targetEvNum, null, opts);
   }
 
   function findBundleMeta(bundleId) {
@@ -4033,10 +4065,14 @@
 
   function selectBundle(bundleId, targetEvNum = null, onLoaded = null, opts = {}) {
     const found = findBundleMeta(bundleId);
-    if (!found) return;
+    if (!found) {
+      if (typeof opts.onSettled === "function") opts.onSettled(false);
+      return;
+    }
     if (opts.recordHistory !== false && !state.isHistoryNav) {
       syncCurrentHistoryPosition();
     }
+    const isDifferentBundle = state.bundleId !== bundleId;
     if (found.si !== Number(selSection.value)) {
       state.secIdx = found.si;
       selSection.value = found.si;
@@ -4048,30 +4084,98 @@
         selBundle.appendChild(opt);
       });
     }
+    if (isDifferentBundle && inpSearch.value) {
+      inpSearch.value = "";
+    }
+
+    let initialArrIdx = 0;
+    if (targetEvNum !== null && targetEvNum !== undefined && Array.isArray(found.b.events)) {
+      const k = found.b.events.findIndex((e) => e.idx === targetEvNum);
+      if (k >= 0) initialArrIdx = k;
+    }
+
     state.bundleId = bundleId;
     selBundle.value = bundleId;
+    state.evIdx = initialArrIdx;
     renderCharacterPicker(CAT.sections[found.si], bundleId);
-    evTitleEl.textContent = "正在加载分册数据...";
-    loadBundle(found.b, (data) => {
-      state.bundleData = data;
-      renderEventList(found.b);
-      let idxInArr = 0;
-      if (targetEvNum !== null) {
-        const k = data.events.findIndex((e) => e.idx === targetEvNum);
-        if (k >= 0) idxInArr = k;
+    renderEventList(found.b);
+    const activeEvEl = eventListEl.querySelector(".ev-item.active");
+    if (activeEvEl && initialArrIdx > 0 && typeof activeEvEl.scrollIntoView === "function") {
+      activeEvEl.scrollIntoView({ block: "nearest" });
+    } else {
+      eventListEl.scrollTop = 0;
+    }
+
+    const loadSeq = ++state.bundleLoadSeq;
+    state.pendingBundleEvent = { bundleId, arrIdx: initialArrIdx, opts };
+
+    if (!bundleCache.has(bundleId)) {
+      state.bundleData = null;
+      evTitleEl.textContent = "正在加载分册数据...";
+      evMetaEl.textContent = found.b.title || "";
+      scriptScroll.innerHTML = `<div class="node-row" style="color:var(--muted);padding:16px;">⏳ 正在加载「${escHtml(found.b.title)}」剧情数据，请稍候…（左侧事件目录已就绪，可先点击你想看的事件）</div>`;
+    }
+
+    loadBundle(
+      found.b,
+      (data) => {
+        if (loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) {
+          if (typeof opts.onSettled === "function") opts.onSettled(false);
+          return;
+        }
+        state.bundleData = data;
+        const pending = state.pendingBundleEvent;
+        state.pendingBundleEvent = null;
+
+        let idxInArr = initialArrIdx;
+        let finalOpts = opts;
+        if (pending && pending.bundleId === bundleId) {
+          if (typeof pending.arrIdx === "number") idxInArr = pending.arrIdx;
+          if (pending.opts) finalOpts = pending.opts;
+        }
+        if (targetEvNum !== null && targetEvNum !== undefined && (!pending || pending.arrIdx === initialArrIdx)) {
+          const k = data.events.findIndex((e) => e.idx === targetEvNum);
+          if (k >= 0) idxInArr = k;
+        }
+        idxInArr = Math.max(0, Math.min(data.events.length - 1, idxInArr));
+
+        selectEvent(idxInArr, finalOpts);
+        if (typeof onLoaded === "function") onLoaded(data);
+        if (typeof opts.onSettled === "function") opts.onSettled(true);
+      },
+      () => {
+        if (loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) {
+          if (typeof opts.onSettled === "function") opts.onSettled(false);
+          return;
+        }
+        state.bundleData = null;
+        evTitleEl.textContent = "加载分册失败：" + found.b.title;
+        evMetaEl.textContent = found.b.js || "";
+        scriptScroll.innerHTML = `
+          <div class="node-row" style="padding:16px; color:#fca5a5;">
+            ⚠️ 分册数据加载失败（可能是网络波动），请检查连接后重试。
+            <div style="margin-top:10px;">
+              <button class="btn primary" id="btnRetryBundleLoad" type="button">↻ 重新加载「${escHtml(found.b.title)}」</button>
+            </div>
+          </div>`;
+        const retryBtn = document.getElementById("btnRetryBundleLoad");
+        if (retryBtn) {
+          retryBtn.addEventListener("click", () => selectBundle(bundleId, targetEvNum, onLoaded, opts));
+        }
+        if (typeof opts.onSettled === "function") opts.onSettled(false);
       }
-      selectEvent(idxInArr, opts);
-      if (typeof onLoaded === "function") onLoaded(data);
-    });
+    );
   }
 
   function renderEventList(bundleMeta) {
     const q = inpSearch.value.trim().toLowerCase();
     eventListEl.innerHTML = "";
+    let renderedCount = 0;
     bundleMeta.events.forEach((ev, i) => {
       const titleZh = ev.zh || "";
       const titleEn = ev.en || ev.rl;
       if (q && !`${titleZh} ${titleEn} ${ev.rl}`.toLowerCase().includes(q)) return;
+      renderedCount++;
       const div = document.createElement("div");
       div.className = "ev-item" + (i === state.evIdx ? " active" : "");
       div.dataset.arrIdx = i;
@@ -4086,10 +4190,41 @@
       `;
       div.addEventListener("click", () => {
         state.jumpCarryBgm = null;
-        selectEvent(i);
+        if (!state.bundleData || state.bundleId !== bundleMeta.id) {
+          state.evIdx = i;
+          Array.from(eventListEl.children).forEach((el) => {
+            el.classList.toggle("active", Number(el.dataset.arrIdx) === i);
+          });
+          state.pendingBundleEvent = {
+            bundleId: bundleMeta.id,
+            arrIdx: i,
+            opts: { switchMobileToScript: true },
+          };
+          if (isMobileViewport() && state.mobilePane === "dir") {
+            state.mobilePane = "script";
+            updateLayoutVisibility();
+          }
+          return;
+        }
+        selectEvent(i, { switchMobileToScript: true });
       });
       eventListEl.appendChild(div);
     });
+    if (renderedCount === 0) {
+      const emptyEl = document.createElement("div");
+      emptyEl.style.cssText = "padding:18px 10px; text-align:center; font-size:12px; color:var(--muted);";
+      emptyEl.innerHTML = q
+        ? `未找到匹配「${escHtml(q)}」的事件<div style="margin-top:8px;"><button class="btn" id="btnClearEvSearch" type="button">清除过滤条件</button></div>`
+        : "当前分册暂无可显示的事件";
+      eventListEl.appendChild(emptyEl);
+      const clrBtn = document.getElementById("btnClearEvSearch");
+      if (clrBtn) {
+        clrBtn.addEventListener("click", () => {
+          inpSearch.value = "";
+          renderEventList(bundleMeta);
+        });
+      }
+    }
   }
 
   function selectEvent(arrIdx, opts = {}) {
@@ -4295,6 +4430,7 @@
   }
 
   function renderCurrentEvent() {
+    if (!state.bundleData || !state.bundleData.events || !state.bundleData.events[state.evIdx]) return;
     const ev = state.bundleData.events[state.evIdx];
     const titleDisp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : ev.en;
     evTitleEl.textContent = `[${String(ev.idx).padStart(3, "0")}] ${titleDisp}`;
@@ -4827,6 +4963,7 @@
   }
 
   function resolveMediaStateAt(evIdx, nodeIdx) {
+    if (!state.bundleData || !state.bundleData.events || !state.bundleData.events[evIdx]) return null;
     const ev = state.bundleData.events[evIdx];
     if (!ev || !ev.nodes) return null;
 
@@ -4933,7 +5070,7 @@
       }
     };
 
-    const fast = localMount.mode === "none" ? encodeMediaUrl(src) : peekLocalBlobUrl(src);
+    const fast = !isLocalMountActive() ? encodeMediaUrl(src) : peekLocalBlobUrl(src);
     if (fast) {
       startWithEnc(fast);
     } else {
@@ -5070,6 +5207,7 @@
   }
 
   function updateInspector(nodeIdx) {
+    if (!state.bundleData || !state.bundleData.events) return;
     const ev = state.bundleData.events[state.evIdx];
     const ctxEl = document.getElementById("ctxBranch");
     const tbody = document.getElementById("varTableBody");
@@ -5126,11 +5264,11 @@
   // Reader bindings
   selSection.addEventListener("change", () => {
     state.jumpCarryBgm = null;
-    populateBundles(Number(selSection.value), null, null, true);
+    populateBundles(Number(selSection.value), null, null, true, { switchMobileToScript: false });
   });
   selBundle.addEventListener("change", () => {
     state.jumpCarryBgm = null;
-    selectBundle(selBundle.value);
+    selectBundle(selBundle.value, null, null, { switchMobileToScript: false });
   });
   inpSearch.addEventListener("input", () => {
     const found = findBundleMeta(state.bundleId);
@@ -6233,7 +6371,7 @@
   updateLocalMountUi();
   initLocalMountPersistence();
   registerServiceWorker();
-  populateBundles(0);
+  populateBundles(0, null, null, false, { switchMobileToScript: false });
   initMusicRoom();
   showResumeModalIfNeeded(savedProgress);
 })();
