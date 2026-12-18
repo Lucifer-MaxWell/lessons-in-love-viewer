@@ -8,7 +8,7 @@
   @font-face {
     font-family: "AmoreizaBold";
     src: url("./assets/gui/fonts/AmoreizaBold.ttf") format("truetype");
-    font-weight: 700;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
   }
@@ -893,7 +893,7 @@
   }
   .vn-stage-frame {
     position: relative;
-    width: min(100%, calc((100dvh - 140px) * 16 / 9));
+    width: min(100%, calc((100dvh - 108px) * 16 / 9));
     aspect-ratio: 16 / 9;
     background: #000;
     border-radius: 6px;
@@ -905,7 +905,7 @@
     cursor: pointer;
   }
   .game-workspace.vn-layout-below .vn-stage-frame {
-    width: min(100%, calc((100dvh - 280px) * 16 / 9));
+    width: min(100%, calc((100dvh - 260px) * 16 / 9));
   }
   .vn-bg-layer {
     position: absolute;
@@ -1012,10 +1012,14 @@
     background-image: url("./assets/gui/namebox.png");
     background-size: 100% 100%;
     font-family: "AmoreizaBold", Georgia, "Microsoft YaHei", serif;
-    font-weight: 700;
+    font-weight: 400;
     font-size: calc(2.34cqw * var(--vn-tb-font));
     line-height: 1.2;
     letter-spacing: 0.3px;
+    paint-order: stroke fill;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision;
   }
   .vn-dialogue-window.mode-below .vn-namebox,
   .vn-dialogue-window.mode-floating .vn-namebox,
@@ -1031,7 +1035,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0.55cqw 0.4cqw 2.4cqw;
+    padding: 0.55cqw 0.4cqw 3.2cqw;
     color: #404040;
     font-size: calc(1.72cqw * var(--vn-tb-font));
     line-height: 1.42;
@@ -1111,7 +1115,7 @@
     margin-left: 4%;
     width: 92%;
     font-size: calc(16px * var(--vn-tb-font));
-    padding: 6px 8px 34px;
+    padding: 6px 8px 8px;
   }
   .vn-dialogue-window.mode-floating {
     position: absolute;
@@ -1132,14 +1136,14 @@
     margin-left: 4%;
     width: 92%;
     font-size: calc(15px * var(--vn-tb-font));
-    padding: 4px 8px 32px;
+    padding: 4px 8px 8px;
   }
 
   /* Authentic Ren'Py quick_menu (bottom row) */
   .vn-quick-menu {
     position: absolute;
     left: 50%;
-    bottom: 3px;
+    bottom: 4px;
     transform: translateX(-50%);
     z-index: 7;
     display: flex;
@@ -1149,17 +1153,37 @@
     flex-wrap: wrap;
     width: 96%;
   }
+  .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-quick-menu {
+    width: auto;
+    max-width: 94%;
+    padding: 2px 12px;
+    border-radius: 99px;
+    background: rgba(255, 250, 253, 0.88);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  }
+  .vn-dialogue-window.mode-below .vn-quick-menu,
+  .vn-dialogue-window.mode-floating .vn-quick-menu {
+    position: relative;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    width: 100%;
+    flex-shrink: 0;
+    padding: 5px 10px 6px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+  }
   .vn-quick-btn {
     background: transparent;
     border: none;
     padding: 2px 6px;
-    font-family: "AmoreizaBold", "Microsoft YaHei", sans-serif;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
     font-size: 12px;
-    font-weight: 700;
-    color: #777777;
+    font-weight: 600;
+    color: #52525b;
     cursor: pointer;
     transition: color 0.12s;
   }
+  .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-quick-btn { color: #334155; }
   .vn-dialogue-window.theme-dark .vn-quick-btn { color: #cbd5e1; }
   .vn-quick-btn:hover,
   .vn-quick-btn.active { color: #cc0066 !important; }
@@ -1275,6 +1299,11 @@
   .save-path-card code {
     color: #93c5fd;
     word-break: break-all;
+    display: inline-block;
+    background: rgba(30, 41, 59, 0.72);
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 2px;
   }
   .save-summary-box {
     background: #0a0f1a;
@@ -2174,10 +2203,22 @@
       scrollbar-width: none;
     }
     .submenu-bar::-webkit-scrollbar { display: none; }
-    .submenu-left { flex-wrap: nowrap; gap: 6px; }
-    .submenu-right { display: none; }
-    .menu-trigger { padding: 5px 9px; font-size: 11.5px; }
-    .menu-dropdown { position: static; }
+    .submenu-left { display: none; }
+    .submenu-right {
+      display: flex !important;
+      flex-wrap: nowrap;
+      gap: 6px;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .submenu-right .menu-dropdown[data-menu="keys"] { display: none !important; }
+    .submenu-right .menu-dropdown { flex: 1; position: static; }
+    .submenu-right .menu-trigger {
+      width: 100%;
+      justify-content: center;
+      padding: 5px 6px;
+      font-size: 11.5px;
+    }
     .menu-dropdown.open .menu-popover:not(.in-mobile-sheet) { display: none; }
     .mobile-menu-sheet.open {
       display: flex;
@@ -2292,6 +2333,7 @@
       overflow: hidden;
     }
     body.mobile-pane-script .right-pane.mobile-no-visual { display: none !important; }
+    body.mobile-pane-script #cardInspectorShell,
     body.mobile-pane-script #cardAudio,
     body.mobile-pane-script #cardInspector { display: none !important; }
     body.mobile-pane-script #cardVisual {
@@ -2374,6 +2416,13 @@
       -webkit-overflow-scrolling: touch;
     }
     .sync-anchor-line { font-size: 9.5px; }
+    .sync-anchor-line::before {
+      font-size: 9px;
+      padding: 0 5px;
+      opacity: 0.65;
+      top: -14px;
+      right: 54px;
+    }
     .branch-head { padding: 8px 10px; min-height: 36px; }
     .choice-btn { padding: 9px 11px; }
 
@@ -2420,14 +2469,41 @@
     .mr-filter-bar { padding: 9px 10px; }
     .mr-search-row input { min-width: 0; width: 100%; flex-basis: 100%; }
     .mr-tracklist { padding: 8px 10px 24px; }
+    .mr-transport { gap: 5px; flex-wrap: nowrap; }
+    .mr-transport .btn { padding: 6px 6px; font-size: 11.5px; white-space: nowrap; flex: 1; text-align: center; }
 
     .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
-    .vn-top-strip { padding: 0 8px; height: 34px; font-size: 11px; }
-    .vn-stage-frame { width: 100% !important; max-height: 56dvh; }
+    .vn-top-strip { padding: 0 8px; height: 36px; font-size: 11px; gap: 6px; }
+    #vnSaveBadge { display: none !important; }
+    .vn-top-lbl { display: none; }
+    .vn-top-actions .btn { padding: 3px 7px !important; font-size: 11px !important; white-space: nowrap; }
+    .vn-stage-outer { justify-content: flex-start; padding: 6px 8px 8px; gap: 8px; }
+    .vn-stage-frame { width: 100% !important; max-height: 44dvh; flex-shrink: 0; border-radius: 8px; }
+    .vn-dialogue-window.mode-below {
+      width: 100% !important;
+      flex: 1;
+      min-height: 150px;
+      max-height: none !important;
+      display: flex;
+      flex-direction: column;
+    }
+    .vn-dialogue-window.mode-below .vn-namebox {
+      margin-left: 14px;
+      margin-top: 8px;
+      font-size: calc(18px * var(--vn-tb-font));
+      padding: 2px 4px;
+    }
+    .vn-dialogue-window.mode-below .vn-say-body {
+      margin-left: 0;
+      width: 100%;
+      padding: 6px 14px 10px;
+      font-size: calc(14.5px * var(--vn-tb-font));
+      line-height: 1.48;
+    }
     .vn-dialogue-window.mode-bottom {
       height: auto !important;
       min-height: 110px;
-      max-height: 52% !important;
+      max-height: 56% !important;
     }
     .vn-dialogue-window.mode-bottom .vn-namebox {
       margin-left: 6%;
@@ -2440,8 +2516,29 @@
       font-size: 13px;
       padding: 4px 4px 30px;
     }
-    .vn-quick-menu { gap: 4px; }
-    .vn-quick-btn { font-size: 10.5px; padding: 2px 4px; }
+    .vn-quick-menu {
+      flex-wrap: wrap;
+      overflow: visible;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px 8px;
+    }
+    .vn-quick-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .vn-dialogue-window:not(.theme-dark) .vn-quick-btn {
+      color: #334155;
+      background: rgba(204, 0, 102, 0.08);
+    }
+    .vn-dialogue-window.theme-dark .vn-quick-btn {
+      color: #e2e8f0;
+      background: rgba(148, 163, 184, 0.14);
+    }
+    .vn-prefs-drawer { left: 8px; right: 8px; width: auto; bottom: 62px; }
     .vn-choice-btn { width: 90%; font-size: 13.5px; padding: 8px 14px; }
     .mount-mode-grid { grid-template-columns: 1fr; }
     .modal-card { padding: 14px 15px; max-height: 86dvh; overflow-y: auto; }
@@ -2480,6 +2577,11 @@
       color: var(--accent-text);
       background: var(--accent-soft);
       border-color: rgba(91, 141, 239, 0.42);
+    }
+    .mb-nav-btn.menu-open {
+      color: var(--accent-hover);
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(96, 165, 250, 0.35);
     }
   }
 </style>
@@ -2904,15 +3006,15 @@
 <!-- Mode 2: Ren'Py Game Mode -->
 <div class="game-workspace hidden" id="gameWorkspace">
   <div class="vn-top-strip" id="vnTopStrip">
-    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
       <span class="mono" id="vnEventLabel" style="font-size:12px; color:#f1f5f9; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎮 游戏模式</span>
-      <span class="menu-badge" id="vnSaveBadge">默认变量</span>
-      <span class="menu-badge" id="vnNodeProgress">0 / 0</span>
+      <span class="menu-badge" id="vnSaveBadge" style="flex-shrink:0; white-space:nowrap;">默认变量</span>
+      <span class="menu-badge" id="vnNodeProgress" style="flex-shrink:0; white-space:nowrap;">0 / 0</span>
     </div>
-    <div style="display:flex; align-items:center; gap:6px;">
-      <button class="btn" id="btnVnFullscreen" type="button" style="padding:2px 8px; font-size:11px;" title="全屏体验 (快捷键 F)">⛶ 全屏</button>
-      <button class="btn" id="btnVnSyncReader" type="button" style="padding:2px 8px; font-size:11px;">📖 切回小说模式</button>
-      <button class="btn" id="btnVnHideUiTop" type="button" style="padding:2px 8px; font-size:11px;" title="隐藏全部界面纯享 CG (H)">👁️ 隐藏界面</button>
+    <div class="vn-top-actions" style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+      <button class="btn" id="btnVnFullscreen" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;" title="全屏体验 (快捷键 F)">⛶<span class="vn-top-lbl"> 全屏</span></button>
+      <button class="btn" id="btnVnSyncReader" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;">📖 小说<span class="vn-top-lbl">模式</span></button>
+      <button class="btn" id="btnVnHideUiTop" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;" title="隐藏全部界面纯享 CG (H)">👁️ 隐藏<span class="vn-top-lbl">界面</span></button>
     </div>
   </div>
 
@@ -3050,7 +3152,7 @@
 
       <div class="mr-mode-row" style="margin-top:10px;">
         <div style="display:flex; align-items:center; gap:6px;">
-          <span style="font-size:12px; color:var(--muted);">循环：</span>
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap; flex-shrink:0;">循环：</span>
           <select class="ctl-select" id="mrLoopMode">
             <option value="list">🔁 列表循环</option>
             <option value="one">🔂 单曲循环</option>
@@ -3059,9 +3161,9 @@
           </select>
         </div>
         <div style="display:flex; align-items:center; gap:6px; flex:1; max-width:190px;">
-          <span style="font-size:12px; color:var(--muted);">音量</span>
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap; flex-shrink:0;">音量</span>
           <input type="range" id="mrRngVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
-          <span id="mrVolPctLabel" class="mono" style="font-size:11px; min-width:34px;">15%</span>
+          <span id="mrVolPctLabel" class="mono" style="font-size:11px; min-width:34px; white-space:nowrap;">15%</span>
         </div>
       </div>
       <audio id="mrPlayer" preload="auto"></audio>
@@ -3210,12 +3312,12 @@
     <div class="mount-guide-box" style="margin-bottom:10px;">
       <strong style="display:block; margin-bottom:6px;">📍 各端存档位置指引（复制后可直接在地址栏/文件管理器打开）：</strong>
       <div class="save-path-card">
-        <div><strong>Windows (PC)</strong>：<code id="txtWinSavePath">%APPDATA%\RenPy\Test2-1577602671</code><div style="color:var(--muted); font-size:11px; margin-top:2px;">对应目录如 <code>C:\Users\&lt;用户名&gt;\AppData\Roaming\RenPy\Test2-1577602671</code>，内含 <code>1-1-LT1.save</code> 等存档与 <code>persistent</code></div></div>
-        <button class="btn copy-path-btn" data-copy-path="%APPDATA%\RenPy\Test2-1577602671" type="button">复制</button>
+        <div style="min-width:0; flex:1;"><strong>Windows (PC)：</strong><br /><code id="txtWinSavePath">%APPDATA%\RenPy\Test2-1577602671</code><div style="color:var(--muted); font-size:11px; margin-top:3px;">对应目录如<br /><code>C:\Users\&lt;用户名&gt;\AppData\Roaming\RenPy\Test2-1577602671</code><br />内含 <code>1-1-LT1.save</code> 等存档与 <code>persistent</code></div></div>
+        <button class="btn copy-path-btn" data-copy-path="%APPDATA%\RenPy\Test2-1577602671" type="button" style="flex-shrink:0;">复制</button>
       </div>
       <div class="save-path-card">
-        <div><strong>Android (手机端)</strong>：<code>0/Documents/RenPy_Saves/com.lil.lessons</code><div style="color:var(--muted); font-size:11px; margin-top:2px;">即内部存储 → <code>Documents</code> → <code>RenPy_Saves</code> → <code>com.lil.lessons</code>（部分机型在 <code>Android/data/com.lil.lessons/files/saves</code>）</div></div>
-        <button class="btn copy-path-btn" data-copy-path="Documents/RenPy_Saves/com.lil.lessons" type="button">复制</button>
+        <div style="min-width:0; flex:1;"><strong>Android (手机端)：</strong><br /><code>0/Documents/RenPy_Saves/com.lil.lessons</code><div style="color:var(--muted); font-size:11px; margin-top:3px;">即内部存储 → Documents → RenPy_Saves → com.lil.lessons<br />部分机型位于：<code>Android/data/com.lil.lessons/files/saves</code></div></div>
+        <button class="btn copy-path-btn" data-copy-path="Documents/RenPy_Saves/com.lil.lessons" type="button" style="flex-shrink:0;">复制</button>
       </div>
     </div>
 
@@ -3279,14 +3381,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261218b"></script>
-<script src="./viewer_data/music_catalog.js?v=20261218b"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261218b"></script>
-<script src="./viewer_data/game_defaults.js?v=20261218b"></script>
-<script src="./renpy_save_engine.js?v=20261218b"></script>
+<script src="./viewer_data/catalog.js?v=20261218c"></script>
+<script src="./viewer_data/music_catalog.js?v=20261218c"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261218c"></script>
+<script src="./viewer_data/game_defaults.js?v=20261218c"></script>
+<script src="./renpy_save_engine.js?v=20261218c"></script>
 <script>
 (function () {
-  const DATA_REV = "20261218b";
+  const DATA_REV = "20261218c";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -3538,9 +3640,13 @@
       if (typeof raw[k] === "boolean") state[k] = raw[k];
     }
     if (typeof raw.menuBarCollapsed !== "boolean") {
+      let legacyCollapsed = null;
       try {
-        if (localStorage.getItem("lil_menubar_collapsed_v1") === "1") state.menuBarCollapsed = true;
+        const leg = localStorage.getItem("lil_menubar_collapsed_v1");
+        if (leg === "1") legacyCollapsed = true;
+        else if (leg === "0") legacyCollapsed = false;
       } catch (_) {}
+      state.menuBarCollapsed = legacyCollapsed !== null ? legacyCollapsed : isMobileViewport();
     }
 
     if (raw.audioQuality === "lite" || raw.audioQuality === "original") state.audioQuality = raw.audioQuality;
@@ -4783,7 +4889,7 @@
     const toggleZenBtn = document.getElementById("btnToggleZen");
     const rbbEl = document.getElementById("readerBottomBar");
 
-    if (menuBar) menuBar.classList.toggle("hidden", (isReader && (state.menuBarCollapsed || isZen)) || (isGame && isMobileViewport()));
+    if (menuBar) menuBar.classList.toggle("hidden", (isReader && (state.menuBarCollapsed || isZen)) || (!isReader && isMobileViewport()));
     if (rbbEl) rbbEl.classList.toggle("hidden", !isReader || isZen);
     if (toggleBtn) {
       toggleBtn.style.display = "none";
@@ -4827,11 +4933,13 @@
       mbNav.querySelectorAll(".mb-nav-btn").forEach((btn) => {
         const p = btn.dataset.mbPane;
         let isActive = false;
+        let isMenuOpen = false;
         if (p === "music") isActive = state.appMode === "music";
         else if (p === "game") isActive = state.appMode === "game";
-        else if (p === "menu") isActive = state.appMode === "reader" && !state.menuBarCollapsed;
+        else if (p === "menu") isMenuOpen = state.appMode === "reader" && !state.menuBarCollapsed;
         else isActive = state.appMode === "reader" && state.mobilePane === p;
         btn.classList.toggle("active", isActive);
+        btn.classList.toggle("menu-open", isMenuOpen);
       });
     }
     document.querySelectorAll("#mrMobileTabs .mr-mobile-tab").forEach((btn) => {
@@ -5033,6 +5141,7 @@
     if (activeMobilePortal && !isMobileViewport()) closeAllMenuPopovers();
     if (state.fullscreenMode && !isMobileViewport()) toggleFullscreenMode(false);
     updateLayoutVisibility();
+    if (state.appMode === "game" && typeof applyVnPrefsToDom === "function") applyVnPrefsToDom();
   });
 
   function setAudioBlocked(blocked) {
@@ -5041,7 +5150,7 @@
   }
 
   function tryPlayBgm() {
-    if (state.appMode !== "reader" || !state.enableMusic || !state.currentBgmSrc || state.userPausedBgm) return;
+    if (state.appMode === "music" || !state.enableMusic || !state.currentBgmSrc || state.userPausedBgm) return;
     mrPlayer.pause();
     const p = bgmPlayer.play();
     if (p && typeof p.then === "function") {
@@ -5054,7 +5163,7 @@
   }
 
   function unlockAudioOnGesture() {
-    if (state.appMode === "reader" && state.audioBlocked && state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
+    if (state.appMode !== "music" && state.audioBlocked && state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
       tryPlayBgm();
     }
   }
@@ -5250,7 +5359,7 @@
     const bPct = document.getElementById("readerMediaBannerPct");
     const bFill = document.getElementById("readerMediaBannerFill");
     if (banner && bTxt && bPct && bFill) {
-      const showBanner = Boolean(active && state.appMode === "reader");
+      const showBanner = Boolean(active && state.appMode !== "music");
       banner.classList.toggle("show", showBanner);
       banner.classList.toggle("is-error", Boolean(isError));
       bTxt.textContent = text || "";
@@ -5353,9 +5462,10 @@
     const seenBgm = new Set();
     if (state.currentBgmSrc) seenBgm.add(state.currentBgmSrc);
 
+    const wantVisuals = state.appMode === "game" || state.showVisuals;
     for (let i = Math.max(0, fromIdx + 1); i < ev.nodes.length; i++) {
       if (
-        (!state.showVisuals || imgQueue.length >= 6) &&
+        (!wantVisuals || imgQueue.length >= 6) &&
         (!state.enableSound || sfxQueue.length >= 4) &&
         (!state.enableMusic || bgmQueue.length >= 2)
       ) {
@@ -5364,7 +5474,7 @@
       const n = ev.nodes[i];
       if (state.bonusFilter !== "all" && n.bb && n.bb !== state.bonusFilter) continue;
 
-      if (state.showVisuals && imgQueue.length < 6 && (n.k === "scene" || n.k === "show") && !n.vid) {
+      if (wantVisuals && imgQueue.length < 6 && (n.k === "scene" || n.k === "show") && !n.vid) {
         const cand = (state.cgLang === "zh" && n.tl) ? n.tl : n.src;
         if (cand && !seenImg.has(cand) && !imgCache.has(cand)) {
           seenImg.add(cand);
@@ -5402,13 +5512,13 @@
       clearTimeout(preloadTimer);
       preloadTimer = null;
     }
-    if (!state.preloadMedia || state.appMode !== "reader" || !ev || !ev.nodes) return;
-    if (!state.showVisuals && !state.enableMusic && !state.enableSound) return;
+    if (!state.preloadMedia || state.appMode === "music" || !ev || !ev.nodes) return;
+    if (state.appMode !== "game" && !state.showVisuals && !state.enableMusic && !state.enableSound) return;
 
     const gen = ++preloadGen;
     preloadTimer = setTimeout(() => {
       preloadTimer = null;
-      if (gen !== preloadGen || state.appMode !== "reader" || !state.preloadMedia) return;
+      if (gen !== preloadGen || state.appMode === "music" || !state.preloadMedia) return;
 
       const { imgQueue, sfxQueue, bgmQueue } = collectUpcomingMediaQueues(ev, fromIdx);
       const waitBrief = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -5416,7 +5526,7 @@
       const runImages = async () => {
         let idx = 0;
         const worker = async () => {
-          while (idx < imgQueue.length && gen === preloadGen && state.preloadMedia && state.appMode === "reader") {
+          while (idx < imgQueue.length && gen === preloadGen && state.preloadMedia && state.appMode !== "music") {
             while (stageLayersState.size > 0 && gen === preloadGen) await waitBrief(120);
             if (gen !== preloadGen) return;
             const url = imgQueue[idx++];
@@ -5429,7 +5539,7 @@
       const runAudio = async () => {
         const audioQueue = [...sfxQueue, ...bgmQueue];
         for (const src of audioQueue) {
-          if (gen !== preloadGen || !state.preloadMedia || state.appMode !== "reader") return;
+          if (gen !== preloadGen || !state.preloadMedia || state.appMode === "music") return;
           while ((activeBgmAbortCtrl || activeMrAbortCtrl) && gen === preloadGen) await waitBrief(150);
           if (gen !== preloadGen) return;
           try { await resolveAudioWithProgress(src); } catch (_) {}
@@ -7054,7 +7164,7 @@
       }
     }
 
-    if (!state.enableSound || state.appMode !== "reader") {
+    if (!state.enableSound || state.appMode === "music") {
       stopSfx(0);
       return;
     }
@@ -8861,22 +8971,26 @@
     const ws = document.getElementById("gameWorkspace");
     if (!box || !frame || !outer || !ws) return;
 
-    box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
-    box.classList.add("mode-" + p.boxMode);
-    if (p.theme === "dark") box.classList.add("theme-dark");
-    ws.classList.toggle("vn-layout-below", p.boxMode === "below");
+    const effectiveMode = (isMobileViewport() && p.boxMode === "bottom") ? "below" : p.boxMode;
 
-    if (p.boxMode === "below") {
+    box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
+    box.classList.add("mode-" + effectiveMode);
+    if (p.theme === "dark") box.classList.add("theme-dark");
+    ws.classList.toggle("vn-layout-below", effectiveMode === "below");
+
+    if (effectiveMode === "below") {
       if (box.parentElement !== outer) outer.appendChild(box);
       box.style.left = "";
       box.style.top = "";
       box.style.bottom = "";
       box.style.transform = "";
       box.style.height = "";
-      box.style.width = `min(${p.widthPct}%, ${frame.clientWidth ? Math.round(frame.clientWidth * p.widthPct / 100) + "px" : "960px"})`;
+      box.style.width = isMobileViewport()
+        ? ""
+        : `min(${p.widthPct}%, ${frame.clientWidth ? Math.round(frame.clientWidth * p.widthPct / 100) + "px" : "960px"})`;
     } else {
       if (box.parentElement !== frame) frame.appendChild(box);
-      if (p.boxMode === "floating") {
+      if (effectiveMode === "floating") {
         box.style.width = p.customW ? (p.customW + "px") : (Math.min(p.widthPct, 88) + "%");
         box.style.height = p.customH ? (p.customH + "px") : "";
         if (p.floatX !== null && p.floatY !== null) {
@@ -8913,6 +9027,12 @@
     if (rngF) { rngF.value = p.fontPct; document.getElementById("lblVnFont").textContent = p.fontPct + "%"; }
     if (rngO) { rngO.value = p.opacityPct; document.getElementById("lblVnOpacity").textContent = p.opacityPct + "%"; }
     if (selT) selT.value = p.theme;
+
+    if (state.appMode === "game" && typeof applyVnSpeakerNameStyle === "function") {
+      const ev = state.bundleData && state.bundleData.events[state.evIdx];
+      const curNode = ev && ev.nodes ? ev.nodes[vnState.ni] : null;
+      if (curNode && curNode.k === "say") applyVnSpeakerNameStyle(curNode);
+    }
   }
 
   function stopVnAutoTimer() {
@@ -8931,20 +9051,66 @@
     if (box) box.classList.toggle("ui-hidden", vnState.uiHidden);
   }
 
+  function normalizeHexColor(hex) {
+    if (!hex || typeof hex !== "string") return null;
+    const raw = hex.trim();
+    let m = /^#([0-9a-f]{6})$/i.exec(raw);
+    let h = m ? m[1] : null;
+    if (!h) {
+      const m3 = /^#([0-9a-f]{3})$/i.exec(raw);
+      if (m3) h = m3[1][0] + m3[1][0] + m3[1][1] + m3[1][1] + m3[1][2] + m3[1][2];
+    }
+    if (!h) return null;
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    return { r, g, b, lum: 0.299 * r + 0.587 * g + 0.114 * b };
+  }
+
   function getVnSpeakerStyle(n) {
     const chars = (GAME_DEFAULTS && GAME_DEFAULTS.chars) || { byId: {}, byName: {} };
     const info = (n.si && chars.byId[n.si]) || (n.sp && chars.byName[n.sp]) || null;
     let color = (info && info.color) || (CAT.char_colors && CAT.char_colors[n.sp]) || "#222222";
     const outlineWidth = (info && info.outlineWidth) ? Number(info.outlineWidth) : 0;
     const outlineColor = (info && info.outlineColor) || "#000000";
-    if (vnState.prefs.theme === "dark" && outlineWidth <= 0) {
-      const m = /^#([0-9a-f]{6})$/i.exec(color.trim());
-      if (m) {
-        const r = parseInt(m[1].slice(0, 2), 16), g = parseInt(m[1].slice(2, 4), 16), b = parseInt(m[1].slice(4, 6), 16);
-        if (0.299 * r + 0.587 * g + 0.114 * b < 85) color = "#f1f5f9";
+    if (vnState.prefs.theme === "dark") {
+      const rgb = normalizeHexColor(color);
+      if (rgb) {
+        if (outlineWidth <= 0 && rgb.lum < 110) {
+          color = "#f8fafc";
+        } else if (outlineWidth > 0 && rgb.lum < 75) {
+          const r = Math.min(255, Math.round(rgb.r + (255 - rgb.r) * 0.30));
+          const g = Math.min(255, Math.round(rgb.g + (255 - rgb.g) * 0.30));
+          const b = Math.min(255, Math.round(rgb.b + (255 - rgb.b) * 0.30));
+          color = `rgb(${r}, ${g}, ${b})`;
+        }
       }
     }
     return { name: n.sp || "", color, outlineWidth, outlineColor };
+  }
+
+  function applyVnSpeakerNameStyle(n) {
+    const nb = document.getElementById("vnNamebox");
+    if (!nb) return;
+    const sp = n ? getVnSpeakerStyle(n) : null;
+    if (n && n.si && sp && sp.name) {
+      nb.textContent = sp.name;
+      nb.style.color = sp.color;
+      if (sp.outlineWidth > 0) {
+        const strokeEm = Math.max(0.065, Math.min(0.115, (sp.outlineWidth / 45) * 2));
+        nb.style.webkitTextStroke = `${strokeEm.toFixed(3)}em ${sp.outlineColor}`;
+        nb.style.textShadow = "0 1px 2px rgba(0, 0, 0, 0.30)";
+      } else {
+        nb.style.webkitTextStroke = "0px transparent";
+        nb.style.textShadow = vnState.prefs.theme === "dark" ? "0 1px 3px rgba(0, 0, 0, 0.55)" : "none";
+      }
+      nb.classList.remove("hidden");
+    } else {
+      nb.textContent = "";
+      nb.style.webkitTextStroke = "0px transparent";
+      nb.style.textShadow = "none";
+      nb.classList.add("hidden");
+    }
   }
 
   function renderVnStageVisual(sceneNode, showNode) {
@@ -9108,27 +9274,10 @@
     applyMediaUpTo(ni, "click");
     if (state.preloadMedia) scheduleUpcomingMediaPreload(ev, ni);
 
-    const nb = document.getElementById("vnNamebox");
     const sb = document.getElementById("vnSayBody");
     if (n.k === "say") {
       const sp = getVnSpeakerStyle(n);
-      if (n.si && sp.name) {
-        nb.textContent = sp.name;
-        nb.style.color = sp.color;
-        if (sp.outlineWidth > 0) {
-          const w = Math.max(1.5, Math.min(3, sp.outlineWidth));
-          const c = sp.outlineColor;
-          nb.style.textShadow =
-            `${-w}px ${-w}px 0 ${c}, ${w}px ${-w}px 0 ${c}, ${-w}px ${w}px 0 ${c}, ${w}px ${w}px 0 ${c}, 0 ${-w}px 0 ${c}, 0 ${w}px 0 ${c}, ${-w}px 0 0 ${c}, ${w}px 0 0 ${c}`;
-        } else {
-          nb.style.textShadow = "none";
-        }
-        nb.classList.remove("hidden");
-      } else {
-        nb.textContent = "";
-        nb.style.textShadow = "none";
-        nb.classList.add("hidden");
-      }
+      applyVnSpeakerNameStyle(n);
       const zh = n.zh || n.en;
       if (state.lang === "bi") {
         sb.innerHTML = `<div>${formatRenpyText(zh)}</div>` + (n.zh && n.zh !== n.en ? `<div class="vn-say-en">${formatRenpyText(n.en)}</div>` : "");
@@ -9484,7 +9633,7 @@
       }
     }
     const fsTop = document.getElementById("btnVnFullscreen");
-    if (fsTop) fsTop.textContent = next ? "✕ 退出全屏" : "⛶ 全屏";
+    if (fsTop) fsTop.innerHTML = next ? `✕<span class="vn-top-lbl"> 退出全屏</span>` : `⛶<span class="vn-top-lbl"> 全屏</span>`;
   }
 
   ["fullscreenchange", "webkitfullscreenchange"].forEach((evName) => {
@@ -9494,7 +9643,7 @@
       if (ws && activeFsEl !== ws && ws.classList.contains("vn-is-fullscreen")) {
         ws.classList.remove("vn-is-fullscreen");
         const fsTop = document.getElementById("btnVnFullscreen");
-        if (fsTop) fsTop.textContent = "⛶ 全屏";
+        if (fsTop) fsTop.innerHTML = `⛶<span class="vn-top-lbl"> 全屏</span>`;
       }
     });
   });
@@ -9523,15 +9672,15 @@
       }
     }, { passive: false });
   }
-  if (vnDialogueBoxEl) {
-    vnDialogueBoxEl.addEventListener("click", (e) => {
-      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle")) return;
-      if (vnState.prefs.boxMode === "below") {
-        stopVnAutoTimer();
-        vnStepForward();
+      if (vnDialogueBoxEl && vnStageFrameEl) {
+        vnDialogueBoxEl.addEventListener("click", (e) => {
+          if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle")) return;
+          if (vnDialogueBoxEl.classList.contains("mode-below")) {
+            stopVnAutoTimer();
+            vnStepForward();
+          }
+        });
       }
-    });
-  }
 
   // Direct drag & resize directly on the dialogue window itself
   if (vnDialogueBoxEl && vnStageFrameEl) {
