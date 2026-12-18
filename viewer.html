@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Lessons in Love v0.61.0 — 小说模式 &amp; 游戏模式</title>
+<title>Lessons in Love v0.61.0 — 阅读模式 &amp; 游戏模式</title>
 <style>
   @font-face {
     font-family: "AmoreizaBold";
@@ -610,14 +610,25 @@
   .rt-ruby rt { font-size: 0.72em; color: var(--accent-hover); font-weight: 400; line-height: 1.2; }
   .en-line .rt-ruby rt { color: #9aa2b4; }
   .rt-lore {
-    border-bottom: 1px dashed rgba(91, 141, 239, 0.78);
-    color: #c7dcff;
+    border-bottom: 1px dashed rgba(244, 114, 182, 0.78);
+    color: #f472b6;
     cursor: help;
     padding: 0 1px;
     border-radius: 2px;
-    transition: background 0.12s;
+    transition: background 0.12s, color 0.12s;
   }
-  .rt-lore:hover { background: rgba(91, 141, 239, 0.18); }
+  .rt-lore:hover {
+    background: rgba(236, 72, 153, 0.18);
+    text-decoration: underline;
+  }
+  .vn-dialogue-window:not(.theme-dark) .rt-lore {
+    color: #cc0066;
+    border-bottom: 1px dashed rgba(204, 0, 102, 0.72);
+  }
+  .vn-dialogue-window:not(.theme-dark) .rt-lore:hover {
+    background: rgba(204, 0, 102, 0.10);
+    text-decoration: underline;
+  }
   .lore-tooltip {
     position: fixed;
     z-index: 9999;
@@ -625,7 +636,7 @@
     padding: 7px 10px;
     border-radius: 7px;
     background: #171b24;
-    border: 1px solid rgba(91, 141, 239, 0.55);
+    border: 1px solid rgba(236, 72, 153, 0.58);
     color: #e6e8ee;
     font-size: 12.5px;
     line-height: 1.5;
@@ -850,38 +861,42 @@
     z-index: 20;
   }
   .vn-top-strip.vn-hidden-ui { display: none; }
+  body.vn-doc-fullscreen .topbar,
+  body.vn-doc-fullscreen .submenu-bar,
+  body.vn-doc-fullscreen .mobile-bottom-nav,
+  body.vn-doc-fullscreen .reader-bottom-bar {
+    display: none !important;
+  }
+  body.vn-doc-fullscreen .game-workspace,
   .game-workspace:fullscreen,
   .game-workspace:-webkit-full-screen,
   .game-workspace.vn-is-fullscreen {
+    position: fixed;
+    inset: 0;
     width: 100vw;
     height: 100dvh;
     background: #000;
+    z-index: 400;
   }
+  body.vn-doc-fullscreen .game-workspace .vn-stage-outer,
   .game-workspace:fullscreen .vn-stage-outer,
   .game-workspace:-webkit-full-screen .vn-stage-outer,
   .game-workspace.vn-is-fullscreen .vn-stage-outer {
     padding: 0;
   }
+  body.vn-doc-fullscreen .game-workspace .vn-stage-frame,
   .game-workspace:fullscreen .vn-stage-frame,
   .game-workspace:-webkit-full-screen .vn-stage-frame,
   .game-workspace.vn-is-fullscreen .vn-stage-frame {
-    width: min(100vw, calc((100dvh - 42px) * 16 / 9));
     border-radius: 0;
     border: none;
   }
-  .game-workspace.vn-layout-below:fullscreen .vn-stage-frame,
-  .game-workspace.vn-layout-below:-webkit-full-screen .vn-stage-frame,
-  .game-workspace.vn-layout-below.vn-is-fullscreen .vn-stage-frame {
-    width: min(100vw, calc((100dvh - 200px) * 16 / 9));
-  }
-  .game-workspace.ui-hidden:fullscreen .vn-stage-frame,
-  .game-workspace.ui-hidden:-webkit-full-screen .vn-stage-frame,
-  .game-workspace.ui-hidden.vn-is-fullscreen .vn-stage-frame {
-    width: min(100vw, calc(100dvh * 16 / 9));
-  }
   .vn-stage-outer {
-    flex: 1;
+    flex: 1 1 0%;
     min-height: 0;
+    width: 100%;
+    height: 0;
+    container-type: size;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -893,7 +908,9 @@
   }
   .vn-stage-frame {
     position: relative;
-    width: min(100%, calc((100dvh - 108px) * 16 / 9));
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    max-width: 100%;
+    max-height: 100%;
     aspect-ratio: 16 / 9;
     background: #000;
     border-radius: 6px;
@@ -905,7 +922,8 @@
     cursor: pointer;
   }
   .game-workspace.vn-layout-below .vn-stage-frame {
-    width: min(100%, calc((100dvh - 260px) * 16 / 9));
+    width: min(100cqw, calc((100cqh - 178px) * 16 / 9));
+    max-height: calc(100cqh - 156px);
   }
   .vn-bg-layer {
     position: absolute;
@@ -929,6 +947,23 @@
     display: none;
   }
   .vn-loading-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+  .vn-skip-indicator {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 26;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(204, 0, 102, 0.72);
+    border-radius: 99px;
+    padding: 4px 13px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #fbcfe8;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    display: none;
+    pointer-events: none;
+  }
+  .vn-skip-indicator.show { display: inline-flex; align-items: center; gap: 6px; }
   .vn-unhide-fab {
     display: none;
     position: fixed;
@@ -1345,6 +1380,207 @@
     border-bottom: 1px solid var(--border);
     line-height: 1.45;
   }
+
+  /* Game Mode Save Slots & Settings Modals (Aligned with screens.rpy) */
+  .modal-card.vn-slots-modal-card { max-width: 840px; width: 96%; }
+  .vn-slots-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .vn-slots-mode-tabs {
+    display: inline-flex;
+    gap: 4px;
+    background: #0a0f1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .vn-slots-mode-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vn-slots-mode-btn.active {
+    background: rgba(204, 0, 102, 0.25);
+    color: #fbcfe8;
+    box-shadow: inset 0 0 0 1px rgba(236, 72, 153, 0.55);
+  }
+  .vn-slot-pages {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .vn-page-btn {
+    min-width: 30px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: #0b0f19;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .vn-page-btn.active {
+    background: rgba(204, 0, 102, 0.28);
+    border-color: #ec4899;
+    color: #fff;
+  }
+  .vn-slot-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .vn-slot-card {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    transition: border-color 0.14s, transform 0.12s, background 0.14s;
+    min-width: 0;
+  }
+  .vn-slot-card:hover {
+    border-color: rgba(236, 72, 153, 0.65);
+    background: #131b2c;
+    transform: translateY(-1px);
+  }
+  .vn-slot-card.empty {
+    opacity: 0.78;
+    border-style: dashed;
+  }
+  .vn-slot-thumb {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    background: #05070c;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .vn-slot-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .vn-slot-badge {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    background: rgba(10, 15, 25, 0.84);
+    border: 1px solid rgba(236, 72, 153, 0.55);
+    color: #fbcfe8;
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  .vn-slot-meta {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .vn-slot-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vn-slot-snip {
+    font-size: 11px;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vn-slot-ops {
+    display: flex;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 2px;
+  }
+  .vn-slot-ops .btn {
+    flex: 1;
+    padding: 3px 4px;
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .modal-card.vn-settings-modal-card { max-width: 720px; width: 96%; }
+  .vn-settings-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .vn-pref-col {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .vn-pref-col-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f472b6;
+    margin-bottom: 2px;
+  }
+  .vn-pref-radio, .vn-pref-check {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--text);
+    cursor: pointer;
+    padding: 2px 0;
+  }
+  .vn-pref-radio input, .vn-pref-check input {
+    accent-color: #cc0066;
+    cursor: pointer;
+  }
+  .vn-settings-sliders {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .vn-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    min-width: 0;
+  }
+  .vn-slider-row > span { white-space: nowrap; flex-shrink: 0; }
+  .vn-slider-row input[type="range"] { flex: 1; min-width: 0; accent-color: #cc0066; }
 
   /* Right Stage + Tabbed Inspector */
   .right-pane {
@@ -2542,6 +2778,11 @@
     .vn-choice-btn { width: 90%; font-size: 13.5px; padding: 8px 14px; }
     .mount-mode-grid { grid-template-columns: 1fr; }
     .modal-card { padding: 14px 15px; max-height: 86dvh; overflow-y: auto; }
+    .vn-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .vn-slot-ops { gap: 3px; }
+    .vn-slot-ops .btn { padding: 3px 2px; font-size: 10px; white-space: nowrap; }
+    .vn-settings-grid { grid-template-columns: 1fr; }
+    .vn-settings-sliders { grid-template-columns: 1fr; }
 
     .mobile-bottom-nav {
       display: flex;
@@ -2584,6 +2825,116 @@
       border-color: rgba(96, 165, 250, 0.35);
     }
   }
+
+  /* Dedicated Mobile Landscape Adaptation (e.g. 844x390 phone rotated horizontally) */
+  @media (max-height: 520px) and (orientation: landscape) {
+    .topbar { height: 34px; padding: 0 8px; }
+    .brand-full { font-size: 13px; }
+    .desktop-only-stage-size, .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
+    .mode-tabs { display: none; }
+    .submenu-left { display: none; }
+    .submenu-right { display: flex !important; width: 100%; justify-content: space-between; gap: 6px; }
+    .submenu-right .menu-dropdown[data-menu="keys"] { display: none !important; }
+    .submenu-right .menu-dropdown { flex: 1; position: static; }
+    .submenu-right .menu-trigger { width: 100%; justify-content: center; padding: 4px 6px; font-size: 11px; }
+    .mobile-bottom-nav {
+      display: flex;
+      padding: 2px 6px calc(2px + env(safe-area-inset-bottom, 0px));
+    }
+    .mb-nav-btn {
+      flex-direction: row;
+      gap: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+    .mb-nav-btn .mb-ico { font-size: 13px; }
+
+    /* Game Mode in Mobile Landscape: compact strip + console-style 16:9 stage overlay */
+    .vn-top-strip { height: 28px; padding: 0 8px; font-size: 11px; }
+    #vnSaveBadge { display: none !important; }
+    .vn-stage-outer { justify-content: center; padding: 2px 6px; gap: 4px; }
+    .vn-stage-frame {
+      width: min(100cqw, calc(100cqh * 16 / 9)) !important;
+      max-height: 100% !important;
+      border-radius: 4px;
+    }
+    .vn-dialogue-window.mode-bottom {
+      height: calc(29cqw * var(--vn-tb-scale)) !important;
+      min-height: 92px;
+      max-height: 52% !important;
+    }
+    .vn-dialogue-window.mode-bottom .vn-namebox {
+      margin-left: 16%;
+      font-size: calc(14px * var(--vn-tb-font));
+      padding: 1px 8px;
+    }
+    .vn-dialogue-window.mode-bottom .vn-say-body {
+      margin-left: 17%;
+      width: 66%;
+      font-size: calc(11.5px * var(--vn-tb-font));
+      line-height: 1.32;
+      padding: 2px 4px 26px;
+    }
+    .vn-dialogue-window.mode-bottom .vn-quick-menu {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      justify-content: center;
+      gap: 3px;
+      padding: 2px 8px;
+      bottom: 2px;
+      scrollbar-width: none;
+    }
+    .vn-dialogue-window.mode-bottom .vn-quick-menu::-webkit-scrollbar { display: none; }
+    .vn-dialogue-window.mode-bottom .vn-quick-btn { font-size: 10px; padding: 1px 5px; white-space: nowrap; flex-shrink: 0; }
+
+    /* Reading Mode in Mobile Landscape: side-by-side script + CG when visuals ON */
+    .workspace { flex-direction: row; min-height: 0; }
+    body.mobile-pane-script .sidebar { display: none !important; }
+    body.mobile-pane-script .center-pane { display: flex !important; flex: 1; order: 1; min-width: 0; }
+    body.mobile-pane-script .mobile-visual-toggle-bar {
+      position: fixed;
+      right: 10px;
+      top: 38px;
+      z-index: 40;
+      padding: 0;
+      background: transparent;
+      border: none;
+      display: flex;
+    }
+    body.mobile-menubar-open.mobile-pane-script .mobile-visual-toggle-bar { top: 76px; }
+    body.mobile-pane-script .right-pane {
+      order: 2;
+      width: 42% !important;
+      max-width: 380px;
+      min-width: 220px !important;
+      max-height: none !important;
+      border-bottom: none;
+      border-left: 1px solid var(--border);
+      padding: 30px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    body.mobile-menubar-open.mobile-pane-script .right-pane { padding-top: 66px; }
+    body.mobile-pane-script .right-pane.mobile-no-visual { display: none !important; }
+    body.mobile-pane-script #cardInspectorShell,
+    body.mobile-pane-script #cardAudio,
+    body.mobile-pane-script #cardInspector { display: none !important; }
+    body.mobile-pane-script #cardVisual .stage-box { height: auto; aspect-ratio: 16 / 9; min-height: 110px; max-height: calc(100dvh - 135px); }
+    body.mobile-pane-dir .center-pane,
+    body.mobile-pane-dir .right-pane { display: none !important; }
+    body.mobile-pane-dir .sidebar { display: flex !important; width: 100% !important; }
+    body.mobile-pane-inspector .sidebar,
+    body.mobile-pane-inspector .center-pane { display: none !important; }
+    body.mobile-pane-inspector .right-pane { display: flex !important; width: 100% !important; flex: 1; overflow-y: auto; }
+
+    .event-header { display: none !important; }
+    .script-scroll { padding: 8px 12px 24px; }
+    .modal-card { max-height: 92dvh; padding: 10px 12px; overflow-y: auto; }
+    .vn-slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .vn-settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .vn-settings-sliders { grid-template-columns: 1fr 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -2598,7 +2949,7 @@
   </div>
 
   <div class="topbar-right">
-    <button class="btn btn-save-pill" id="btnSaveModal" type="button" title="上传游戏存档 (.save / persistent)，按游戏实际变量自动判定分支与解锁状态">💾 存档</button>
+    <button class="btn btn-save-pill" id="btnSaveModal" type="button" title="读取原版 Ren'Py 存档文件 (.save / persistent)，按游戏实际变量自动判定分支与解锁状态">💾 存档文件</button>
     <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 资源</button>
     <input type="file" id="inpLocalDirFallback" webkitdirectory multiple style="display:none;" />
     <button class="btn mobile-only-fs" id="btnToggleFullscreen" title="进入或退出全屏省空间模式">⛶<span class="btn-fs-label"> 全屏</span></button>
@@ -2623,7 +2974,7 @@
 <div class="submenu-bar" id="readerMenuBar">
   <div class="submenu-left">
     <nav class="mode-tabs" aria-label="主模式切换">
-      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 小说模式</button>
+      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 阅读模式</button>
       <button class="mode-tab" id="tabGame" data-mode="game">🎮 游戏模式</button>
       <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
     </nav>
@@ -3013,15 +3364,13 @@
     </div>
     <div class="vn-top-actions" style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
       <button class="btn" id="btnVnFullscreen" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;" title="全屏体验 (快捷键 F)">⛶<span class="vn-top-lbl"> 全屏</span></button>
-      <button class="btn" id="btnVnSyncReader" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;">📖 小说<span class="vn-top-lbl">模式</span></button>
-      <button class="btn" id="btnVnHideUiTop" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap;" title="隐藏全部界面纯享 CG (H)">👁️ 隐藏<span class="vn-top-lbl">界面</span></button>
     </div>
   </div>
 
   <button class="vn-unhide-fab" id="btnVnUnhideUi" type="button">👁️ 显示游戏界面 (H)</button>
 
   <div class="vn-stage-outer" id="vnStageOuter">
-    <div class="vn-stage-frame" id="vnStageFrame" title="左键推进剧情 · 滚轮向上/A回退 · 右键或按 H 隐藏界面">
+    <div class="vn-stage-frame" id="vnStageFrame">
       <div class="vn-bg-layer" id="vnBgColor" style="display:none;"></div>
       <img class="vn-bg-layer" id="vnSceneImg" style="display:none;" alt="vn scene" />
       <video class="vn-bg-layer" id="vnSceneVid" style="display:none;" autoplay loop muted playsinline></video>
@@ -3029,6 +3378,7 @@
       <video class="vn-bg-layer" id="vnShowVid" style="display:none;" autoplay loop muted playsinline></video>
 
       <div class="vn-loading-pill" id="vnLoadingPill">⏳ 资源加载中...</div>
+      <div class="vn-skip-indicator" id="vnSkipIndicator">⏩ 跳过中...</div>
 
       <div class="vn-choice-overlay" id="vnChoiceOverlay"></div>
 
@@ -3051,9 +3401,12 @@
           <button class="vn-quick-btn" data-vn-q="auto" type="button">自动</button>
           <button class="vn-quick-btn" data-vn-q="tracker" type="button">事件追踪</button>
           <button class="vn-quick-btn" data-vn-q="progress" type="button">进度好感</button>
-          <button class="vn-quick-btn" data-vn-q="save_load" type="button">读取存档</button>
+          <button class="vn-quick-btn" data-vn-q="save" type="button">保存</button>
+          <button class="vn-quick-btn" data-vn-q="load" type="button">读取</button>
+          <button class="vn-quick-btn" data-vn-q="qsave" type="button">快存</button>
+          <button class="vn-quick-btn" data-vn-q="qload" type="button">快读</button>
+          <button class="vn-quick-btn" data-vn-q="settings" type="button">设置</button>
           <button class="vn-quick-btn" data-vn-q="prefs" type="button">对话框</button>
-          <button class="vn-quick-btn" data-vn-q="fullscreen" type="button">全屏</button>
           <button class="vn-quick-btn" data-vn-q="hide_ui" type="button">隐藏界面</button>
         </div>
       </div>
@@ -3339,6 +3692,92 @@
   </div>
 </div>
 
+<!-- Multi-Slot Game Save / Load Modal -->
+<div class="modal-backdrop" id="vnSlotsModal">
+  <div class="modal-card vn-slots-modal-card">
+    <div class="vn-slots-toolbar">
+      <div class="vn-slots-mode-tabs">
+        <button class="vn-slots-mode-btn active" id="btnSlotsTabSave" type="button">💾 保存存档</button>
+        <button class="vn-slots-mode-btn" id="btnSlotsTabLoad" type="button">📂 读取存档</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button class="btn" id="btnExportAllVnSaves" type="button" style="font-size:11.5px;">📤 导出全部存档</button>
+        <button class="btn" id="btnImportVnSaves" type="button" style="font-size:11.5px;">📥 导入网页存档</button>
+        <button class="btn" id="btnOpenRawSaveFromSlots" type="button" style="font-size:11.5px;">🎮 读取 .save 文件</button>
+        <input type="file" id="inpImportVnSaves" accept=".json,application/json" style="display:none;" />
+      </div>
+    </div>
+    <div class="vn-slot-pages" id="vnSlotPagesBar"></div>
+    <div class="vn-slot-grid" id="vnSlotGrid"></div>
+    <div class="modal-actions">
+      <span style="font-size:11.5px; color:var(--muted); margin-right:auto;" id="vnSlotsHint">点击空槽位保存当前进度，点击已有槽位可覆盖、导出或读取。</span>
+      <button class="btn primary" id="btnCloseVnSlotsModal" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Authentic In-Game Preferences Modal (screens.rpy) -->
+<div class="modal-backdrop" id="vnSettingsModal">
+  <div class="modal-card vn-settings-modal-card">
+    <h3 class="modal-title">⚙️ 游戏设置</h3>
+    <div class="vn-settings-grid">
+      <div class="vn-pref-col">
+        <div class="vn-pref-col-title">显示</div>
+        <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="window" id="radVnDispWindow" /> 窗口模式</label>
+        <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="fullscreen" id="radVnDispFull" /> 全屏模式</label>
+      </div>
+      <div class="vn-pref-col">
+        <div class="vn-pref-col-title">回退侧边</div>
+        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="disable" /> 禁用</label>
+        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="left" /> 点击画面左侧</label>
+        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="right" /> 点击画面右侧</label>
+      </div>
+      <div class="vn-pref-col">
+        <div class="vn-pref-col-title">跳过</div>
+        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipUnseen" /> 未读文本</label>
+        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipAfterChoices" /> 选项后继续</label>
+        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipTransitions" /> 跳过转场效果</label>
+      </div>
+    </div>
+    <div class="vn-settings-sliders">
+      <div class="vn-pref-col">
+        <div class="vn-pref-col-title">文字与自动前进</div>
+        <div class="vn-slider-row">
+          <span style="min-width:62px; color:var(--muted);">文字速度</span>
+          <input type="range" id="rngVnTextSpeed" min="15" max="100" step="5" value="100" />
+          <span class="mono" id="lblVnTextSpeed" style="min-width:52px; text-align:right;">即时</span>
+        </div>
+        <div class="vn-slider-row">
+          <span style="min-width:62px; color:var(--muted);">自动等待</span>
+          <input type="range" id="rngVnAutoTime" min="0.5" max="8.0" step="0.1" value="2.6" />
+          <span class="mono" id="lblVnAutoTime" style="min-width:52px; text-align:right;">2.6s</span>
+        </div>
+      </div>
+      <div class="vn-pref-col">
+        <div class="vn-pref-col-title">音频音量</div>
+        <div class="vn-slider-row">
+          <span style="min-width:62px; color:var(--muted);">音乐音量</span>
+          <input type="range" id="rngVnMusicVol" min="0" max="1" step="0.01" value="0.15" />
+          <span class="mono" id="lblVnMusicVol" style="min-width:42px; text-align:right;">15%</span>
+        </div>
+        <div class="vn-slider-row">
+          <span style="min-width:62px; color:var(--muted);">音效音量</span>
+          <input type="range" id="rngVnSfxVol" min="0" max="1" step="0.01" value="0.15" />
+          <span class="mono" id="lblVnSfxVol" style="min-width:42px; text-align:right;">15%</span>
+          <button class="btn" id="btnVnTestSfx" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap; flex-shrink:0;">测试</button>
+        </div>
+        <label class="vn-pref-check" style="margin-top:2px;"><input type="checkbox" id="chkVnMuteAll" /> 全部静音</label>
+      </div>
+    </div>
+    <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5;">
+      提示：游戏模式中按住 <span class="mono">Ctrl</span> 键可快进；默认开启「不跳过选项」且「不跳过未读剧情」，可在此按原版设置调整。
+    </div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn primary" id="btnCloseVnSettingsModal" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="cacheManageModal">
   <div class="modal-card" style="max-width: 520px;">
     <h3 class="modal-title">📦 浏览器离线缓存管理</h3>
@@ -3381,14 +3820,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261218c"></script>
-<script src="./viewer_data/music_catalog.js?v=20261218c"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261218c"></script>
-<script src="./viewer_data/game_defaults.js?v=20261218c"></script>
-<script src="./renpy_save_engine.js?v=20261218c"></script>
+<script src="./viewer_data/catalog.js?v=20261218d"></script>
+<script src="./viewer_data/music_catalog.js?v=20261218d"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261218d"></script>
+<script src="./viewer_data/game_defaults.js?v=20261218d"></script>
+<script src="./renpy_save_engine.js?v=20261218d"></script>
 <script>
 (function () {
-  const DATA_REV = "20261218c";
+  const DATA_REV = "20261218d";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -3577,6 +4016,10 @@
     document.getElementById("mrRngVolume").value = state.volume;
     document.getElementById("volPctLabel").textContent = pct;
     document.getElementById("mrVolPctLabel").textContent = pct;
+    const vnM = document.getElementById("rngVnMusicVol");
+    const vnML = document.getElementById("lblVnMusicVol");
+    if (vnM) vnM.value = state.volume;
+    if (vnML) vnML.textContent = pct;
     if (persist) saveUserSettings();
   }
   function setSfxVolume(v, persist = true) {
@@ -3585,6 +4028,10 @@
     const pct = Math.round(state.sfxVolume * 100) + "%";
     document.getElementById("rngSfxVolume").value = state.sfxVolume;
     document.getElementById("sfxVolPctLabel").textContent = pct;
+    const vnS = document.getElementById("rngVnSfxVol");
+    const vnSL = document.getElementById("lblVnSfxVol");
+    if (vnS) vnS.value = state.sfxVolume;
+    if (vnSL) vnSL.textContent = pct;
     if (persist) saveUserSettings();
   }
 
@@ -4602,7 +5049,13 @@
   }
 
   function isMobileViewport() {
-    return window.innerWidth <= 860;
+    return window.innerWidth <= 860 || (window.innerHeight <= 520 && window.innerWidth <= 960);
+  }
+  function isMobilePortrait() {
+    return window.innerWidth <= 860 && window.innerHeight > window.innerWidth;
+  }
+  function isMobileLandscape() {
+    return window.innerHeight <= 520 && window.innerWidth > window.innerHeight;
   }
 
   let activeMobilePortal = null;
@@ -4659,6 +5112,7 @@
   function switchAppMode(mode, opts = {}) {
     closeAllMenuPopovers();
     preloadGen++;
+    const prevMode = state.appMode;
     if (opts.recordHistory !== false && !state.isHistoryNav) {
       syncCurrentHistoryPosition();
     }
@@ -4675,7 +5129,8 @@
     updateLayoutVisibility();
 
     if (mode === "music") {
-      if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
+      if (typeof stopVnAllPlayback === "function") stopVnAllPlayback();
+      else if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
       bgmPlayer.pause();
       stopSfx(0);
     } else if (mode === "game") {
@@ -4685,9 +5140,30 @@
         startGameModeFromCurrent(Boolean(opts.keepVnPosition));
       }
     } else {
-      if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
+      const targetNi = (prevMode === "game" && typeof vnState !== "undefined") ? vnState.ni : -1;
+      if (typeof stopVnAllPlayback === "function") stopVnAllPlayback();
+      else if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
+      if (prevMode === "game" && typeof toggleVnFullscreen === "function") {
+        toggleVnFullscreen(false);
+      }
       mrPlayer.pause();
       document.getElementById("mrPlayPause").textContent = "▶ 播放";
+      if (prevMode === "game" && targetNi >= 0 && state.bundleData && state.bundleData.events[state.evIdx]) {
+        const curEv = state.bundleData.events[state.evIdx];
+        expandAncestorBranchesForNode(curEv, targetNi);
+        renderCurrentEvent();
+        cancelSuppressScrollSync();
+        suppressScrollSync = true;
+        suppressScrollTimer = setTimeout(() => {
+          suppressScrollSync = false;
+          suppressScrollTimer = null;
+        }, 240);
+        activateNode(targetNi, "init");
+        requestAnimationFrame(() => {
+          const row = scriptScroll.querySelector(`.node-row[data-ni="${targetNi}"]`);
+          if (row) scrollRowToAnchor(row, true);
+        });
+      }
       if (state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
         tryPlayBgm();
       }
@@ -4889,7 +5365,8 @@
     const toggleZenBtn = document.getElementById("btnToggleZen");
     const rbbEl = document.getElementById("readerBottomBar");
 
-    if (menuBar) menuBar.classList.toggle("hidden", (isReader && (state.menuBarCollapsed || isZen)) || (!isReader && isMobileViewport()));
+    if (menuBar) menuBar.classList.toggle("hidden", (isReader && ((isMobileViewport() && state.menuBarCollapsed) || isZen)) || (!isReader && isMobileViewport()));
+    document.body.classList.toggle("mobile-menubar-open", Boolean(isReader && !state.menuBarCollapsed && !isZen && isMobileViewport()));
     if (rbbEl) rbbEl.classList.toggle("hidden", !isReader || isZen);
     if (toggleBtn) {
       toggleBtn.style.display = "none";
@@ -7828,10 +8305,17 @@
   function canHoverDevice() {
     return typeof window.matchMedia === "function" && window.matchMedia("(hover: hover)").matches;
   }
+  function formatLoreHtml(raw) {
+    let s = escHtml(String(raw || ""));
+    s = s.replace(/_b\b/g, "<strong>").replace(/_\/b\b/g, "</strong>");
+    s = s.replace(/_i\b/g, "<em>").replace(/_\/i\b/g, "</em>");
+    s = s.replace(/_u\b/g, "<u>").replace(/_\/u\b/g, "</u>");
+    return s;
+  }
   function positionLoreTooltip(el) {
     if (!loreTooltip || !el || !el.dataset.lore) return;
     activeLoreTrigger = el;
-    loreTooltip.textContent = el.dataset.lore;
+    loreTooltip.innerHTML = formatLoreHtml(el.dataset.lore);
     loreTooltip.classList.add("show");
     const r = el.getBoundingClientRect();
     const tipR = loreTooltip.getBoundingClientRect();
@@ -7842,22 +8326,22 @@
     loreTooltip.style.top = `${Math.round(top)}px`;
     loreTooltip.style.left = `${Math.round(left)}px`;
   }
-  scriptScroll.addEventListener("mouseover", (e) => {
+  document.addEventListener("mouseover", (e) => {
     if (!canHoverDevice()) return;
-    const loreEl = e.target.closest(".rt-lore");
+    const loreEl = e.target && e.target.closest ? e.target.closest(".rt-lore") : null;
     if (loreEl) positionLoreTooltip(loreEl);
   });
-  scriptScroll.addEventListener("mouseout", (e) => {
+  document.addEventListener("mouseout", (e) => {
     if (!canHoverDevice()) return;
-    const loreEl = e.target.closest(".rt-lore");
+    const loreEl = e.target && e.target.closest ? e.target.closest(".rt-lore") : null;
     if (!loreEl) return;
     const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest(".rt-lore") : null;
     if (rel !== loreEl) hideLoreTooltip();
   });
-  scriptScroll.addEventListener("click", (e) => {
-    const loreEl = e.target.closest(".rt-lore");
+  document.addEventListener("click", (e) => {
+    const loreEl = e.target && e.target.closest ? e.target.closest(".rt-lore") : null;
     if (!loreEl) {
-      if (loreTooltip && loreTooltip.classList.contains("show")) hideLoreTooltip();
+      if (!e.target.closest("#loreTooltip")) hideLoreTooltip();
       return;
     }
     if (!canHoverDevice()) {
@@ -7867,11 +8351,6 @@
       } else {
         positionLoreTooltip(loreEl);
       }
-    }
-  });
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".rt-lore") && !e.target.closest("#loreTooltip")) {
-      hideLoreTooltip();
     }
   });
 
@@ -7943,10 +8422,16 @@
       const lmm = document.getElementById("localMountModal");
       const svm = document.getElementById("saveUploadModal");
       const vsm = document.getElementById("vnSubModal");
+      const vsl = document.getElementById("vnSlotsModal");
+      const vst = document.getElementById("vnSettingsModal");
       const cmm = document.getElementById("cacheManageModal");
       const mms = document.getElementById("mobileMenuSheet");
       if (cmm && cmm.classList.contains("open")) {
         closeCacheManageModal();
+      } else if (vsl && vsl.classList.contains("open")) {
+        vsl.classList.remove("open");
+      } else if (vst && vst.classList.contains("open")) {
+        vst.classList.remove("open");
       } else if (svm && svm.classList.contains("open")) {
         closeSaveUploadModal();
       } else if (vsm && vsm.classList.contains("open")) {
@@ -7957,6 +8442,8 @@
         closeAllMenuPopovers();
       } else if (isStageLightboxOpen()) {
         closeStageLightbox();
+      } else if (state.appMode === "game" && document.body.classList.contains("vn-doc-fullscreen")) {
+        toggleVnFullscreen(false);
       } else if (state.fullscreenMode) {
         toggleFullscreenMode(false);
       } else if (state.zenMode) {
@@ -8917,7 +9404,13 @@
   bgmPlayer.addEventListener("pause", syncRbbStatus);
 
   // ==================== Mode 2: Ren'Py Game Mode ====================
+  const VN_GAME_PREFS_KEY = "lil_vn_game_prefs_v1";
+  const VN_SLOTS_KEY = "lil_vn_save_slots_v1";
+  const VN_SEEN_KEY = "lil_vn_seen_v1";
+  const VN_SLOT_PAGES = ["A", "Q", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
   const vnState = {
+    evKey: "",
     ni: -1,
     env: {},
     history: [],
@@ -8925,8 +9418,27 @@
     skipStack: new Set(),
     autoTimer: null,
     skipTimer: null,
+    ctrlSkipTimer: null,
+    ctrlSkipping: false,
+    typeTimer: null,
+    typeTextNodes: null,
+    typeActive: false,
     uiHidden: false,
     renderSeq: 0,
+    slotsModalMode: "save", // "save" | "load"
+    slotsPage: "1",
+    slots: {},
+    seenByEvent: {},
+    seenSaveTimer: null,
+    gamePrefs: {
+      rollbackSide: "disable", // "disable" | "left" | "right"
+      skipUnseen: false,
+      skipAfterChoices: false,
+      skipTransitions: false,
+      textSpeed: 100, // 100 = instant
+      autoTimeSec: 2.6,
+      muteAll: false,
+    },
     prefs: {
       boxMode: "bottom", // "bottom" | "below" | "floating"
       widthPct: 100,
@@ -8938,6 +9450,10 @@
       floatY: null,
       customW: null,
       customH: null,
+      floatXRatio: null,
+      floatYRatio: null,
+      customWRatio: null,
+      customHRatio: null,
     },
   };
 
@@ -8955,12 +9471,78 @@
         if (typeof raw.floatY === "number") vnState.prefs.floatY = raw.floatY;
         if (typeof raw.customW === "number" && raw.customW >= 220) vnState.prefs.customW = raw.customW;
         if (typeof raw.customH === "number" && raw.customH >= 100) vnState.prefs.customH = raw.customH;
+        if (typeof raw.floatXRatio === "number") vnState.prefs.floatXRatio = Math.max(0, Math.min(1, raw.floatXRatio));
+        if (typeof raw.floatYRatio === "number") vnState.prefs.floatYRatio = Math.max(0, Math.min(1, raw.floatYRatio));
+        if (typeof raw.customWRatio === "number") vnState.prefs.customWRatio = Math.max(0.2, Math.min(1, raw.customWRatio));
+        if (typeof raw.customHRatio === "number") vnState.prefs.customHRatio = Math.max(0.15, Math.min(0.9, raw.customHRatio));
       }
     } catch (_) {}
   }
 
   function saveVnPrefs() {
     try { localStorage.setItem(VN_PREFS_STORAGE_KEY, JSON.stringify(vnState.prefs)); } catch (_) {}
+  }
+
+  function loadVnGamePrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VN_GAME_PREFS_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (["disable", "left", "right"].includes(raw.rollbackSide)) vnState.gamePrefs.rollbackSide = raw.rollbackSide;
+        if (typeof raw.skipUnseen === "boolean") vnState.gamePrefs.skipUnseen = raw.skipUnseen;
+        if (typeof raw.skipAfterChoices === "boolean") vnState.gamePrefs.skipAfterChoices = raw.skipAfterChoices;
+        if (typeof raw.skipTransitions === "boolean") vnState.gamePrefs.skipTransitions = raw.skipTransitions;
+        if (typeof raw.textSpeed === "number") vnState.gamePrefs.textSpeed = Math.max(15, Math.min(100, raw.textSpeed));
+        if (typeof raw.autoTimeSec === "number") vnState.gamePrefs.autoTimeSec = Math.max(0.5, Math.min(8.0, raw.autoTimeSec));
+        if (typeof raw.muteAll === "boolean") vnState.gamePrefs.muteAll = raw.muteAll;
+      }
+    } catch (_) {}
+  }
+
+  function saveVnGamePrefs() {
+    try { localStorage.setItem(VN_GAME_PREFS_KEY, JSON.stringify(vnState.gamePrefs)); } catch (_) {}
+  }
+
+  function applyVnGamePrefsToDom() {
+    const gp = vnState.gamePrefs;
+    bgmPlayer.muted = Boolean(gp.muteAll);
+    sfxPlayer.muted = Boolean(gp.muteAll);
+    mrPlayer.muted = Boolean(gp.muteAll);
+
+    const isFs = Boolean(document.body.classList.contains("vn-doc-fullscreen") || document.fullscreenElement || document.webkitFullscreenElement);
+    const rw = document.getElementById("radVnDispWindow");
+    const rf = document.getElementById("radVnDispFull");
+    if (rw) rw.checked = !isFs;
+    if (rf) rf.checked = isFs;
+    document.querySelectorAll('input[name="vnPrefRollback"]').forEach((r) => {
+      r.checked = r.value === gp.rollbackSide;
+    });
+    const cu = document.getElementById("chkVnSkipUnseen");
+    const cc = document.getElementById("chkVnSkipAfterChoices");
+    const ct = document.getElementById("chkVnSkipTransitions");
+    const cm = document.getElementById("chkVnMuteAll");
+    if (cu) cu.checked = Boolean(gp.skipUnseen);
+    if (cc) cc.checked = Boolean(gp.skipAfterChoices);
+    if (ct) ct.checked = Boolean(gp.skipTransitions);
+    if (cm) cm.checked = Boolean(gp.muteAll);
+
+    const rs = document.getElementById("rngVnTextSpeed");
+    const ls = document.getElementById("lblVnTextSpeed");
+    if (rs) rs.value = gp.textSpeed;
+    if (ls) ls.textContent = gp.textSpeed >= 100 ? "即时" : `${gp.textSpeed} 字/秒`;
+
+    const ra = document.getElementById("rngVnAutoTime");
+    const la = document.getElementById("lblVnAutoTime");
+    if (ra) ra.value = gp.autoTimeSec.toFixed(1);
+    if (la) la.textContent = `${gp.autoTimeSec.toFixed(1)}s`;
+
+    const rm = document.getElementById("rngVnMusicVol");
+    const lm = document.getElementById("lblVnMusicVol");
+    const rx = document.getElementById("rngVnSfxVol");
+    const lx = document.getElementById("lblVnSfxVol");
+    if (rm) rm.value = state.volume;
+    if (lm) lm.textContent = Math.round(state.volume * 100) + "%";
+    if (rx) rx.value = state.sfxVolume;
+    if (lx) lx.textContent = Math.round(state.sfxVolume * 100) + "%";
   }
 
   function applyVnPrefsToDom() {
@@ -8971,7 +9553,7 @@
     const ws = document.getElementById("gameWorkspace");
     if (!box || !frame || !outer || !ws) return;
 
-    const effectiveMode = (isMobileViewport() && p.boxMode === "bottom") ? "below" : p.boxMode;
+    const effectiveMode = (isMobilePortrait() && p.boxMode === "bottom") ? "below" : p.boxMode;
 
     box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
     box.classList.add("mode-" + effectiveMode);
@@ -8985,17 +9567,38 @@
       box.style.bottom = "";
       box.style.transform = "";
       box.style.height = "";
-      box.style.width = isMobileViewport()
+      box.style.width = isMobilePortrait()
         ? ""
         : `min(${p.widthPct}%, ${frame.clientWidth ? Math.round(frame.clientWidth * p.widthPct / 100) + "px" : "960px"})`;
     } else {
       if (box.parentElement !== frame) frame.appendChild(box);
       if (effectiveMode === "floating") {
-        box.style.width = p.customW ? (p.customW + "px") : (Math.min(p.widthPct, 88) + "%");
-        box.style.height = p.customH ? (p.customH + "px") : "";
-        if (p.floatX !== null && p.floatY !== null) {
-          box.style.left = p.floatX + "px";
-          box.style.top = p.floatY + "px";
+        const fw = frame.clientWidth || 0;
+        const fh = frame.clientHeight || 0;
+        let targetW = null;
+        let targetH = null;
+        if (fw > 40 && p.customWRatio !== null) {
+          targetW = Math.round(Math.max(Math.min(240, fw - 8), Math.min(fw - 8, p.customWRatio * fw)));
+        } else if (p.customW) {
+          targetW = fw > 40 ? Math.round(Math.max(Math.min(240, fw - 8), Math.min(fw - 8, p.customW))) : p.customW;
+        }
+        if (fh > 40 && p.customHRatio !== null) {
+          targetH = Math.round(Math.max(Math.min(105, fh - 8), Math.min(fh - 8, p.customHRatio * fh)));
+        } else if (p.customH) {
+          targetH = fh > 40 ? Math.round(Math.max(Math.min(105, fh - 8), Math.min(fh - 8, p.customH))) : p.customH;
+        }
+        box.style.width = targetW ? (targetW + "px") : (Math.min(p.widthPct, 88) + "%");
+        box.style.height = targetH ? (targetH + "px") : "";
+
+        if (fw > 40 && fh > 40 && (p.floatXRatio !== null || (p.floatX !== null && p.floatY !== null))) {
+          const bw = targetW || box.offsetWidth || Math.round(fw * 0.72);
+          const bh = targetH || box.offsetHeight || Math.round(fh * 0.25);
+          const rawX = p.floatXRatio !== null ? p.floatXRatio * fw : p.floatX;
+          const rawY = p.floatYRatio !== null ? p.floatYRatio * fh : p.floatY;
+          const clampedX = Math.round(Math.max(4, Math.min(Math.max(4, fw - bw - 4), rawX)));
+          const clampedY = Math.round(Math.max(4, Math.min(Math.max(4, fh - bh - 4), rawY)));
+          box.style.left = clampedX + "px";
+          box.style.top = clampedY + "px";
           box.style.bottom = "auto";
           box.style.transform = "none";
         } else {
@@ -9035,10 +9638,85 @@
     }
   }
 
+  function stopVnTypewriter(finishText = true) {
+    if (vnState.typeTimer) {
+      clearInterval(vnState.typeTimer);
+      vnState.typeTimer = null;
+    }
+    if (finishText && Array.isArray(vnState.typeTextNodes)) {
+      for (const item of vnState.typeTextNodes) {
+        if (item.node.nodeValue !== item.full) item.node.nodeValue = item.full;
+      }
+    }
+    vnState.typeTextNodes = null;
+    vnState.typeActive = false;
+  }
+
+  function stopVnSkipMode(toastMsg = "") {
+    if (vnState.skipTimer) {
+      clearInterval(vnState.skipTimer);
+      vnState.skipTimer = null;
+    }
+    if (vnState.ctrlSkipTimer) {
+      clearInterval(vnState.ctrlSkipTimer);
+      vnState.ctrlSkipTimer = null;
+    }
+    vnState.ctrlSkipping = false;
+    const ind = document.getElementById("vnSkipIndicator");
+    if (ind) ind.classList.remove("show");
+    document.querySelectorAll('.vn-quick-btn[data-vn-q="skip"]').forEach((b) => b.classList.remove("active"));
+    if (toastMsg) showToast(toastMsg);
+  }
+
   function stopVnAutoTimer() {
     if (vnState.autoTimer) { clearInterval(vnState.autoTimer); vnState.autoTimer = null; }
-    if (vnState.skipTimer) { clearInterval(vnState.skipTimer); vnState.skipTimer = null; }
-    document.querySelectorAll('.vn-quick-btn[data-vn-q="auto"], .vn-quick-btn[data-vn-q="skip"]').forEach((b) => b.classList.remove("active"));
+    stopVnSkipMode();
+    document.querySelectorAll('.vn-quick-btn[data-vn-q="auto"]').forEach((b) => b.classList.remove("active"));
+  }
+
+  function stopVnAllPlayback() {
+    stopVnAutoTimer();
+    stopVnTypewriter(true);
+    hideLoreTooltip();
+  }
+
+  function loadVnSeen() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VN_SEEN_KEY) || "null");
+      if (raw && typeof raw === "object") vnState.seenByEvent = raw;
+    } catch (_) { vnState.seenByEvent = {}; }
+  }
+  function scheduleSaveVnSeen() {
+    if (vnState.seenSaveTimer) clearTimeout(vnState.seenSaveTimer);
+    vnState.seenSaveTimer = setTimeout(() => {
+      vnState.seenSaveTimer = null;
+      try { localStorage.setItem(VN_SEEN_KEY, JSON.stringify(vnState.seenByEvent)); } catch (_) {}
+    }, 500);
+  }
+  function markVnNodeSeen(ev, ni) {
+    if (!ev || ni < 0 || !state.bundleId) return;
+    const key = `${state.bundleId}:${ev.idx}`;
+    let arr = vnState.seenByEvent[key];
+    if (!Array.isArray(arr)) {
+      arr = [];
+      vnState.seenByEvent[key] = arr;
+    }
+    if (!arr.includes(ni)) {
+      arr.push(ni);
+      if (arr.length > 900) arr.shift();
+      scheduleSaveVnSeen();
+    }
+  }
+  function isVnNodeSeen(ev, ni) {
+    if (!ev || ni < 0 || !state.bundleId) return false;
+    const key = `${state.bundleId}:${ev.idx}`;
+    const arr = vnState.seenByEvent[key];
+    if (Array.isArray(arr) && arr.includes(ni)) return true;
+    const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels)
+      ? new Set(state.loadedPersistent.seenLabels)
+      : null;
+    if (seenSet && ev.rl && seenSet.has(ev.rl)) return true;
+    return false;
   }
 
   function toggleVnHideUi(force) {
@@ -9250,15 +9928,62 @@
     overlay.classList.add("show");
   }
 
-  function vnRenderNode(ni) {
+  function startVnTypewriter(sb) {
+    stopVnTypewriter(false);
+    if (!sb || vnState.gamePrefs.textSpeed >= 100 || vnState.skipTimer || vnState.ctrlSkipping) return;
+    const walker = document.createTreeWalker(sb, NodeFilter.SHOW_TEXT);
+    const items = [];
+    let cur = walker.nextNode();
+    let totalChars = 0;
+    while (cur) {
+      const full = cur.nodeValue || "";
+      if (full.length > 0) {
+        items.push({ node: cur, full, len: full.length });
+        totalChars += full.length;
+        cur.nodeValue = "";
+      }
+      cur = walker.nextNode();
+    }
+    if (!totalChars) return;
+    vnState.typeTextNodes = items;
+    vnState.typeActive = true;
+    const cps = Math.max(12, vnState.gamePrefs.textSpeed * 1.4);
+    const startTs = performance.now();
+    vnState.typeTimer = setInterval(() => {
+      const elapsed = (performance.now() - startTs) / 1000;
+      let budget = Math.floor(elapsed * cps);
+      if (budget >= totalChars) {
+        stopVnTypewriter(true);
+        return;
+      }
+      for (const it of items) {
+        if (budget <= 0) {
+          it.node.nodeValue = "";
+        } else if (budget >= it.len) {
+          it.node.nodeValue = it.full;
+          budget -= it.len;
+        } else {
+          it.node.nodeValue = it.full.slice(0, budget);
+          budget = 0;
+        }
+      }
+    }, 24);
+  }
+
+  function vnRenderNode(ni, opts = {}) {
     const ev = state.bundleData && state.bundleData.events[state.evIdx];
     if (!ev || !ev.nodes) return;
+    hideLoreTooltip();
+    stopVnTypewriter(false);
     const overlay = document.getElementById("vnChoiceOverlay");
     if (overlay) overlay.classList.remove("show");
 
     const n = ev.nodes[ni];
     if (!n) return;
     vnState.ni = ni;
+    vnState.evKey = `${state.bundleId}:${state.evIdx}`;
+    state.activeNodeIdx = ni;
+    if (typeof scheduleSaveProgress === "function") scheduleSaveProgress();
 
     // Sync top strip metadata
     const titleDisp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : ev.en;
@@ -9276,6 +10001,7 @@
 
     const sb = document.getElementById("vnSayBody");
     if (n.k === "say") {
+      markVnNodeSeen(ev, ni);
       const sp = getVnSpeakerStyle(n);
       applyVnSpeakerNameStyle(n);
       const zh = n.zh || n.en;
@@ -9287,6 +10013,9 @@
         sb.innerHTML = `<div>${formatRenpyText(n.en)}</div>`;
       }
       sb.scrollTop = 0;
+      if (!opts.instant && !vnState.skipTimer && !vnState.ctrlSkipping) {
+        startVnTypewriter(sb);
+      }
 
       // Record history if new
       const lastH = vnState.history[vnState.history.length - 1];
@@ -9297,7 +10026,11 @@
     }
   }
 
-  function vnStepForward() {
+  function vnStepForward(stepOpts = {}) {
+    if (vnState.typeActive) {
+      stopVnTypewriter(true);
+      if (!stepOpts.isSkipping) return;
+    }
     const ev = state.bundleData && state.bundleData.events[state.evIdx];
     if (!ev || !ev.nodes || !ev.nodes.length) return;
     if (ev.xr) {
@@ -9307,6 +10040,7 @@
     const overlay = document.getElementById("vnChoiceOverlay");
     if (overlay && overlay.classList.contains("show")) return;
 
+    const isSkipping = Boolean(stepOpts.isSkipping || vnState.skipTimer || vnState.ctrlSkipping);
     const nodes = ev.nodes;
     let i = vnState.ni + 1;
     const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
@@ -9323,7 +10057,6 @@
       }
 
       if (n.k === "branch_open") {
-        // Collect consecutive if / elif / else chain at same depth
         const baseDp = n.dp || 0;
         const chain = [];
         let cursor = i;
@@ -9338,7 +10071,6 @@
         }
         const chainEnd = chain[chain.length - 1].endIdx;
 
-        // Evaluate chain using Save Engine!
         let pickedBranch = null;
         let allEvaluated = Boolean(SAVE_ENGINE);
         if (SAVE_ENGINE) {
@@ -9369,7 +10101,8 @@
           continue;
         }
 
-        // Fallback: ask user which branch to enter when an unresolvable condition exists
+        const wasBtnSkipping = Boolean(vnState.skipTimer);
+        stopVnAutoTimer();
         const branchChoices = chain.map((br) => ({
           label: `${(br.node.bw || "if").toUpperCase()}: ${br.node.c || "else"} (${br.endIdx - br.idx - 1} 行)`,
           br,
@@ -9382,6 +10115,9 @@
           }
           vnState.ni = picked.br ? picked.br.idx : chainEnd - 1;
           vnStepForward();
+          if (wasBtnSkipping && vnState.gamePrefs.skipAfterChoices) {
+            startVnButtonSkip();
+          }
         });
         return;
       }
@@ -9413,6 +10149,8 @@
           }
         }
         if (choiceItems.length) {
+          const wasBtnSkipping = Boolean(vnState.skipTimer);
+          stopVnAutoTimer();
           showVnChoicePrompt("请选择对话分支：", choiceItems, (picked) => {
             for (const item of choiceItems) {
               if (item !== picked) markRangeSkipped(item.idx, item.endIdx);
@@ -9420,15 +10158,22 @@
             vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
             vnState.ni = picked.idx;
             vnStepForward();
+            if (wasBtnSkipping && vnState.gamePrefs.skipAfterChoices) {
+              startVnButtonSkip();
+            }
           });
           return;
         }
       }
 
       if (n.k === "say") {
+        const seen = isVnNodeSeen(ev, i);
         vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
         if (vnState.rollbackStack.length > 150) vnState.rollbackStack.shift();
-        vnRenderNode(i);
+        vnRenderNode(i, { instant: isSkipping });
+        if (isSkipping && !vnState.gamePrefs.skipUnseen && !seen) {
+          stopVnSkipMode("已到达未读剧情，自动停止跳过");
+        }
         return;
       }
 
@@ -9449,7 +10194,7 @@
       showVnChoicePrompt("🎉 本事件已播放完毕", [
         { label: `▶ 继续下一事件：[${String(nxt.idx).padStart(3, "0")}] ${nxtTitle}`, act: "next", cls: "cond-hit" },
         { label: "↺ 重播本事件", act: "replay", cls: "" },
-        { label: "📖 切回小说模式", act: "reader", cls: "" },
+        { label: "📖 切回阅读模式", act: "reader", cls: "" },
       ], (picked) => {
         if (picked.act === "next") {
           selectEvent(state.evIdx + 1, { switchMobileToScript: false });
@@ -9464,7 +10209,9 @@
   }
 
   function vnRollback() {
+    hideLoreTooltip();
     stopVnAutoTimer();
+    stopVnTypewriter(false);
     const overlay = document.getElementById("vnChoiceOverlay");
     if (overlay && overlay.classList.contains("show")) {
       overlay.classList.remove("show");
@@ -9476,35 +10223,96 @@
     }
     vnState.env = prev.env;
     vnState.skipStack = prev.skipped;
-    vnRenderNode(prev.ni);
+    vnRenderNode(prev.ni, { instant: true });
+  }
+
+  function findNearestSayNodeIdx(ev, targetIdx) {
+    const nodes = ev && ev.nodes ? ev.nodes : [];
+    if (!nodes.length) return -1;
+    const clamped = Math.max(0, Math.min(nodes.length - 1, targetIdx));
+    if (nodes[clamped] && nodes[clamped].k === "say") return clamped;
+    for (let i = clamped; i < nodes.length; i++) {
+      if (nodes[i] && nodes[i].k === "say") return i;
+    }
+    for (let i = clamped - 1; i >= 0; i--) {
+      if (nodes[i] && nodes[i].k === "say") return i;
+    }
+    return -1;
+  }
+
+  function replaySafeEnvUpTo(ev, chosenNi, env) {
+    if (!SAVE_ENGINE || !ev || !ev.nodes || chosenNi <= 0) return;
+    const nodes = ev.nodes;
+    const targetDp = nodes[chosenNi] ? (nodes[chosenNi].dp || 0) : 0;
+    const activeHeaders = new Set();
+    let needDp = targetDp;
+    for (let i = chosenNi - 1; i >= 0 && needDp > 0; i--) {
+      const nd = nodes[i];
+      if (nd.k === "sublabel") break;
+      const d = nd.dp || 0;
+      if ((nd.k === "branch_open" || nd.k === "choice") && d < needDp) {
+        activeHeaders.add(i);
+        needDp = d;
+      }
+    }
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels) ? new Set(state.loadedPersistent.seenLabels) : null;
+    const stack = [];
+    for (let i = 0; i < chosenNi; i++) {
+      const nd = nodes[i];
+      const dp = nd.dp || 0;
+      if (nd.k === "sublabel") { stack.length = 0; continue; }
+      while (stack.length && stack[stack.length - 1].dp >= dp) stack.pop();
+      if (nd.k === "branch_open" || nd.k === "choice") {
+        stack.push({ ni: i, dp });
+        continue;
+      }
+      if (nd.k === "var_change") {
+        const insideActive = dp === 0 || stack.every((st) => activeHeaders.has(st.ni));
+        if (insideActive) SAVE_ENGINE.applyVarMutation(nd, env, persVars, seenSet);
+      }
+    }
   }
 
   function startGameModeFromCurrent(keepPosition = false) {
-    stopVnAutoTimer();
+    stopVnAllPlayback();
     loadVnPrefs();
+    loadVnGamePrefs();
     applyVnPrefsToDom();
+    applyVnGamePrefsToDom();
     toggleVnHideUi(false);
     updateSaveUi();
 
     const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
     if (!ev) return;
+    const evKey = `${state.bundleId}:${state.evIdx}`;
+    const targetSay = findNearestSayNodeIdx(ev, Math.max(0, state.activeNodeIdx));
 
-    if (!keepPosition) {
-      vnState.ni = -1;
-      vnState.env = getEffectiveSaveStore();
-      vnState.history = [];
-      vnState.rollbackStack = [];
-      vnState.skipStack = new Set();
-      if (state.activeNodeIdx > 0 && ev.nodes[state.activeNodeIdx] && ev.nodes[state.activeNodeIdx].k === "say") {
-        // Pre-apply assignments up to activeNodeIdx then show active node
-        vnState.ni = state.activeNodeIdx;
-        vnRenderNode(state.activeNodeIdx);
-        return;
-      }
-      vnStepForward();
-    } else if (vnState.ni >= 0) {
-      vnRenderNode(vnState.ni);
+    if (keepPosition && vnState.evKey === evKey && vnState.ni >= 0) {
+      vnRenderNode(vnState.ni, { instant: true });
+      return;
     }
+    if (vnState.evKey === evKey && vnState.ni >= 0 && (state.activeNodeIdx < 0 || vnState.ni === targetSay)) {
+      vnRenderNode(vnState.ni, { instant: true });
+      return;
+    }
+
+    const isNewEvEntry = vnState.evKey !== evKey;
+    vnState.evKey = evKey;
+    vnState.ni = -1;
+    vnState.env = getEffectiveSaveStore();
+    vnState.history = [];
+    vnState.rollbackStack = [];
+    vnState.skipStack = new Set();
+
+    if (targetSay >= 0 && state.activeNodeIdx > 0) {
+      replaySafeEnvUpTo(ev, targetSay, vnState.env);
+      vnRenderNode(targetSay, { instant: false });
+      if (isNewEvEntry) autoSaveVnSlot();
+      return;
+    }
+    vnStepForward();
+    if (isNewEvEntry) autoSaveVnSlot();
   }
 
   function openVnSubModal(title, html) {
@@ -9565,6 +10373,347 @@
     );
   }
 
+  // ==================== Multi-Slot Save/Load + Export/Import ====================
+  function compactSaveEnv(fullEnv) {
+    const base = (GAME_DEFAULTS && GAME_DEFAULTS.vars) || {};
+    const diff = {};
+    if (!fullEnv || typeof fullEnv !== "object") return diff;
+    for (const [k, v] of Object.entries(fullEnv)) {
+      if (base[k] !== v && (typeof v !== "object" || v === null)) {
+        diff[k] = v;
+      }
+    }
+    return diff;
+  }
+  function expandSaveEnv(diffEnv) {
+    const env = getEffectiveSaveStore();
+    if (diffEnv && typeof diffEnv === "object") {
+      Object.assign(env, diffEnv);
+    }
+    return env;
+  }
+
+  function loadVnSlots() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VN_SLOTS_KEY) || "null");
+      if (raw && typeof raw === "object") vnState.slots = raw;
+    } catch (_) { vnState.slots = {}; }
+  }
+  function saveVnSlotsToStorage() {
+    try {
+      localStorage.setItem(VN_SLOTS_KEY, JSON.stringify(vnState.slots));
+      return true;
+    } catch (_) {
+      showToast("⚠️ 浏览器本地存储空间已满，可先导出全部存档再清理旧存档位");
+      return false;
+    }
+  }
+
+  function buildCurrentVnSlotPayload(slotId, customName = null) {
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev || !state.bundleId) return null;
+    const ni = Math.max(0, vnState.ni);
+    const curNode = ev.nodes[ni] || {};
+    const evTitle = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.en || ev.rl);
+    const rawSnip = curNode.zh || curNode.en || "";
+    const snippet = rawSnip.replace(/\{[^}]*\}/g, "").slice(0, 72);
+    const media = resolveMediaStateAt(state.evIdx, ni);
+    const sceneLight = media.sceneNode ? {
+      k: media.sceneNode.k, tg: media.sceneNode.tg || "", src: media.sceneNode.src || "",
+      tl: media.sceneNode.tl || "", col: media.sceneNode.col || "", vid: Boolean(media.sceneNode.vid),
+    } : null;
+    return {
+      slotId,
+      savedAt: Date.now(),
+      customName: customName !== null ? customName : evTitle,
+      bundleId: state.bundleId,
+      evIdx: state.evIdx,
+      evNum: ev.idx,
+      evTitle,
+      ni,
+      totalNodes: ev.nodes.length,
+      speaker: curNode.sp || "",
+      snippet,
+      sceneNode: sceneLight,
+      envDiff: compactSaveEnv(vnState.env),
+      skipStack: Array.from(vnState.skipStack).slice(0, 200),
+      history: vnState.history.slice(-30),
+    };
+  }
+
+  function saveToVnSlot(slotId, customName = null) {
+    const payload = buildCurrentVnSlotPayload(slotId, customName);
+    if (!payload) return false;
+    vnState.slots[slotId] = payload;
+    return saveVnSlotsToStorage();
+  }
+
+  function loadFromVnSlot(slotId) {
+    const sl = vnState.slots[slotId];
+    if (!sl || !sl.bundleId) return false;
+    const applySlotInsideBundle = () => {
+      const idx = state.bundleData && state.bundleData.events
+        ? state.bundleData.events.findIndex((e) => e.idx === sl.evNum)
+        : -1;
+      const targetEvIdx = idx >= 0 ? idx : (sl.evIdx || 0);
+      selectEvent(targetEvIdx, { switchMobileToScript: false });
+      vnState.evKey = `${sl.bundleId}:${targetEvIdx}`;
+      vnState.env = expandSaveEnv(sl.envDiff);
+      vnState.skipStack = new Set(Array.isArray(sl.skipStack) ? sl.skipStack : []);
+      vnState.history = Array.isArray(sl.history) ? sl.history.slice() : [];
+      vnState.rollbackStack = [];
+      vnState.ni = typeof sl.ni === "number" ? sl.ni : 0;
+      if (state.appMode !== "game") {
+        switchAppMode("game", { keepVnPosition: true });
+      } else {
+        vnRenderNode(vnState.ni, { instant: true });
+      }
+      closeVnSlotsModal();
+      showToast(`📂 已读取存档 ${slotId}：${sl.customName || sl.evTitle}`);
+    };
+    if (sl.bundleId === state.bundleId && state.bundleData) {
+      applySlotInsideBundle();
+    } else if (findBundleMeta(sl.bundleId)) {
+      selectBundle(sl.bundleId, sl.evNum, applySlotInsideBundle, { switchMobileToScript: false });
+    } else {
+      showToast("⚠️ 该存档对应的事件分册在当前版本中不存在");
+      return false;
+    }
+    return true;
+  }
+
+  function nextRotatingSlot(prefix) {
+    const key = "lil_vn_rot_" + prefix;
+    let cur = 0;
+    try { cur = Number(localStorage.getItem(key) || "0") || 0; } catch (_) {}
+    const nxt = (cur % 6) + 1;
+    try { localStorage.setItem(key, String(nxt)); } catch (_) {}
+    return `${prefix}-${nxt}`;
+  }
+  function quickSaveVnSlot() {
+    const sid = nextRotatingSlot("Q");
+    if (saveToVnSlot(sid)) showToast(`💾 已快速保存至 ${sid}`);
+  }
+  function quickLoadVnSlot() {
+    let best = null;
+    for (let i = 1; i <= 6; i++) {
+      const s = vnState.slots[`Q-${i}`];
+      if (s && (!best || (s.savedAt || 0) > (best.savedAt || 0))) best = s;
+    }
+    if (!best) {
+      showToast("暂无快速存档，请先点击「快存」或「保存」");
+      return;
+    }
+    loadFromVnSlot(best.slotId);
+  }
+  function autoSaveVnSlot() {
+    if (!state.bundleData || !state.bundleId) return;
+    const sid = nextRotatingSlot("A");
+    saveToVnSlot(sid);
+  }
+
+  function downloadJsonFile(filename, dataObj) {
+    const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function formatSlotDate(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    const p = (x) => String(x).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function renderVnSlotsModal() {
+    const tabSave = document.getElementById("btnSlotsTabSave");
+    const tabLoad = document.getElementById("btnSlotsTabLoad");
+    if (tabSave) tabSave.classList.toggle("active", vnState.slotsModalMode === "save");
+    if (tabLoad) tabLoad.classList.toggle("active", vnState.slotsModalMode === "load");
+
+    const pagesBar = document.getElementById("vnSlotPagesBar");
+    if (pagesBar) {
+      pagesBar.innerHTML = "";
+      for (const pg of VN_SLOT_PAGES) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "vn-page-btn" + (vnState.slotsPage === pg ? " active" : "");
+        b.textContent = pg === "A" ? "A (自动)" : (pg === "Q" ? "Q (快存)" : pg);
+        b.addEventListener("click", () => {
+          vnState.slotsPage = pg;
+          renderVnSlotsModal();
+        });
+        pagesBar.appendChild(b);
+      }
+    }
+
+    const hintEl = document.getElementById("vnSlotsHint");
+    if (hintEl) {
+      hintEl.textContent = vnState.slotsModalMode === "save"
+        ? "点击空存档位立即保存；点击已有存档可覆盖保存、重命名或导出。"
+        : "点击任意已有存档位即可直接恢复剧情进度与当前变量。";
+    }
+
+    const grid = document.getElementById("vnSlotGrid");
+    if (!grid) return;
+    grid.innerHTML = "";
+
+    for (let i = 1; i <= 6; i++) {
+      const slotId = `${vnState.slotsPage}-${i}`;
+      const sl = vnState.slots[slotId] || null;
+      const card = document.createElement("div");
+      card.className = "vn-slot-card" + (sl ? "" : " empty");
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "vn-slot-thumb";
+      const badge = document.createElement("span");
+      badge.className = "vn-slot-badge mono";
+      badge.textContent = slotId;
+      thumbWrap.appendChild(badge);
+
+      if (sl && sl.sceneNode && !sl.sceneNode.col && !sl.sceneNode.vid) {
+        const img = document.createElement("img");
+        img.alt = slotId;
+        thumbWrap.appendChild(img);
+        const cand = pickVisualCandidates(sl.sceneNode, 0);
+        if (cand && cand.primary) {
+          resolveMediaUrlAsync(cand.primary).then((u) => { img.src = u; }).catch(() => {
+            if (cand.fallback) resolveMediaUrlAsync(cand.fallback).then((u) => { img.src = u; }).catch(() => {});
+          });
+        }
+      } else if (sl && sl.sceneNode && sl.sceneNode.col) {
+        thumbWrap.style.background = sl.sceneNode.col;
+      } else {
+        const emptyLbl = document.createElement("span");
+        emptyLbl.textContent = sl ? (sl.sceneNode && sl.sceneNode.vid ? "🎞️ 动态场景" : "📄 纯对话场景") : "空存档位";
+        thumbWrap.appendChild(emptyLbl);
+      }
+      card.appendChild(thumbWrap);
+
+      const meta = document.createElement("div");
+      meta.className = "vn-slot-meta";
+      meta.innerHTML = sl
+        ? `<span>${escHtml(formatSlotDate(sl.savedAt))}</span><span class="mono">${(sl.ni || 0) + 1}/${sl.totalNodes || "?"}</span>`
+        : `<span>未保存</span><span>-</span>`;
+      card.appendChild(meta);
+
+      const title = document.createElement("div");
+      title.className = "vn-slot-title";
+      title.textContent = sl ? (sl.customName || sl.evTitle || "已保存剧情") : "点击此处保存进度";
+      if (!sl && vnState.slotsModalMode === "load") title.textContent = "空存档位";
+      card.appendChild(title);
+
+      const snip = document.createElement("div");
+      snip.className = "vn-slot-snip";
+      snip.textContent = sl ? ((sl.speaker ? sl.speaker + ": " : "") + (sl.snippet || "")) : "—";
+      card.appendChild(snip);
+
+      if (sl) {
+        const ops = document.createElement("div");
+        ops.className = "vn-slot-ops";
+        const btnRen = document.createElement("button");
+        btnRen.type = "button";
+        btnRen.className = "btn";
+        btnRen.textContent = "✏️改名";
+        btnRen.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const nextName = window.prompt("输入新的存档备注名称：", sl.customName || sl.evTitle || "");
+          if (nextName !== null && nextName.trim()) {
+            sl.customName = nextName.trim();
+            saveVnSlotsToStorage();
+            renderVnSlotsModal();
+          }
+        });
+        const btnExp = document.createElement("button");
+        btnExp.type = "button";
+        btnExp.className = "btn";
+        btnExp.textContent = "📤导出";
+        btnExp.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          downloadJsonFile(`lil_slot_${slotId}.json`, { format: "lil-web-slot-v1", exportedAt: Date.now(), slot: sl });
+          showToast(`📤 已导出存档位 ${slotId}`);
+        });
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn danger";
+        btnDel.textContent = "🗑️删除";
+        btnDel.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          if (window.confirm(`确定要删除存档位 ${slotId} 吗？`)) {
+            delete vnState.slots[slotId];
+            saveVnSlotsToStorage();
+            renderVnSlotsModal();
+          }
+        });
+        ops.append(btnRen, btnExp, btnDel);
+        card.appendChild(ops);
+      }
+
+      card.addEventListener("click", () => {
+        if (vnState.slotsModalMode === "save") {
+          if (vnState.slotsPage === "A") {
+            showToast("A 页为系统自动存档区，请切换到 1–9 手动页保存");
+            return;
+          }
+          if (sl && !window.confirm(`确定覆盖存档位 ${slotId}（${sl.customName || sl.evTitle}）吗？`)) return;
+          if (saveToVnSlot(slotId)) {
+            renderVnSlotsModal();
+            showToast(`💾 已保存至存档位 ${slotId}`);
+          }
+        } else {
+          if (!sl) {
+            showToast("该存档位为空");
+            return;
+          }
+          loadFromVnSlot(slotId);
+        }
+      });
+
+      grid.appendChild(card);
+    }
+  }
+
+  function openVnSlotsModal(mode = "save") {
+    stopVnAutoTimer();
+    vnState.slotsModalMode = mode === "load" ? "load" : "save";
+    if (vnState.slotsPage === "A" && mode === "save") vnState.slotsPage = "1";
+    renderVnSlotsModal();
+    const m = document.getElementById("vnSlotsModal");
+    if (m) m.classList.add("open");
+  }
+  function closeVnSlotsModal() {
+    const m = document.getElementById("vnSlotsModal");
+    if (m) m.classList.remove("open");
+  }
+  function openVnSettingsModal() {
+    stopVnAutoTimer();
+    applyVnGamePrefsToDom();
+    const m = document.getElementById("vnSettingsModal");
+    if (m) m.classList.add("open");
+  }
+  function closeVnSettingsModal() {
+    const m = document.getElementById("vnSettingsModal");
+    if (m) m.classList.remove("open");
+  }
+
+  function startVnButtonSkip() {
+    stopVnAutoTimer();
+    const btn = document.querySelector('.vn-quick-btn[data-vn-q="skip"]');
+    if (btn) btn.classList.add("active");
+    const ind = document.getElementById("vnSkipIndicator");
+    if (ind) ind.classList.add("show");
+    vnState.skipTimer = setInterval(() => {
+      if (state.appMode !== "game") { stopVnAutoTimer(); return; }
+      vnStepForward({ isSkipping: true });
+    }, 110);
+  }
+
   // Quick menu bindings inside Ren'Py textbox
   document.querySelectorAll(".vn-quick-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
@@ -9574,55 +10723,55 @@
       else if (act === "skip") {
         const was = Boolean(vnState.skipTimer);
         stopVnAutoTimer();
-        if (!was) {
-          btn.classList.add("active");
-          vnState.skipTimer = setInterval(() => {
-            if (state.appMode !== "game") { stopVnAutoTimer(); return; }
-            vnStepForward();
-          }, 120);
-        }
+        if (!was) startVnButtonSkip();
       } else if (act === "auto") {
         const was = Boolean(vnState.autoTimer);
         stopVnAutoTimer();
         if (!was) {
           btn.classList.add("active");
+          const delayMs = Math.max(500, Math.round(vnState.gamePrefs.autoTimeSec * 1000));
           vnState.autoTimer = setInterval(() => {
             if (state.appMode !== "game") { stopVnAutoTimer(); return; }
             vnStepForward();
-          }, 2600);
+          }, delayMs);
         }
       } else if (act === "tracker") {
         switchAppMode("reader");
         if (isMobileViewport()) setMobileReaderPane("dir");
       } else if (act === "progress") showVnProgressModal();
-      else if (act === "save_load") openSaveUploadModal();
+      else if (act === "save") openVnSlotsModal("save");
+      else if (act === "load") openVnSlotsModal("load");
+      else if (act === "qsave") quickSaveVnSlot();
+      else if (act === "qload") quickLoadVnSlot();
+      else if (act === "settings") openVnSettingsModal();
       else if (act === "prefs") {
         const d = document.getElementById("vnPrefsDrawer");
         if (d) d.classList.toggle("open");
-      } else if (act === "fullscreen") {
-        toggleVnFullscreen();
       } else if (act === "hide_ui") toggleVnHideUi(true);
     });
   });
 
   function toggleVnFullscreen(forceVal = null) {
     const ws = document.getElementById("gameWorkspace");
+    const docEl = document.documentElement;
     if (!ws) return;
     const activeFsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
-    const currentlyFs = Boolean(activeFsEl === ws || ws.classList.contains("vn-is-fullscreen"));
+    const currentlyFs = Boolean(activeFsEl || document.body.classList.contains("vn-doc-fullscreen") || ws.classList.contains("vn-is-fullscreen"));
     const next = forceVal === null ? !currentlyFs : Boolean(forceVal);
     if (next) {
+      document.body.classList.add("vn-doc-fullscreen");
       ws.classList.add("vn-is-fullscreen");
-      const req = ws.requestFullscreen || ws.webkitRequestFullscreen;
-      if (typeof req === "function" && activeFsEl !== ws) {
+      const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+      if (typeof req === "function" && !activeFsEl) {
         try {
-          const p = req.call(ws);
+          const p = req.call(docEl);
           if (p && typeof p.catch === "function") p.catch(() => {});
         } catch (_) {}
       }
     } else {
+      document.body.classList.remove("vn-doc-fullscreen");
       ws.classList.remove("vn-is-fullscreen");
-      if (activeFsEl === ws) {
+      if (activeFsEl) {
         const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
         if (typeof exitFn === "function") {
           try {
@@ -9634,27 +10783,47 @@
     }
     const fsTop = document.getElementById("btnVnFullscreen");
     if (fsTop) fsTop.innerHTML = next ? `✕<span class="vn-top-lbl"> 退出全屏</span>` : `⛶<span class="vn-top-lbl"> 全屏</span>`;
+    applyVnGamePrefsToDom();
+    requestAnimationFrame(() => applyVnPrefsToDom());
   }
 
   ["fullscreenchange", "webkitfullscreenchange"].forEach((evName) => {
     document.addEventListener(evName, () => {
       const ws = document.getElementById("gameWorkspace");
       const activeFsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
-      if (ws && activeFsEl !== ws && ws.classList.contains("vn-is-fullscreen")) {
-        ws.classList.remove("vn-is-fullscreen");
+      if (!activeFsEl && (document.body.classList.contains("vn-doc-fullscreen") || (ws && ws.classList.contains("vn-is-fullscreen")))) {
+        document.body.classList.remove("vn-doc-fullscreen");
+        if (ws) ws.classList.remove("vn-is-fullscreen");
         const fsTop = document.getElementById("btnVnFullscreen");
         if (fsTop) fsTop.innerHTML = `⛶<span class="vn-top-lbl"> 全屏</span>`;
+        applyVnGamePrefsToDom();
+        requestAnimationFrame(() => applyVnPrefsToDom());
       }
     });
   });
 
-  // Game stage clicks, wheel rollback & direct drag / 5-edge resize
+  // Game stage clicks, rollback side, wheel rollback & direct drag / 5-edge resize
   const vnStageFrameEl = document.getElementById("vnStageFrame");
   const vnDialogueBoxEl = document.getElementById("vnDialogueBox");
+  if (typeof ResizeObserver === "function" && vnStageFrameEl) {
+    new ResizeObserver(() => {
+      if (state.appMode === "game") applyVnPrefsToDom();
+    }).observe(vnStageFrameEl);
+  }
   if (vnStageFrameEl) {
     vnStageFrameEl.addEventListener("click", (e) => {
       if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle") || e.target.closest("#vnChoiceOverlay")) return;
+      if (e.target.closest(".rt-lore") && !canHoverDevice()) return;
       if (vnState.uiHidden) { toggleVnHideUi(false); return; }
+      const rbs = vnState.gamePrefs.rollbackSide;
+      if (rbs === "left" || rbs === "right") {
+        const fr = vnStageFrameEl.getBoundingClientRect();
+        const relX = (e.clientX - fr.left) / Math.max(1, fr.width);
+        if ((rbs === "left" && relX <= 0.25) || (rbs === "right" && relX >= 0.75)) {
+          vnRollback();
+          return;
+        }
+      }
       stopVnAutoTimer();
       vnStepForward();
     });
@@ -9672,17 +10841,18 @@
       }
     }, { passive: false });
   }
-      if (vnDialogueBoxEl && vnStageFrameEl) {
-        vnDialogueBoxEl.addEventListener("click", (e) => {
-          if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle")) return;
-          if (vnDialogueBoxEl.classList.contains("mode-below")) {
-            stopVnAutoTimer();
-            vnStepForward();
-          }
-        });
+  if (vnDialogueBoxEl && vnStageFrameEl) {
+    vnDialogueBoxEl.addEventListener("click", (e) => {
+      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle")) return;
+      if (e.target.closest(".rt-lore") && !canHoverDevice()) return;
+      if (vnDialogueBoxEl.classList.contains("mode-below")) {
+        stopVnAutoTimer();
+        vnStepForward();
       }
+    });
+  }
 
-  // Direct drag & resize directly on the dialogue window itself
+  // Direct drag & resize directly on the dialogue window itself (normalized ratios)
   if (vnDialogueBoxEl && vnStageFrameEl) {
     let opInfo = null;
     const ensureFloatingCoords = () => {
@@ -9692,19 +10862,25 @@
       const curTop = Math.max(4, bx.top - fr.top);
       const curW = Math.max(220, bx.width);
       const curH = Math.max(100, bx.height);
+      const fw = Math.max(1, fr.width);
+      const fh = Math.max(1, fr.height);
       if (vnState.prefs.boxMode !== "floating") {
         vnState.prefs.boxMode = "floating";
         vnState.prefs.floatX = Math.round(curLeft);
         vnState.prefs.floatY = Math.round(curTop);
         vnState.prefs.customW = Math.round(curW);
         vnState.prefs.customH = Math.round(curH);
+        vnState.prefs.floatXRatio = curLeft / fw;
+        vnState.prefs.floatYRatio = curTop / fh;
+        vnState.prefs.customWRatio = curW / fw;
+        vnState.prefs.customHRatio = curH / fh;
         applyVnPrefsToDom();
       }
       return { fr, curLeft, curTop, curW, curH };
     };
 
     const startPointerOp = (kind, dir, clientX, clientY) => {
-      if (vnState.prefs.boxMode === "below") return;
+      if (vnDialogueBoxEl.classList.contains("mode-below")) return;
       const snap = ensureFloatingCoords();
       opInfo = {
         kind, dir,
@@ -9717,13 +10893,17 @@
     const movePointerOp = (clientX, clientY) => {
       if (!opInfo) return;
       const fr = vnStageFrameEl.getBoundingClientRect();
+      const fw = Math.max(1, fr.width);
+      const fh = Math.max(1, fr.height);
       const dx = clientX - opInfo.startX;
       const dy = clientY - opInfo.startY;
       if (opInfo.kind === "drag") {
-        const nx = Math.max(4, Math.min(fr.width - opInfo.origW - 4, opInfo.origL + dx));
-        const ny = Math.max(4, Math.min(fr.height - opInfo.origH - 4, opInfo.origT + dy));
+        const nx = Math.max(4, Math.min(fw - opInfo.origW - 4, opInfo.origL + dx));
+        const ny = Math.max(4, Math.min(fh - opInfo.origH - 4, opInfo.origT + dy));
         vnState.prefs.floatX = Math.round(nx);
         vnState.prefs.floatY = Math.round(ny);
+        vnState.prefs.floatXRatio = nx / fw;
+        vnState.prefs.floatYRatio = ny / fh;
         vnDialogueBoxEl.style.left = nx + "px";
         vnDialogueBoxEl.style.top = ny + "px";
         vnDialogueBoxEl.style.bottom = "auto";
@@ -9732,7 +10912,7 @@
         let l = opInfo.origL, t = opInfo.origT, w = opInfo.origW, h = opInfo.origH;
         const d = opInfo.dir;
         if (d.includes("e")) {
-          w = Math.max(240, Math.min(fr.width - l - 4, opInfo.origW + dx));
+          w = Math.max(240, Math.min(fw - l - 4, opInfo.origW + dx));
         }
         if (d.includes("w")) {
           const nextW = Math.max(240, Math.min(opInfo.origL + opInfo.origW - 4, opInfo.origW - dx));
@@ -9748,6 +10928,10 @@
         vnState.prefs.floatY = Math.round(t);
         vnState.prefs.customW = Math.round(w);
         vnState.prefs.customH = Math.round(h);
+        vnState.prefs.floatXRatio = l / fw;
+        vnState.prefs.floatYRatio = t / fh;
+        vnState.prefs.customWRatio = w / fw;
+        vnState.prefs.customHRatio = h / fh;
         vnDialogueBoxEl.style.left = l + "px";
         vnDialogueBoxEl.style.top = t + "px";
         vnDialogueBoxEl.style.width = w + "px";
@@ -9794,30 +10978,168 @@
     window.addEventListener("touchend", endPointerOp);
   }
 
-  // Top strip + prefs drawer listeners
+  // Top strip + prefs drawer + slots + settings modal listeners
   const btnVnFsTop = document.getElementById("btnVnFullscreen");
   if (btnVnFsTop) btnVnFsTop.addEventListener("click", () => toggleVnFullscreen());
-  const btnVnSync = document.getElementById("btnVnSyncReader");
-  if (btnVnSync) {
-    btnVnSync.addEventListener("click", () => {
-      const targetNi = vnState.ni;
-      toggleVnFullscreen(false);
-      switchAppMode("reader");
-      if (targetNi >= 0) {
-        expandAncestorBranchesForNode(state.bundleData.events[state.evIdx], targetNi);
-        renderCurrentEvent();
-        activateNode(targetNi, "click");
-        const row = scriptScroll.querySelector(`.node-row[data-ni="${targetNi}"]`);
-        if (row) scrollRowToAnchor(row, true);
+  const btnCloseVnPrefs = document.getElementById("btnCloseVnPrefs");
+  if (btnCloseVnPrefs) btnCloseVnPrefs.addEventListener("click", () => document.getElementById("vnPrefsDrawer").classList.remove("open"));
+  const btnVnUnhide = document.getElementById("btnVnUnhideUi");
+  if (btnVnUnhide) btnVnUnhide.addEventListener("click", () => toggleVnHideUi(false));
+
+  const btnSlotsSave = document.getElementById("btnSlotsTabSave");
+  const btnSlotsLoad = document.getElementById("btnSlotsTabLoad");
+  if (btnSlotsSave) btnSlotsSave.addEventListener("click", () => openVnSlotsModal("save"));
+  if (btnSlotsLoad) btnSlotsLoad.addEventListener("click", () => openVnSlotsModal("load"));
+  const btnCloseSlots = document.getElementById("btnCloseVnSlotsModal");
+  if (btnCloseSlots) btnCloseSlots.addEventListener("click", closeVnSlotsModal);
+  const vnSlotsBackdrop = document.getElementById("vnSlotsModal");
+  if (vnSlotsBackdrop) vnSlotsBackdrop.addEventListener("click", (e) => { if (e.target === vnSlotsBackdrop) closeVnSlotsModal(); });
+
+  const btnExportAll = document.getElementById("btnExportAllVnSaves");
+  if (btnExportAll) {
+    btnExportAll.addEventListener("click", () => {
+      const now = new Date();
+      const pad = (x) => String(x).padStart(2, "0");
+      const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}_${pad(now.getHours())}${pad(now.getMinutes())}`;
+      downloadJsonFile(`lil_web_saves_${stamp}.json`, {
+        format: "lil-web-saves-v1",
+        exportedAt: Date.now(),
+        slots: vnState.slots,
+        seenByEvent: vnState.seenByEvent,
+        vnGamePrefs: vnState.gamePrefs,
+      });
+      showToast(`📤 已导出 ${Object.keys(vnState.slots).length} 个存档位`);
+    });
+  }
+  const btnImportVn = document.getElementById("btnImportVnSaves");
+  const inpImportVn = document.getElementById("inpImportVnSaves");
+  if (btnImportVn && inpImportVn) {
+    btnImportVn.addEventListener("click", () => { inpImportVn.value = ""; inpImportVn.click(); });
+    inpImportVn.addEventListener("change", async () => {
+      const file = inpImportVn.files && inpImportVn.files[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed && parsed.format === "lil-web-saves-v1" && parsed.slots && typeof parsed.slots === "object") {
+          Object.assign(vnState.slots, parsed.slots);
+          if (parsed.seenByEvent && typeof parsed.seenByEvent === "object") Object.assign(vnState.seenByEvent, parsed.seenByEvent);
+          if (parsed.vnGamePrefs && typeof parsed.vnGamePrefs === "object") {
+            Object.assign(vnState.gamePrefs, parsed.vnGamePrefs);
+            saveVnGamePrefs();
+            applyVnGamePrefsToDom();
+          }
+          saveVnSlotsToStorage();
+          scheduleSaveVnSeen();
+          renderVnSlotsModal();
+          showToast(`📥 已成功导入存档包（共 ${Object.keys(parsed.slots).length} 个槽位）`);
+        } else if (parsed && parsed.format === "lil-web-slot-v1" && parsed.slot && parsed.slot.bundleId) {
+          const sl = parsed.slot;
+          const targetId = (!vnState.slots[sl.slotId] || window.confirm(`存档位 ${sl.slotId} 已有数据，是否覆盖？`))
+            ? sl.slotId
+            : null;
+          let finalId = targetId;
+          if (!finalId) {
+            outerLoop: for (let p = 1; p <= 9; p++) {
+              for (let s = 1; s <= 6; s++) {
+                if (!vnState.slots[`${p}-${s}`]) { finalId = `${p}-${s}`; break outerLoop; }
+              }
+            }
+          }
+          if (!finalId) finalId = sl.slotId || "1-1";
+          sl.slotId = finalId;
+          vnState.slots[finalId] = sl;
+          saveVnSlotsToStorage();
+          renderVnSlotsModal();
+          showToast(`📥 已导入单个存档到 ${finalId}`);
+        } else {
+          showToast("⚠️ 无法识别的网页存档文件格式");
+        }
+      } catch (err) {
+        showToast("❌ 导入失败：" + (err && err.message ? err.message : "JSON 解析错误"));
       }
     });
   }
-  const btnCloseVnPrefs = document.getElementById("btnCloseVnPrefs");
-  if (btnCloseVnPrefs) btnCloseVnPrefs.addEventListener("click", () => document.getElementById("vnPrefsDrawer").classList.remove("open"));
-  const btnVnHideTop = document.getElementById("btnVnHideUiTop");
-  if (btnVnHideTop) btnVnHideTop.addEventListener("click", () => toggleVnHideUi(true));
-  const btnVnUnhide = document.getElementById("btnVnUnhideUi");
-  if (btnVnUnhide) btnVnUnhide.addEventListener("click", () => toggleVnHideUi(false));
+  const btnOpenRawSave = document.getElementById("btnOpenRawSaveFromSlots");
+  if (btnOpenRawSave) {
+    btnOpenRawSave.addEventListener("click", () => {
+      closeVnSlotsModal();
+      openSaveUploadModal();
+    });
+  }
+
+  // Settings Modal Bindings
+  const btnCloseVnSet = document.getElementById("btnCloseVnSettingsModal");
+  if (btnCloseVnSet) btnCloseVnSet.addEventListener("click", closeVnSettingsModal);
+  const vnSetBackdrop = document.getElementById("vnSettingsModal");
+  if (vnSetBackdrop) vnSetBackdrop.addEventListener("click", (e) => { if (e.target === vnSetBackdrop) closeVnSettingsModal(); });
+
+  const radWin = document.getElementById("radVnDispWindow");
+  const radFull = document.getElementById("radVnDispFull");
+  if (radWin) radWin.addEventListener("change", () => { if (radWin.checked) toggleVnFullscreen(false); });
+  if (radFull) radFull.addEventListener("change", () => { if (radFull.checked) toggleVnFullscreen(true); });
+  document.querySelectorAll('input[name="vnPrefRollback"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      if (r.checked) { vnState.gamePrefs.rollbackSide = r.value; saveVnGamePrefs(); }
+    });
+  });
+  const wireVnSetChk = (id, key, onChange = null) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      vnState.gamePrefs[key] = Boolean(el.checked);
+      saveVnGamePrefs();
+      if (typeof onChange === "function") onChange();
+    });
+  };
+  wireVnSetChk("chkVnSkipUnseen", "skipUnseen");
+  wireVnSetChk("chkVnSkipAfterChoices", "skipAfterChoices");
+  wireVnSetChk("chkVnSkipTransitions", "skipTransitions");
+  wireVnSetChk("chkVnMuteAll", "muteAll", applyVnGamePrefsToDom);
+
+  const rngTs = document.getElementById("rngVnTextSpeed");
+  if (rngTs) {
+    rngTs.addEventListener("input", () => {
+      vnState.gamePrefs.textSpeed = Number(rngTs.value);
+      applyVnGamePrefsToDom();
+      saveVnGamePrefs();
+    });
+  }
+  const rngAt = document.getElementById("rngVnAutoTime");
+  if (rngAt) {
+    rngAt.addEventListener("input", () => {
+      vnState.gamePrefs.autoTimeSec = Number(rngAt.value);
+      applyVnGamePrefsToDom();
+      saveVnGamePrefs();
+    });
+  }
+  const rngVm = document.getElementById("rngVnMusicVol");
+  if (rngVm) rngVm.addEventListener("input", () => setMasterVolume(Number(rngVm.value)));
+  const rngVs = document.getElementById("rngVnSfxVol");
+  if (rngVs) rngVs.addEventListener("input", () => setSfxVolume(Number(rngVs.value)));
+  const btnTestSfx = document.getElementById("btnVnTestSfx");
+  if (btnTestSfx) {
+    btnTestSfx.addEventListener("click", () => {
+      if (state.currentSfxSrc) {
+        playSfxFile(state.currentSfxSrc, -1, 0);
+        return;
+      }
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        const ctx = new AC();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(vnState.gamePrefs.muteAll ? 0 : Math.max(0.02, state.sfxVolume * 0.4), ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.19);
+      } catch (_) {}
+    });
+  }
 
   const bindVnRange = (id, key, lblId, suffix = "%") => {
     const el = document.getElementById(id);
@@ -9842,6 +11164,10 @@
         vnState.prefs.floatY = null;
         vnState.prefs.customW = null;
         vnState.prefs.customH = null;
+        vnState.prefs.floatXRatio = null;
+        vnState.prefs.floatYRatio = null;
+        vnState.prefs.customWRatio = null;
+        vnState.prefs.customHRatio = null;
       }
       applyVnPrefsToDom();
       saveVnPrefs();
@@ -9858,16 +11184,42 @@
   const btnResetVnPrefs = document.getElementById("btnResetVnPrefs");
   if (btnResetVnPrefs) {
     btnResetVnPrefs.addEventListener("click", () => {
-      vnState.prefs = { boxMode: "bottom", widthPct: 100, heightScale: 100, fontPct: 100, opacityPct: 96, theme: "classic", floatX: null, floatY: null, customW: null, customH: null };
+      vnState.prefs = {
+        boxMode: "bottom", widthPct: 100, heightScale: 100, fontPct: 100, opacityPct: 96, theme: "classic",
+        floatX: null, floatY: null, customW: null, customH: null,
+        floatXRatio: null, floatYRatio: null, customWRatio: null, customHRatio: null,
+      };
       applyVnPrefsToDom();
       saveVnPrefs();
       showToast("↺ 对话框已恢复原版布局与尺寸");
     });
   }
 
+  function hasBlockingVnModalOpen() {
+    return ["resumeModal", "localMountModal", "saveUploadModal", "vnSubModal", "vnSlotsModal", "vnSettingsModal", "cacheManageModal"]
+      .some((id) => {
+        const el = document.getElementById(id);
+        return el && el.classList.contains("open");
+      });
+  }
+
   function handleVnKeydown(e) {
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return false;
+    if (e.key === "Control" && !e.altKey && !e.metaKey && !vnState.uiHidden && !hasBlockingVnModalOpen()) {
+      if (!vnState.ctrlSkipping) {
+        vnState.ctrlSkipping = true;
+        stopVnTypewriter(true);
+        const ind = document.getElementById("vnSkipIndicator");
+        if (ind) ind.classList.add("show");
+        vnStepForward({ isSkipping: true });
+        vnState.ctrlSkipTimer = setInterval(() => {
+          if (state.appMode !== "game" || !vnState.ctrlSkipping) { stopVnSkipMode(); return; }
+          vnStepForward({ isSkipping: true });
+        }, 80);
+      }
+      return true;
+    }
     if (e.code === "KeyF" && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       if (!e.repeat) toggleVnFullscreen();
@@ -9878,7 +11230,7 @@
       if (!e.repeat) toggleVnHideUi();
       return true;
     }
-    if (vnState.uiHidden) return false;
+    if (vnState.uiHidden || hasBlockingVnModalOpen()) return false;
     if (["Space", "Enter", "ArrowRight", "ArrowDown", "KeyD", "KeyJ", "PageDown"].includes(e.code)) {
       e.preventDefault();
       stopVnAutoTimer();
@@ -9893,11 +11245,24 @@
     return false;
   }
 
+  document.addEventListener("keyup", (e) => {
+    if (e.key === "Control" && vnState.ctrlSkipping) {
+      stopVnSkipMode();
+    }
+  });
+  window.addEventListener("blur", () => {
+    if (vnState.ctrlSkipping) stopVnSkipMode();
+  });
+
   // Init Reader & Music Room
   loadUserSettings();
+  loadVnGamePrefs();
+  loadVnSlots();
+  loadVnSeen();
   loadPersistedSave();
   loadBookmarks();
   applyUserSettingsToDom();
+  applyVnGamePrefsToDom();
   syncQuickLangButton();
   updateBookmarkUi();
   const savedProgress = loadSavedProgress();
