@@ -6,25 +6,26 @@
 <title>Lessons in Love v0.61.0 — 内容阅读器 &amp; 音乐鉴赏器</title>
 <style>
   :root {
-    --bg: #0c0d11;
-    --panel: #13151b;
-    --panel-2: #1b1e27;
-    --panel-3: #242834;
-    --border: #282d3a;
-    --text: #e6e8ee;
-    --muted: #8b92a2;
-    --accent: #5b8def;
-    --accent-hover: #7aa5f8;
-    --accent-soft: rgba(91, 141, 239, 0.16);
+    --bg: #0b0f19;
+    --panel: #121826;
+    --panel-2: #172033;
+    --panel-3: #1e293b;
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(148, 163, 184, 0.25);
+    --text: #e2e8f0;
+    --muted: #8b9bb4;
+    --accent: #3b82f6;
+    --accent-hover: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.16);
     --accent-text: #dbeafe;
     --emerald: #34d399;
-    --amber: #d4a74a;
+    --amber: #f59e0b;
     --lavender: #a78bfa;
     --teal: #38bdf8;
     --mint: #2dd4bf;
-    --rose: #d97794;
+    --rose: #f472b6;
     --plum: #c084fc;
-    --stone: #9ca3af;
+    --stone: #94a3b8;
     --reader-scale: 1;
   }
   * { box-sizing: border-box; }
@@ -47,17 +48,17 @@
   ::-webkit-scrollbar-thumb { background: #2c3140; border-radius: 4px; }
   ::-webkit-scrollbar-thumb:hover { background: #3e4559; }
 
-  /* Top Navigation Bar (Primary Tier) */
+  /* Top Navigation Bar (Primary Tier - Refactored) */
   .topbar {
-    height: 48px;
+    height: 50px;
     flex-shrink: 0;
-    background: #101217;
+    background: #0d1320;
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 0 12px;
+    gap: 12px;
+    padding: 0 14px;
     position: relative;
     z-index: 300;
     white-space: nowrap;
@@ -65,9 +66,64 @@
   .topbar-left, .topbar-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     min-width: 0;
   }
+  .topbar-center {
+    flex: 1;
+    max-width: 440px;
+    min-width: 160px;
+    display: flex;
+    justify-content: center;
+  }
+  .top-search-wrap {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    background: #080c14;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 10px;
+    gap: 7px;
+    height: 32px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .top-search-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.18);
+  }
+  .top-search-wrap input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .top-search-wrap input::placeholder { color: #64748b; }
+  .brand-pill-ver {
+    font-size: 10.5px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: rgba(59, 130, 246, 0.14);
+    color: var(--accent-hover);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    font-weight: 600;
+  }
+  .btn-save-pill.loaded {
+    background: rgba(52, 211, 153, 0.14);
+    border-color: rgba(52, 211, 153, 0.48);
+    color: #a7f3d0;
+  }
+  .btn-classic-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+  }
+  .btn-classic-link:hover { color: var(--text); }
   .brand {
     font-weight: 700;
     font-size: 15px;
@@ -289,19 +345,37 @@
   }
   .workspace.hidden { display: none; }
 
-  /* Left Sidebar */
+  /* Left Sidebar with Gradient Edge */
   .sidebar {
-    width: 310px;
-    min-width: 250px;
+    position: relative;
+    width: 304px;
+    min-width: 248px;
     background: var(--panel);
-    border-right: 1px solid var(--border);
+    border-right: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .sidebar.collapsed, .sidebar.zen-hidden { width: 0; min-width: 0; border-right: none; }
+  .sidebar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(59, 130, 246, 0.05) 0%,
+      rgba(96, 165, 250, 0.45) 28%,
+      rgba(129, 140, 248, 0.35) 72%,
+      rgba(59, 130, 246, 0.04) 100%
+    );
+  }
+  .sidebar.collapsed, .sidebar.zen-hidden { width: 0; min-width: 0; }
+  .sidebar.collapsed::after, .sidebar.zen-hidden::after { display: none; }
   .side-controls {
-    padding: 10px;
+    padding: 10px 10px 8px;
     border-bottom: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -309,35 +383,76 @@
   }
   .side-controls select, .side-controls input {
     width: 100%;
-    background: var(--bg);
+    background: #0a0e18;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 8px;
+    border-radius: 7px;
+    padding: 6px 9px;
     font-size: 12px;
   }
   .jump-row { display: flex; gap: 5px; }
   .jump-row input { flex: 1; }
-  .event-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .event-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 9px 22px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 16px, #000 calc(100% - 24px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  }
   .ev-item {
-    padding: 7px 9px;
-    border-radius: 7px;
+    position: relative;
+    padding: 9px 11px 9px 13px;
+    border-radius: 9px;
     cursor: pointer;
     border: 1px solid transparent;
-    margin-bottom: 4px;
-    transition: 0.12s;
+    margin-bottom: 5px;
+    background: rgba(11, 15, 25, 0.38);
+    transition: background 0.14s, border-color 0.14s, transform 0.12s;
   }
-  .ev-item:hover { background: var(--panel-2); }
+  .ev-item:hover {
+    background: rgba(23, 32, 51, 0.85);
+    border-color: rgba(148, 163, 184, 0.16);
+  }
   .ev-item.active {
-    background: var(--accent-soft);
-    border-color: rgba(91, 141, 239, 0.55);
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, rgba(59, 130, 246, 0.06) 100%);
+    border-color: rgba(96, 165, 250, 0.42);
   }
-  .ev-title { font-size: 13px; font-weight: 600; color: #eef0f6; line-height: 1.35; }
+  .ev-item.active::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: linear-gradient(180deg, #60a5fa, #3b82f6, #818cf8);
+    box-shadow: 0 0 10px rgba(96, 165, 250, 0.55);
+  }
+  .ev-title { font-size: 13px; font-weight: 600; color: #f1f5f9; line-height: 1.38; }
   .ev-sub {
     font-size: 11px; color: var(--muted);
-    display: flex; justify-content: space-between; margin-top: 2px; gap: 6px;
+    display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 6px;
+  }
+  .ev-count-tag {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    color: #94a3b8;
+  }
+  .ev-save-seen {
+    display: inline-block;
+    margin-right: 4px;
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(52, 211, 153, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    vertical-align: middle;
   }
 
-  /* Center Script Pane */
+  /* Center Script Pane - Primary Visual Focus */
   .center-pane {
     flex: 1;
     min-width: 360px;
@@ -347,18 +462,47 @@
     background: var(--bg);
   }
   .event-header {
-    padding: 10px 16px;
-    background: var(--panel);
+    padding: 12px 22px 10px;
+    background: linear-gradient(180deg, #101625 0%, #0b0f19 100%);
     border-bottom: 1px solid var(--border);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .event-header-top {
+    display: flex;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
   }
-  .event-header-title h2 { margin: 0; font-size: 16px; color: #f4f6fb; }
+  .ev-breadcrumb {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .event-header-title h2 { margin: 0; font-size: 18px; color: #f8fafc; letter-spacing: 0.2px; }
   .event-header-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
   .event-nav-btns { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ev-chip-btn {
+    background: rgba(23, 32, 51, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 4px 11px;
+    font-size: 11.5px;
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .ev-chip-btn:hover { border-color: var(--accent); background: var(--panel-2); color: #fff; }
+  .ev-chip-btn.active {
+    background: var(--accent-soft);
+    border-color: rgba(96, 165, 250, 0.55);
+    color: var(--accent-text);
+  }
 
   .script-wrap {
     position: relative;
@@ -370,7 +514,7 @@
   .script-scroll {
     flex: 1;
     overflow-y: auto;
-    padding: 14px 20px 100px;
+    padding: 16px 28px 100px;
   }
   .sync-anchor-line {
     position: absolute;
@@ -394,23 +538,35 @@
   }
   .sync-anchor-line.hidden { display: none; }
 
-  /* Node rows */
+  /* Node rows - Calm spacious hierarchy */
   .node-row {
     position: relative;
-    padding: 6px 10px;
-    margin-bottom: 4px;
-    border-radius: 7px;
+    padding: 8px 13px;
+    margin-bottom: 6px;
+    border-radius: 9px;
     border: 1px solid transparent;
     border-left: 3px solid transparent;
     cursor: pointer;
-    transition: background 0.1s, border-color 0.1s;
+    transition: background 0.12s, border-color 0.12s;
   }
-  .node-row:hover { background: rgba(36, 40, 52, 0.55); }
+  .node-row:hover { background: rgba(23, 32, 51, 0.55); }
   .node-row.active-row {
-    background: var(--accent-soft);
-    border-color: rgba(91, 141, 239, 0.45);
-    border-left-color: var(--accent);
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.18) 0%, rgba(59, 130, 246, 0.05) 100%);
+    border-color: rgba(59, 130, 246, 0.38);
+    border-left-color: var(--accent-hover);
   }
+  .b-save-hit {
+    background: rgba(52, 211, 153, 0.16);
+    color: #6ee7b7;
+    border: 1px solid rgba(52, 211, 153, 0.42);
+  }
+  .b-save-miss {
+    background: rgba(148, 163, 184, 0.12);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+  }
+  .logic-branch.save-missed { opacity: 0.62; }
+  .choice-box.save-missed { opacity: 0.58; }
   .node-depth-guide { border-left: 2px dashed rgba(139, 146, 162, 0.28); }
   .node-line-num { float: right; font-size: 10.5px; color: #5b6272; margin-left: 8px; }
 
@@ -581,10 +737,10 @@
     color: #93c5fd;
   }
 
-  /* Right Stage + Audio + Inspector */
+  /* Right Stage + Tabbed Inspector */
   .right-pane {
-    width: 440px;
-    min-width: 340px;
+    width: 390px;
+    min-width: 320px;
     background: var(--panel);
     border-left: 1px solid var(--border);
     display: flex;
@@ -594,6 +750,507 @@
     gap: 12px;
   }
   .right-pane.hidden { display: none; }
+  .insp-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    background: #090d16;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 9px;
+  }
+  .insp-tab-btn {
+    flex: 1;
+    padding: 5px 6px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .insp-tab-btn:hover { color: var(--text); }
+  .insp-tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.4);
+  }
+  .insp-panel.hidden { display: none; }
+
+  /* Desktop Bottom Transport & Audio Bar */
+  .reader-bottom-bar {
+    flex-shrink: 0;
+    height: 46px;
+    background: #0d1320;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 14px;
+    z-index: 220;
+  }
+  .reader-bottom-bar.hidden { display: none; }
+  .rbb-side { display: flex; align-items: center; gap: 6px; }
+  .rbb-center {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .rbb-track {
+    font-size: 11.5px;
+    color: var(--accent-hover);
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rbb-vol-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .rbb-vol-wrap input[type="range"] { width: 76px; accent-color: var(--accent); cursor: pointer; }
+
+  /* ==================== Mode 2: Ren'Py 100% Authentic Game Mode ==================== */
+  .game-workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #05070c;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-workspace.hidden { display: none; }
+  .vn-top-strip {
+    flex-shrink: 0;
+    height: 38px;
+    padding: 0 14px;
+    background: rgba(13, 19, 32, 0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 20;
+  }
+  .vn-top-strip.vn-hidden-ui { display: none; }
+  .vn-stage-outer {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    gap: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .vn-stage-frame {
+    position: relative;
+    width: min(100%, calc((100dvh - 140px) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.78);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    container-type: inline-size;
+    user-select: none;
+    cursor: pointer;
+  }
+  .game-workspace.vn-layout-below .vn-stage-frame {
+    width: min(100%, calc((100dvh - 280px) * 16 / 9));
+  }
+  .vn-bg-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  .vn-loading-pill {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    z-index: 25;
+    background: rgba(11, 15, 25, 0.86);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    border-radius: 99px;
+    padding: 4px 12px;
+    font-size: 11.5px;
+    color: #dbeafe;
+    display: none;
+  }
+  .vn-loading-pill.show { display: inline-flex; align-items: center; gap: 6px; }
+  .vn-unhide-fab {
+    display: none;
+    position: fixed;
+    right: 16px;
+    top: 58px;
+    z-index: 80;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #dbeafe;
+    border-radius: 99px;
+    padding: 6px 13px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .game-workspace.ui-hidden .vn-unhide-fab { display: inline-flex; }
+
+  /* Authentic Ren'Py say screen (1920x1080 gui.rpy geometry scaled via cqw) */
+  .vn-dialogue-window {
+    --vn-tb-w: 100%;
+    --vn-tb-scale: 1;
+    --vn-tb-font: 1;
+    --vn-tb-opacity: 0.96;
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: var(--vn-tb-w);
+    height: calc(25.74cqw * var(--vn-tb-scale));
+    max-height: 55%;
+    z-index: 15;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+  }
+  .vn-dialogue-window.ui-hidden { display: none !important; }
+  .vn-dialogue-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url("./assets/gui/textbox.png");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    opacity: var(--vn-tb-opacity);
+    pointer-events: none;
+  }
+  .vn-dialogue-window.theme-dark .vn-dialogue-bg {
+    background-image: none;
+    background: linear-gradient(180deg, rgba(14, 19, 32, 0.92), rgba(9, 13, 22, 0.96));
+    border-top: 2px solid #cc0066;
+    box-shadow: 0 -6px 26px rgba(0, 0, 0, 0.65);
+  }
+  .vn-namebox {
+    position: relative;
+    z-index: 2;
+    align-self: flex-start;
+    margin-left: 18.75%;
+    min-width: 7%;
+    padding: 0.25cqw 1.2cqw;
+    background-image: url("./assets/gui/namebox.png");
+    background-size: 100% 100%;
+    font-family: Georgia, "Times New Roman", "Microsoft YaHei", serif;
+    font-weight: 800;
+    font-size: calc(2.34cqw * var(--vn-tb-font));
+    line-height: 1.2;
+    text-shadow:
+      -2px -2px 0 #000, 2px -2px 0 #000,
+      -2px  2px 0 #000, 2px  2px 0 #000,
+       0   -2px 0 #000, 0    2px 0 #000,
+      -2px  0   0 #000, 2px  0   0 #000;
+  }
+  .vn-namebox.hidden { visibility: hidden; }
+  .vn-say-body {
+    position: relative;
+    z-index: 2;
+    margin-left: 20.94%;
+    width: 58.125%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 0.55cqw 0.4cqw 2.4cqw;
+    color: #404040;
+    font-size: calc(1.72cqw * var(--vn-tb-font));
+    line-height: 1.42;
+    cursor: pointer;
+  }
+  .vn-dialogue-window.theme-dark .vn-say-body { color: #eef2f7; }
+  .vn-say-en {
+    margin-top: 0.35cqw;
+    font-size: 0.86em;
+    opacity: 0.82;
+  }
+
+  /* Mode variants for user-adjustable window */
+  .vn-dialogue-window.mode-below {
+    position: relative !important;
+    left: auto !important;
+    bottom: auto !important;
+    transform: none !important;
+    height: auto !important;
+    min-height: 132px;
+    max-height: 36dvh !important;
+    flex-shrink: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(204, 0, 102, 0.38);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+    margin: 0 auto;
+  }
+  .vn-dialogue-window.mode-below .vn-namebox {
+    margin-left: 4%;
+    margin-top: 8px;
+    font-size: calc(20px * var(--vn-tb-font));
+    padding: 2px 14px;
+  }
+  .vn-dialogue-window.mode-below .vn-say-body {
+    margin-left: 4%;
+    width: 92%;
+    font-size: calc(16px * var(--vn-tb-font));
+    padding: 6px 8px 34px;
+  }
+  .vn-dialogue-window.mode-floating {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: auto;
+    min-height: 120px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid rgba(204, 0, 102, 0.55);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+  }
+  .vn-drag-handle {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 10px;
+    background: rgba(15, 23, 42, 0.75);
+    color: #cbd5e1;
+    font-size: 11px;
+    cursor: grab;
+    z-index: 4;
+    position: relative;
+  }
+  .vn-dialogue-window.mode-floating .vn-drag-handle { display: flex; }
+  .vn-dialogue-window.mode-floating .vn-namebox {
+    margin-left: 4%;
+    margin-top: 4px;
+    font-size: calc(19px * var(--vn-tb-font));
+    padding: 2px 12px;
+  }
+  .vn-dialogue-window.mode-floating .vn-say-body {
+    margin-left: 4%;
+    width: 92%;
+    font-size: calc(15px * var(--vn-tb-font));
+    padding: 6px 6px 32px;
+  }
+
+  /* Authentic Ren'Py quick_menu (bottom row) */
+  .vn-quick-menu {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 96%;
+  }
+  .vn-quick-btn {
+    background: transparent;
+    border: none;
+    padding: 2px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #777777;
+    cursor: pointer;
+    transition: color 0.12s;
+  }
+  .vn-dialogue-window.theme-dark .vn-quick-btn { color: #94a3b8; }
+  .vn-quick-btn:hover,
+  .vn-quick-btn.active { color: #cc0066 !important; }
+
+  /* Authentic Ren'Py Choice Screen */
+  .vn-choice-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    background: rgba(5, 7, 12, 0.42);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    overflow-y: auto;
+  }
+  .vn-choice-overlay.show { display: flex; }
+  .vn-choice-hint {
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 43, 149, 0.42);
+    color: #fbcfe8;
+    border-radius: 99px;
+    padding: 4px 14px;
+    font-size: 12px;
+  }
+  .vn-choice-btn {
+    width: min(61.7cqw, 680px);
+    min-height: 40px;
+    padding: 9px 32px;
+    background-color: rgba(255, 255, 255, 0.92);
+    background-image: url("./assets/gui/button/choice_idle_background.png");
+    background-size: 100% 100%;
+    border: 1px solid rgba(255, 43, 149, 0.35);
+    border-radius: 6px;
+    color: #FF2B95;
+    font-size: clamp(13px, 1.72cqw, 19px);
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s, filter 0.12s;
+  }
+  .vn-choice-btn:hover:not(:disabled) {
+    background-image: url("./assets/gui/button/choice_hover_background.png");
+    transform: scale(1.015);
+    filter: brightness(1.04);
+  }
+  .vn-choice-btn.cond-miss {
+    opacity: 0.48;
+    color: #555;
+    filter: grayscale(0.7);
+  }
+  .vn-choice-btn.cond-hit {
+    box-shadow: 0 0 0 2px #34d399, 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Game Mode Adjustable Drawer */
+  .vn-prefs-drawer {
+    position: fixed;
+    right: 16px;
+    bottom: 56px;
+    width: min(340px, calc(100vw - 24px));
+    background: #121826;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    padding: 12px 14px;
+    z-index: 2500;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+    display: none;
+  }
+  .vn-prefs-drawer.open { display: block; }
+  .vn-prefs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 7px 0;
+    font-size: 12px;
+  }
+  .vn-prefs-row input[type="range"] { flex: 1; accent-color: #cc0066; }
+
+  /* Save Upload Modal */
+  .save-modal-card { max-width: 660px; }
+  .save-dropzone {
+    border: 1.5px dashed rgba(96, 165, 250, 0.52);
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.55);
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+    margin-bottom: 12px;
+  }
+  .save-dropzone:hover,
+  .save-dropzone.dragover {
+    border-color: #60a5fa;
+    background: rgba(59, 130, 246, 0.12);
+  }
+  .save-path-card {
+    background: #0a0f1a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .save-path-card code {
+    color: #93c5fd;
+    word-break: break-all;
+  }
+  .save-summary-box {
+    background: #0a0f1a;
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: none;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .save-summary-box.show { display: flex; }
+  .save-thumb {
+    width: 128px;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .vn-submodal-body {
+    max-height: 62dvh;
+    overflow-y: auto;
+    font-size: 12.5px;
+  }
+  .vn-aff-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .vn-aff-card {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .vn-hist-row {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.45;
+  }
+
+  /* Right Stage + Tabbed Inspector */
+  .right-pane {
+    width: 390px;
+    min-width: 320px;
+    background: var(--panel);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 12px;
+    gap: 10px;
+  }
+  .right-pane.hidden { display: none; }
+  .insp-panel-shell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .insp-panel-shell.hidden { display: none; }
   .card {
     background: var(--bg);
     border: 1px solid var(--border);
@@ -1678,6 +2335,28 @@
     .mr-search-row input { min-width: 0; width: 100%; flex-basis: 100%; }
     .mr-tracklist { padding: 8px 10px 24px; }
 
+    .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
+    .vn-top-strip { padding: 0 8px; height: 34px; font-size: 11px; }
+    .vn-stage-frame { width: 100% !important; max-height: 56dvh; }
+    .vn-dialogue-window.mode-bottom {
+      height: auto !important;
+      min-height: 110px;
+      max-height: 52% !important;
+    }
+    .vn-dialogue-window.mode-bottom .vn-namebox {
+      margin-left: 6%;
+      font-size: 14px;
+      padding: 2px 10px;
+    }
+    .vn-dialogue-window.mode-bottom .vn-say-body {
+      margin-left: 6%;
+      width: 88%;
+      font-size: 13px;
+      padding: 4px 4px 30px;
+    }
+    .vn-quick-menu { gap: 4px; }
+    .vn-quick-btn { font-size: 10.5px; padding: 2px 4px; }
+    .vn-choice-btn { width: 90%; font-size: 13.5px; padding: 8px 14px; }
     .mount-mode-grid { grid-template-columns: 1fr; }
     .modal-card { padding: 14px 15px; max-height: 86dvh; overflow-y: auto; }
 
@@ -1725,25 +2404,30 @@
   <div class="topbar-left">
     <div class="brand">
       <button class="btn" id="btnToggleSide" title="折叠/展开左侧目录">☰</button>
-      <span class="brand-full">Lessons in Love <small>v0.61.0</small></span>
+      <span class="brand-full">Lessons in Love <span class="brand-pill-ver">v0.61.0</span></span>
       <span class="brand-short">LIL <small>0.61</small></span>
     </div>
-    <nav class="mode-tabs" aria-label="主菜单">
-      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 内容阅读器</button>
-      <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
-    </nav>
+  </div>
+
+  <div class="topbar-center">
+    <label class="top-search-wrap" title="过滤当前分册事件，或输入标签如 day103 回车直跳">
+      <span style="color:var(--muted); font-size:12px;">🔍</span>
+      <input type="text" id="inpTopSearch" placeholder="搜索事件标题，或输入 label (如 day103) 回车直跳... (Ctrl+K)" />
+    </label>
   </div>
 
   <div class="topbar-right">
-    <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 挂载本地目录</button>
+    <button class="btn btn-save-pill" id="btnSaveModal" type="button" title="上传 Ren'Py 存档 (.save / persistent)，按游戏实际变量自动判定分支与解锁状态">💾 存档</button>
+    <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 资源</button>
     <input type="file" id="inpLocalDirFallback" webkitdirectory multiple style="display:none;" />
     <button class="btn mobile-only-fs" id="btnToggleFullscreen" title="进入或退出全屏省空间模式">⛶<span class="btn-fs-label"> 全屏</span></button>
     <button class="btn primary" id="btnExitZen" style="display:none;" title="退出沉浸阅读模式 (Esc)">🧘 退出沉浸</button>
-    <button class="btn primary" id="btnToggleMenuBar" title="收起或展开上方分类菜单栏">⚙️ 菜单栏 ▲</button>
     <div class="nav-history-group" aria-label="历史导航">
-      <button class="nav-hist-btn" id="btnNavBack" disabled title="暂无上一页历史">← 返回</button>
-      <button class="nav-hist-btn" id="btnNavForward" disabled title="暂无下一页历史">前进 →</button>
+      <button class="nav-hist-btn" id="btnNavBack" disabled title="暂无上一页历史">←</button>
+      <button class="nav-hist-btn" id="btnNavForward" disabled title="暂无下一页历史">→</button>
     </div>
+    <button class="btn" id="btnToggleMenuBar" title="收起或展开导航菜单栏" style="display:none;">⚙️</button>
+    <a class="btn btn-classic-link" href="./viewer_classic.html" title="切换回旧版高信息密度界面">🗂️ 经典版</a>
   </div>
 </header>
 
@@ -1757,168 +2441,23 @@
 
 <div class="submenu-bar" id="readerMenuBar">
   <div class="submenu-left">
-    <div class="menu-dropdown" data-menu="media">
-      <button class="menu-trigger" type="button">
-        <span>🎬 音画播放</span>
-        <span class="menu-badge" id="badgeMenuMedia">音·效</span>
-        <span class="menu-caret">▾</span>
-      </button>
-      <div class="menu-popover">
-        <div class="menu-sec-title">画面预览</div>
-        <div class="menu-item-row">
-          <label class="toggle-pill" id="pillVisuals">
-            <input type="checkbox" id="chkVisuals" /> 🖼️ 游戏画面预览
-          </label>
-        </div>
-        <div class="menu-item-row">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">CG 语言</span>
-          <select class="ctl-select dimmed" id="selCgLang" title="切换显示中文汉化CG或英文原版CG" style="max-width:140px;">
-            <option value="en" selected>🖼️ 英文 CG</option>
-            <option value="zh">🖼️ 中文 CG</option>
-          </select>
-        </div>
-        <div class="menu-item-row desktop-only-stage-size">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">画面尺寸 (W)</span>
-          <select class="ctl-select" id="selStageSize" title="切换电脑端画面预览区大小，或按 W 键循环切换" style="max-width:140px;">
-            <option value="compact" selected>📐 紧凑侧栏 (440px)</option>
-            <option value="wide">🖼️ 宽屏大图 (580px)</option>
-            <option value="split">◧ 半屏对开 (50%)</option>
-          </select>
-        </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">音乐与音效</div>
-        <div class="menu-item-row">
-          <label class="toggle-pill on" id="pillMusic">
-            <input type="checkbox" id="chkMusic" checked /> 🎵 背景音乐 (BGM)
-          </label>
-        </div>
-        <div class="menu-item-row">
-          <label class="toggle-pill on" id="pillSound">
-            <input type="checkbox" id="chkSound" checked /> 🔊 剧情音效 (SFX)
-          </label>
-        </div>
-        <div class="menu-item-row">
-          <label class="toggle-pill on" id="pillPreloadMedia" title="阅读停顿时在后台自动缓冲后续画面、BGM 与音效">
-            <input type="checkbox" id="chkPreloadMedia" checked /> ⚡ 预加载后续画面与音频
-          </label>
-        </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">本地资源加速</div>
-        <div class="mount-status-txt" id="localMountStatus">当前：在线图床与音频仓</div>
-        <div class="menu-item-row" style="margin-top:4px;">
-          <div class="menu-btn-pair">
-            <button class="menu-action-btn" id="btnLocalMountMenu" type="button">📂 挂载本地目录</button>
-            <button class="menu-action-btn danger" id="btnLocalUnmount" type="button" style="display:none;">断开挂载</button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <nav class="mode-tabs" aria-label="主模式切换">
+      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 剧本阅读器</button>
+      <button class="mode-tab" id="tabGame" data-mode="game">🎮 游戏模式 (VN)</button>
+      <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
+    </nav>
+  </div>
 
-    <div class="menu-dropdown" data-menu="reading">
-      <button class="menu-trigger" type="button">
-        <span>📖 阅读与同步</span>
-        <span class="menu-badge" id="badgeMenuReading">双语 · 30%</span>
-        <span class="menu-caret">▾</span>
-      </button>
-      <div class="menu-popover">
-        <div class="menu-sec-title">文本与版本</div>
-        <div class="menu-item-row">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">文本语言</span>
-          <select class="ctl-select" id="selLang" title="文本语言显示模式" style="max-width:150px;">
-            <option value="bi">🌐 中英双语</option>
-            <option value="zh">🇨🇳 仅中文</option>
-            <option value="en">🇺🇸 仅英文</option>
-          </select>
-        </div>
-        <div class="menu-item-row">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">版本分支</span>
-          <select class="ctl-select" id="selBonus" title="版本分支过滤" style="max-width:150px;">
-            <option value="all">🔀 全部 (含双分支)</option>
-            <option value="bonus_true">🔞 仅完整版 (bonus=True)</option>
-            <option value="bonus_false">🫂 仅和谐版 (bonus=False)</option>
-          </select>
-        </div>
-        <div class="menu-item-row">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">正文字号</span>
-          <div class="font-size-ctl">
-            <button class="btn" id="btnFontDec" type="button" title="缩小正文字号">A-</button>
-            <button class="btn mono" id="btnFontReset" type="button" title="恢复默认 100% 字号" style="min-width:48px;">100%</button>
-            <button class="btn" id="btnFontInc" type="button" title="放大正文字号">A+</button>
-          </div>
-        </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">滚动音画同步</div>
-        <div class="menu-item-row">
-          <label class="toggle-pill on" id="pillSync" title="滚动正文时按定位线自动同步画面与音频">
-            <input type="checkbox" id="chkSync" checked /> 🔄 滚动自动同步
-          </label>
-        </div>
-        <div class="menu-item-row">
-          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">同步定位线</span>
-          <select class="ctl-select" id="selSyncAnchor" title="设置滚动同步判定线位置" style="max-width:150px;">
-            <option value="0.12">定位：顶部 12%</option>
-            <option value="0.30" selected>定位：偏上 30%</option>
-            <option value="0.40">定位：中上 40%</option>
-            <option value="0.50">定位：居中 50%</option>
-            <option value="0.60">定位：中下 60%</option>
-            <option value="0.70">定位：偏下 70%</option>
-            <option value="0.85">定位：底部 85%</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <div class="menu-dropdown" data-menu="logic">
-      <button class="menu-trigger" type="button">
-        <span>💻 代码逻辑</span>
-        <span class="menu-badge" id="badgeMenuLogic">开 4/4</span>
-        <span class="menu-caret">▾</span>
-      </button>
-      <div class="menu-popover">
-        <div class="menu-sec-title">脚本逻辑总览</div>
-        <div class="menu-item-row">
-          <label class="toggle-pill on" id="pillLogic">
-            <input type="checkbox" id="chkLogic" checked /> 💻 显示代码逻辑与变量追踪
-          </label>
-        </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">逻辑显示细项</div>
-        <div class="menu-sublist" id="logicSublist">
-          <div class="menu-item-row">
-            <label class="toggle-pill on" id="pillShowBranches"><input type="checkbox" id="chkShowBranches" checked /> 🔀 分支条件 (默认收起)</label>
-          </div>
-          <div class="menu-item-row">
-            <label class="toggle-pill on" id="pillShowVars"><input type="checkbox" id="chkShowVars" checked /> 🔧 变量变化 ($ / python)</label>
-          </div>
-          <div class="menu-item-row">
-            <label class="toggle-pill on" id="pillShowMediaNodes"><input type="checkbox" id="chkShowMediaNodes" checked /> 🖼️ 媒体指令 (scene/audio)</label>
-          </div>
-          <div class="menu-item-row">
-            <label class="toggle-pill on" id="pillShowFlow"><input type="checkbox" id="chkShowFlow" checked /> ↪️ 跳转流程 (jump/call)</label>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="menu-dropdown" data-menu="keys">
-      <button class="menu-trigger" type="button">
-        <span>⌨️ 键位介绍</span>
-        <span class="menu-badge" id="badgeMenuKeys">介绍</span>
-        <span class="menu-caret">▾</span>
-      </button>
-      <div class="menu-popover" style="min-width: 315px;">
-        <div class="menu-sec-title">键盘快捷键一览</div>
-        <div class="keymap-grid" id="keymapPreviewGrid"></div>
-      </div>
-    </div>
+  <div class="submenu-right" style="gap:7px;">
+    <span id="shortcutHintText" style="display:none;"></span>
 
     <div class="menu-dropdown" data-menu="bookmarks">
       <button class="menu-trigger" type="button">
-        <span>⭐ 书签收藏</span>
+        <span>⭐ 书签</span>
         <span class="menu-badge" id="badgeMenuBookmarks">0</span>
         <span class="menu-caret">▾</span>
       </button>
-      <div class="menu-popover" style="min-width: 340px;">
+      <div class="menu-popover align-right" style="min-width: 340px;">
         <div class="menu-sec-title">收藏的事件剧情</div>
         <div class="bm-toolbar">
           <button class="menu-action-btn" id="btnBookmarkCurrentMenu" type="button" style="flex:1; justify-content:center;">☆ 收藏当前事件</button>
@@ -1929,13 +2468,131 @@
       </div>
     </div>
 
-    <div class="menu-dropdown" data-menu="tools">
+    <div class="menu-dropdown" data-menu="keys">
       <button class="menu-trigger" type="button">
-        <span>⚙️ 便捷工具</span>
+        <span>⌨️ 键位介绍</span>
+        <span class="menu-badge" id="badgeMenuKeys" style="display:none;">介绍</span>
         <span class="menu-caret">▾</span>
       </button>
-      <div class="menu-popover" style="min-width: 255px;">
-        <div class="menu-sec-title">快速定位与复制</div>
+      <div class="menu-popover align-right" style="min-width: 320px;">
+        <div class="menu-sec-title">键盘快捷键一览</div>
+        <div class="keymap-grid" id="keymapPreviewGrid"></div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="reading">
+      <button class="menu-trigger" type="button">
+        <span>⚙️ 阅读设置</span>
+        <span class="menu-badge" id="badgeMenuReading">双语 · 30%</span>
+        <span class="menu-badge" id="badgeMenuMedia" style="display:none;">音·效</span>
+        <span class="menu-badge" id="badgeMenuLogic" style="display:none;">开 4/4</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover align-right" style="min-width: 330px; max-height: 78dvh; overflow-y: auto;">
+        <div class="menu-sec-title">音画与预览</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill" id="pillVisuals"><input type="checkbox" id="chkVisuals" /> 🖼️ 游戏画面预览 (Q)</label>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">CG 语言</span>
+          <select class="ctl-select dimmed" id="selCgLang" style="max-width:165px;">
+            <option value="en" selected>🖼️ 英文 CG</option>
+            <option value="zh">🖼️ 中文 CG</option>
+          </select>
+        </div>
+        <div class="menu-item-row desktop-only-stage-size">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">画面尺寸 (W)</span>
+          <select class="ctl-select" id="selStageSize" style="max-width:165px;">
+            <option value="compact" selected>📐 紧凑侧栏 (440px)</option>
+            <option value="wide">🖼️ 宽屏大图 (580px)</option>
+            <option value="split">◧ 半屏对开 (50%)</option>
+          </select>
+        </div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillMusic"><input type="checkbox" id="chkMusic" checked /> 🎵 背景音乐 (BGM)</label>
+          <label class="toggle-pill on" id="pillSound"><input type="checkbox" id="chkSound" checked /> 🔊 剧情音效 (SFX)</label>
+        </div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillPreloadMedia"><input type="checkbox" id="chkPreloadMedia" checked /> ⚡ 预加载后续画面与音频</label>
+        </div>
+
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">文本、版本与同步</div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">文本语言</span>
+          <select class="ctl-select" id="selLang" style="max-width:165px;">
+            <option value="bi">🌐 中英双语</option>
+            <option value="zh">🇨🇳 仅中文</option>
+            <option value="en">🇺🇸 仅英文</option>
+          </select>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">版本分支</span>
+          <select class="ctl-select" id="selBonus" style="max-width:165px;">
+            <option value="all">🔀 全部 (含双分支)</option>
+            <option value="bonus_true">🔞 仅完整版 (bonus=True)</option>
+            <option value="bonus_false">🫂 仅和谐版 (bonus=False)</option>
+          </select>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">正文字号</span>
+          <div class="font-size-ctl">
+            <button class="btn" id="btnFontDec" type="button">A-</button>
+            <button class="btn mono" id="btnFontReset" type="button" style="min-width:48px;">100%</button>
+            <button class="btn" id="btnFontInc" type="button">A+</button>
+          </div>
+        </div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillSync"><input type="checkbox" id="chkSync" checked /> 🔄 滚动自动同步</label>
+        </div>
+        <div class="menu-item-row">
+          <span style="font-size:12px; color:var(--muted); white-space:nowrap;">同步定位线</span>
+          <select class="ctl-select" id="selSyncAnchor" style="max-width:165px;">
+            <option value="0.12">定位：顶部 12%</option>
+            <option value="0.30" selected>定位：偏上 30%</option>
+            <option value="0.40">定位：中上 40%</option>
+            <option value="0.50">定位：居中 50%</option>
+            <option value="0.60">定位：中下 60%</option>
+            <option value="0.70">定位：偏下 70%</option>
+            <option value="0.85">定位：底部 85%</option>
+          </select>
+        </div>
+
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">代码逻辑显示</div>
+        <div class="menu-item-row">
+          <label class="toggle-pill on" id="pillLogic"><input type="checkbox" id="chkLogic" checked /> 💻 显示代码逻辑与变量追踪</label>
+        </div>
+        <div class="menu-sublist" id="logicSublist">
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowBranches"><input type="checkbox" id="chkShowBranches" checked /> 🔀 分支条件</label>
+            <label class="toggle-pill on" id="pillShowVars"><input type="checkbox" id="chkShowVars" checked /> 🔧 变量变化</label>
+          </div>
+          <div class="menu-item-row">
+            <label class="toggle-pill on" id="pillShowMediaNodes"><input type="checkbox" id="chkShowMediaNodes" checked /> 🖼️ 媒体指令</label>
+            <label class="toggle-pill on" id="pillShowFlow"><input type="checkbox" id="chkShowFlow" checked /> ↪️ 跳转流程</label>
+          </div>
+        </div>
+
+        <div class="menu-divider"></div>
+        <div class="menu-sec-title">本地目录挂载</div>
+        <div class="mount-status-txt" id="localMountStatus">当前：在线图床与音频仓</div>
+        <div class="menu-item-row" style="margin-top:4px;">
+          <div class="menu-btn-pair">
+            <button class="menu-action-btn" id="btnLocalMountMenu" type="button">📂 挂载本地目录</button>
+            <button class="menu-action-btn danger" id="btnLocalUnmount" type="button" style="display:none;">断开挂载</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-dropdown" data-menu="tools">
+      <button class="menu-trigger" type="button">
+        <span>🧰 工具</span>
+        <span class="menu-caret">▾</span>
+      </button>
+      <div class="menu-popover align-right" style="min-width: 255px;">
+        <div class="menu-sec-title">快速定位与视图</div>
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnLocateActive" type="button"><span>📍 定位到当前激活行</span></button>
         </div>
@@ -1954,8 +2611,6 @@
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnCopyActiveLine" type="button"><span>📋 复制当前台词</span></button>
         </div>
-        <div class="menu-divider"></div>
-        <div class="menu-sec-title">阅读视图</div>
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnToggleZen" type="button"><span>🧘 进入沉浸阅读模式</span></button>
         </div>
@@ -1963,7 +2618,7 @@
           <button class="menu-action-btn" id="btnToggleFullscreenMenu" type="button"><span>⛶ 进入全屏省空间模式</span></button>
         </div>
         <div class="menu-divider"></div>
-        <div class="menu-sec-title">重置与数据</div>
+        <div class="menu-sec-title">缓存与重置</div>
         <div class="menu-item-row">
           <button class="menu-action-btn" id="btnClearSwCache" type="button">
             <span>🧹 清理离线媒体缓存</span>
@@ -1978,10 +2633,6 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <div class="submenu-right">
-    <span id="shortcutHintText" style="font-size:11.5px; color:var(--muted);"></span>
   </div>
 </div>
 
@@ -2016,22 +2667,29 @@
 
   <main class="center-pane">
     <div class="event-header">
-      <div class="event-header-title">
-        <div class="ev-header-title-row">
-          <img class="ev-char-avatar" id="evCharAvatar" alt="character avatar" />
-          <div>
-            <h2 id="evTitle">正在加载目录...</h2>
-            <div class="event-header-meta" id="evMeta"></div>
+      <div class="event-header-top">
+        <div class="event-header-title">
+          <div class="ev-breadcrumb" id="evBreadcrumb">主线目录 &gt; Event</div>
+          <div class="ev-header-title-row">
+            <img class="ev-char-avatar" id="evCharAvatar" alt="character avatar" />
+            <div>
+              <h2 id="evTitle">正在加载目录...</h2>
+              <div class="event-header-meta" id="evMeta"></div>
+            </div>
           </div>
         </div>
+        <div class="event-nav-btns">
+          <button class="ev-chip-btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
+          <button class="ev-chip-btn" id="btnQuickLangCycle" type="button" title="一键切换 双语 / 仅中文 / 仅英文">🌐 双语</button>
+          <button class="ev-chip-btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开分支</button>
+          <button class="ev-chip-btn" id="btnCollapseAllBranches" title="收起当前事件全部分支">收起分支</button>
+          <button class="ev-chip-btn" id="btnQuickToggleVisuals" type="button" title="显示或隐藏游戏画面预览 (Q)">🖼️ 显示画面</button>
+          <button class="ev-chip-btn" id="btnLaunchGameHere" type="button" title="直接用 Ren'Py 游戏模式游玩当前事件">🎮 游玩本段</button>
+        </div>
       </div>
-      <div class="event-nav-btns">
-        <button class="btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
-        <button class="btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开全部分支</button>
-        <button class="btn" id="btnCollapseAllBranches" title="收起当前事件全部分支">收起全部分支</button>
-        <button class="btn" id="btnPrevEv">← 上一事件</button>
-        <button class="btn" id="btnQuickToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
-        <button class="btn" id="btnNextEv">下一事件 →</button>
+      <div style="display:none;">
+        <button id="btnPrevEv"></button>
+        <button id="btnNextEv"></button>
       </div>
     </div>
     <div class="script-wrap">
@@ -2074,64 +2732,200 @@
       </div>
     </div>
 
-    <div class="card" id="cardAudio">
-      <div class="card-title">
-        <span>🎵 音频播放器 (BGM / SFX)</span>
-        <span id="audioTrackName" class="mono" style="color:var(--accent-hover); font-size:11px;">无 BGM</span>
+    <div class="insp-panel-shell" id="cardInspectorShell">
+      <div class="insp-tabs">
+        <button class="insp-tab-btn active" data-insp-tab="logic" type="button">分支与变量</button>
+        <button class="insp-tab-btn" data-insp-tab="save" type="button">存档状态</button>
+        <button class="insp-tab-btn" data-insp-tab="audio" type="button">音频细节</button>
       </div>
-      <div class="audio-controls">
-        <div class="audio-notice" id="audioNotice">🔇 浏览器拦截了首次自动播放 — 点击页面任意处或此处立即激活音频</div>
-        <div class="audio-load-box" id="audioLoadBox" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11px; color:var(--accent-text); margin-bottom:4px;">
-            <span id="audioLoadText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
-            <span id="audioLoadPct" class="mono" style="color:var(--accent-hover); flex-shrink:0;"></span>
-          </div>
-          <div class="media-prog-track"><div class="media-prog-fill" id="audioLoadFill"></div></div>
-        </div>
-        <div class="audio-row">
-          <button class="btn primary" id="btnAudioPlayPause">▶ 播放/暂停 BGM</button>
-          <button class="btn" id="btnSfxReplay" disabled>🔊 重放最新音效</button>
-          <button class="btn" id="btnSfxStop" disabled>⏹ 停止音效</button>
-        </div>
-        <div class="audio-row">
-          <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音乐音量</span>
-          <input type="range" id="rngVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
-          <span id="volPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
-        </div>
-        <div class="audio-row">
-          <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音效音量</span>
-          <input type="range" id="rngSfxVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
-          <span id="sfxVolPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
-        </div>
-        <div class="audio-row" style="justify-content:space-between;">
-          <span style="font-size:11px; color:var(--muted);">当前音效</span>
-          <span id="sfxName" class="mono" style="font-size:11px; color:var(--muted);">无音效</span>
-        </div>
-        <audio id="bgmPlayer" loop preload="auto"></audio>
-        <audio id="sfxPlayer" preload="auto"></audio>
-      </div>
-    </div>
 
-    <div class="card" id="cardInspector">
-      <div class="card-title">
-        <span>🧠 分支上下文 &amp; 变量状态追踪</span>
-        <span id="inspLineInfo" class="mono" style="font-size:11px; color:var(--muted);"></span>
+      <div class="insp-panel" id="cardInspector" data-insp-panel="logic">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>🧠 分支上下文与变量</span>
+          <span id="inspLineInfo" class="mono" style="font-size:11px; color:var(--muted);"></span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">当前激活分支条件：</div>
+          <div class="ctx-chain mono" id="ctxBranch">（顶层主干，无条件限制）</div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">截至当前行的变量变化：</div>
+          <div style="max-height: 220px; overflow-y: auto;">
+            <table class="var-table">
+              <thead><tr><th>变量名</th><th>操作</th><th>值 / 表达式</th><th>次数</th></tr></thead>
+              <tbody id="varTableBody"><tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-      <div style="margin-bottom:8px;">
-        <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">当前激活分支条件：</div>
-        <div class="ctx-chain mono" id="ctxBranch">（顶层主干，无条件限制）</div>
+
+      <div class="insp-panel hidden" id="cardSaveStatusPanel" data-insp-panel="save">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>💾 当前存档联动</span>
+          <button class="btn" id="btnOpenSaveFromTab" type="button" style="padding:2px 8px; font-size:11px;">上传/管理</button>
+        </div>
+        <div id="inspSaveSummary" style="font-size:12px; color:var(--muted); line-height:1.55;">
+          尚未上传存档；上传 `.save` 后可在这里看到角色好感与当前事件真实分支命中情况。
+        </div>
       </div>
-      <div>
-        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">截至当前行的变量变化（本事件）：</div>
-        <div style="max-height: 240px; overflow-y: auto;">
-          <table class="var-table">
-            <thead><tr><th>变量名</th><th>操作</th><th>值 / 表达式</th><th>次数</th></tr></thead>
-            <tbody id="varTableBody"><tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr></tbody>
-          </table>
+
+      <div class="insp-panel hidden" id="cardAudio" data-insp-panel="audio">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>🎵 音频播放器 (BGM / SFX)</span>
+          <span id="audioTrackName" class="mono" style="color:var(--accent-hover); font-size:11px;">无 BGM</span>
+        </div>
+        <div class="audio-controls">
+          <div class="audio-notice" id="audioNotice">🔇 浏览器拦截了首次自动播放 — 点击页面任意处或此处立即激活音频</div>
+          <div class="audio-load-box" id="audioLoadBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11px; color:var(--accent-text); margin-bottom:4px;">
+              <span id="audioLoadText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+              <span id="audioLoadPct" class="mono" style="color:var(--accent-hover); flex-shrink:0;"></span>
+            </div>
+            <div class="media-prog-track"><div class="media-prog-fill" id="audioLoadFill"></div></div>
+          </div>
+          <div class="audio-row">
+            <button class="btn primary" id="btnAudioPlayPause">▶ 播放/暂停 BGM</button>
+            <button class="btn" id="btnSfxReplay" disabled>🔊 重放最新音效</button>
+            <button class="btn" id="btnSfxStop" disabled>⏹ 停止音效</button>
+          </div>
+          <div class="audio-row">
+            <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音乐音量</span>
+            <input type="range" id="rngVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
+            <span id="volPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
+          </div>
+          <div class="audio-row">
+            <span style="font-size:11.5px; color:var(--muted); min-width:52px;">音效音量</span>
+            <input type="range" id="rngSfxVolume" min="0" max="1" step="0.01" value="0.15" style="flex:1;" />
+            <span id="sfxVolPctLabel" class="mono" style="font-size:11px; min-width:34px; text-align:right;">15%</span>
+          </div>
+          <div class="audio-row" style="justify-content:space-between;">
+            <span style="font-size:11px; color:var(--muted);">当前音效</span>
+            <span id="sfxName" class="mono" style="font-size:11px; color:var(--muted);">无音效</span>
+          </div>
+          <audio id="bgmPlayer" loop preload="auto"></audio>
+          <audio id="sfxPlayer" preload="auto"></audio>
         </div>
       </div>
     </div>
   </aside>
+</div>
+
+<!-- Desktop Bottom Transport & Mini Audio Bar -->
+<div class="reader-bottom-bar" id="readerBottomBar">
+  <div class="rbb-side">
+    <button class="btn" id="btnBottomPrevEv" type="button">◀ 上一事件</button>
+  </div>
+  <div class="rbb-center">
+    <span class="rbb-track mono" id="rbbTrackName">♪ 无 BGM</span>
+    <button class="btn primary" id="rbbPlayPause" type="button" style="padding:3px 10px;">▶ / ⏸</button>
+    <label class="rbb-vol-wrap"><span>🎵</span><input type="range" id="rbbVol" min="0" max="1" step="0.01" value="0.15" /></label>
+    <button class="btn" id="rbbSfxReplay" type="button" disabled title="重放当前音效">🔊</button>
+    <button class="btn" id="rbbSfxStop" type="button" disabled title="停止音效">⏹</button>
+    <button class="btn" id="rbbToggleVisuals" type="button" title="显示或隐藏画面 (Q)">🖼️ 画面</button>
+  </div>
+  <div class="rbb-side">
+    <button class="btn" id="btnBottomNextEv" type="button">下一事件 ▶</button>
+  </div>
+</div>
+
+<!-- Mode 3: Ren'Py 100% UI Game Mode -->
+<div class="game-workspace hidden" id="gameWorkspace">
+  <div class="vn-top-strip" id="vnTopStrip">
+    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+      <span class="mono" id="vnEventLabel" style="font-size:12px; color:#f1f5f9; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">🎮 游戏模式</span>
+      <span class="menu-badge" id="vnSaveBadge">默认变量</span>
+      <span class="menu-badge" id="vnNodeProgress">0 / 0</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="btn" id="btnVnRestartEvent" type="button" style="padding:2px 8px; font-size:11px;">↺ 从本事件开头</button>
+      <button class="btn" id="btnVnSyncReader" type="button" style="padding:2px 8px; font-size:11px;">📖 定位到阅读器</button>
+      <button class="btn" id="btnVnOpenPrefsTop" type="button" style="padding:2px 8px; font-size:11px;">⚙️ 对话框调整</button>
+      <button class="btn" id="btnVnHideUiTop" type="button" style="padding:2px 8px; font-size:11px;" title="隐藏全部 UI 纯享 CG (H)">👁️ 隐藏UI</button>
+    </div>
+  </div>
+
+  <button class="vn-unhide-fab" id="btnVnUnhideUi" type="button">👁️ 显示游戏 UI (H)</button>
+
+  <div class="vn-stage-outer" id="vnStageOuter">
+    <div class="vn-stage-frame" id="vnStageFrame" title="左键推进剧情 · 滚轮向上/A回退 · 右键或按 H 隐藏 UI">
+      <div class="vn-bg-layer" id="vnBgColor" style="display:none;"></div>
+      <img class="vn-bg-layer" id="vnSceneImg" style="display:none;" alt="vn scene" />
+      <video class="vn-bg-layer" id="vnSceneVid" style="display:none;" autoplay loop muted playsinline></video>
+      <img class="vn-bg-layer" id="vnShowImg" style="display:none;" alt="vn show" />
+      <video class="vn-bg-layer" id="vnShowVid" style="display:none;" autoplay loop muted playsinline></video>
+
+      <div class="vn-loading-pill" id="vnLoadingPill">⏳ 资源加载中...</div>
+
+      <div class="vn-choice-overlay" id="vnChoiceOverlay"></div>
+
+      <!-- Default authentic Ren'Py say box (bottom / floating) -->
+      <div class="vn-dialogue-window mode-bottom" id="vnDialogueBox">
+        <div class="vn-dialogue-bg"></div>
+        <div class="vn-drag-handle" id="vnDragHandle">
+          <span>⠿ 拖动小窗口</span>
+          <span style="font-size:10px; color:#94a3b8;">点下面推进</span>
+        </div>
+        <div class="vn-namebox hidden" id="vnNamebox"></div>
+        <div class="vn-say-body" id="vnSayBody">点击画面、按空格或 D 推进剧情…</div>
+        <div class="vn-quick-menu" id="vnQuickMenu">
+          <button class="vn-quick-btn" data-vn-q="history" type="button" title="历史记录 (History)">历史 History</button>
+          <button class="vn-quick-btn" data-vn-q="skip" type="button" title="快进 (Skip)">跳过 Skip</button>
+          <button class="vn-quick-btn" data-vn-q="auto" type="button" title="自动播放 (Auto)">自动 Auto</button>
+          <button class="vn-quick-btn" data-vn-q="tracker" type="button" title="返回目录选择其他事件">事件追踪</button>
+          <button class="vn-quick-btn" data-vn-q="progress" type="button" title="查看好感度/存档角色数据">进度好感</button>
+          <button class="vn-quick-btn" data-vn-q="save_load" type="button" title="上传并应用存档">读取存档</button>
+          <button class="vn-quick-btn" data-vn-q="prefs" type="button" title="调整对话框大小、位置与透明度">对话框调整</button>
+          <button class="vn-quick-btn" data-vn-q="hide_ui" type="button" title="隐藏对话框纯享画面 (H)">隐藏UI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjustable Dialogue Window Drawer -->
+  <div class="vn-prefs-drawer" id="vnPrefsDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <strong style="font-size:13px; color:#f8fafc;">🎛️ 对话框小窗口自由调节</strong>
+      <button class="btn" id="btnCloseVnPrefs" type="button" style="padding:2px 8px; font-size:11px;">关闭</button>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">显示形态</span>
+      <select class="ctl-select" id="selVnBoxMode" style="max-width:190px;">
+        <option value="bottom" selected>原版贴底 (100% Ren'Py UI)</option>
+        <option value="below">画面外独立底栏 (零遮挡 CG)</option>
+        <option value="floating">悬浮小窗口 (可自由拖拽)</option>
+      </select>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">窗口宽度</span>
+      <input type="range" id="rngVnWidth" min="45" max="100" step="1" value="100" />
+      <span class="mono" id="lblVnWidth" style="min-width:38px; text-align:right;">100%</span>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">窗口高度</span>
+      <input type="range" id="rngVnScale" min="75" max="135" step="5" value="100" />
+      <span class="mono" id="lblVnScale" style="min-width:38px; text-align:right;">100%</span>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">文字字号</span>
+      <input type="range" id="rngVnFont" min="75" max="145" step="5" value="100" />
+      <span class="mono" id="lblVnFont" style="min-width:38px; text-align:right;">100%</span>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">背景透明</span>
+      <input type="range" id="rngVnOpacity" min="20" max="100" step="2" value="96" />
+      <span class="mono" id="lblVnOpacity" style="min-width:38px; text-align:right;">96%</span>
+    </div>
+    <div class="vn-prefs-row">
+      <span style="color:var(--muted);">配色主题</span>
+      <select class="ctl-select" id="selVnTheme" style="max-width:190px;">
+        <option value="classic" selected>原版白底粉边 (textbox.png)</option>
+        <option value="dark">夜间半透明暗色</option>
+      </select>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+      <button class="btn" id="btnResetVnPrefs" type="button" style="font-size:11.5px;">↺ 还原默认</button>
+    </div>
+  </div>
 </div>
 
 <!-- Mode 2: Music Appreciation Room -->
@@ -2322,11 +3116,65 @@
   <div class="mobile-sheet-body" id="mobileSheetBody"></div>
 </div>
 
+<div class="modal-backdrop" id="saveUploadModal">
+  <div class="modal-card save-modal-card">
+    <h3 class="modal-title">💾 上传 Ren'Py 存档（同步真实分支与角色变量）</h3>
+    <div class="save-dropzone" id="saveDropzone">
+      <div style="font-size:13.5px; font-weight:700; color:#e2e8f0; margin-bottom:4px;">点击选择或拖入 <code>.save</code> 存档文件（可同时选 <code>persistent</code>）</div>
+      <div style="font-size:11.5px; color:var(--muted);">全部解析在你的浏览器本地内存中完成，不会上传任何文件到外部服务器。</div>
+      <input type="file" id="inpSaveFiles" multiple accept=".save,.bin,*/*" style="display:none;" />
+    </div>
+
+    <div class="save-summary-box" id="saveSummaryBox">
+      <img class="save-thumb" id="saveThumbImg" alt="save screenshot" style="display:none;" />
+      <div style="flex:1; min-width:0; font-size:12px; line-height:1.55;">
+        <div id="saveSummaryMain" style="color:#f8fafc; font-weight:600;"></div>
+        <div id="saveSummarySub" style="color:var(--muted); margin-top:2px;"></div>
+        <div id="saveSummaryChars" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+      <label class="toggle-pill on" id="pillSaveHighlight"><input type="checkbox" id="chkSaveHighlight" checked /> ✅ 在阅读器中标注存档命中/未触发分支</label>
+      <label class="toggle-pill on" id="pillSaveAutoCollapse"><input type="checkbox" id="chkSaveAutoCollapse" checked /> 🔀 切换事件时自动展开命中路径</label>
+    </div>
+
+    <div class="mount-guide-box" style="margin-bottom:10px;">
+      <strong style="display:block; margin-bottom:6px;">📍 各端存档位置指引（复制后可直接在地址栏/文件管理器打开）：</strong>
+      <div class="save-path-card">
+        <div><strong>Windows (PC)</strong>：<code id="txtWinSavePath">%APPDATA%\RenPy\Test2-1577602671</code><div style="color:var(--muted); font-size:11px; margin-top:2px;">对应目录如 <code>C:\Users\&lt;用户名&gt;\AppData\Roaming\RenPy\Test2-1577602671</code>，内含 <code>1-1-LT1.save</code> 等存档与 <code>persistent</code></div></div>
+        <button class="btn copy-path-btn" data-copy-path="%APPDATA%\RenPy\Test2-1577602671" type="button">复制</button>
+      </div>
+      <div class="save-path-card">
+        <div><strong>Android (手机端)</strong>：<code>0/Documents/RenPy_Saves/com.lil.lessons</code><div style="color:var(--muted); font-size:11px; margin-top:2px;">即内部存储 → <code>Documents</code> → <code>RenPy_Saves</code> → <code>com.lil.lessons</code>（部分机型在 <code>Android/data/com.lil.lessons/files/saves</code>）</div></div>
+        <button class="btn copy-path-btn" data-copy-path="Documents/RenPy_Saves/com.lil.lessons" type="button">复制</button>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn danger" id="btnClearLoadedSave" type="button" style="display:none; color:#ffe4ec; border-color:var(--rose);">🗑️ 清除当前存档</button>
+      <button class="btn primary" id="btnPickSaveFiles" type="button">📂 选择存档文件</button>
+      <button class="btn" id="btnCloseSaveModal" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="vnSubModal">
+  <div class="modal-card save-modal-card">
+    <h3 class="modal-title" id="vnSubModalTitle">ℹ️ 信息</h3>
+    <div class="vn-submodal-body" id="vnSubModalBody"></div>
+    <div class="modal-actions" style="margin-top:12px;">
+      <button class="btn primary" id="btnCloseVnSubModal" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="移动端导航">
   <button class="mb-nav-btn active" data-mb-pane="script" type="button"><span class="mb-ico">📖</span><span>剧情</span></button>
   <button class="mb-nav-btn" data-mb-pane="dir" type="button"><span class="mb-ico">📂</span><span>目录</span></button>
-  <button class="mb-nav-btn" data-mb-pane="inspector" type="button"><span class="mb-ico">🧠</span><span>音画/变量</span></button>
-  <button class="mb-nav-btn" data-mb-pane="menu" type="button"><span class="mb-ico">⚙️</span><span>菜单</span></button>
+  <button class="mb-nav-btn" data-mb-pane="game" type="button"><span class="mb-ico">🎮</span><span>游戏</span></button>
+  <button class="mb-nav-btn" data-mb-pane="inspector" type="button"><span class="mb-ico">🧠</span><span>音画</span></button>
+  <button class="mb-nav-btn" data-mb-pane="menu" type="button"><span class="mb-ico">⚙️</span><span>设置</span></button>
   <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
 </nav>
 
@@ -2334,12 +3182,16 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261216a"></script>
-<script src="./viewer_data/music_catalog.js?v=20261216a"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261216a"></script>
+<script src="./viewer_data/catalog.js?v=20261218a"></script>
+<script src="./viewer_data/music_catalog.js?v=20261218a"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261218a"></script>
+<script src="./viewer_data/game_defaults.js?v=20261218a"></script>
+<script src="./renpy_save_engine.js?v=20261218a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261216a";
+  const DATA_REV = "20261218a";
+  const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
+  const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
   const MCAT = window.__LIL_MUSIC_CATALOG__;
   if (!CAT) {
@@ -2526,6 +3378,8 @@
     const pct = Math.round(state.volume * 100) + "%";
     document.getElementById("rngVolume").value = state.volume;
     document.getElementById("mrRngVolume").value = state.volume;
+    const rbbVolEl = document.getElementById("rbbVol");
+    if (rbbVolEl) rbbVolEl.value = state.volume;
     document.getElementById("volPctLabel").textContent = pct;
     document.getElementById("mrVolPctLabel").textContent = pct;
     if (persist) saveUserSettings();
@@ -3612,15 +4466,27 @@
     state.appMode = mode;
     if (mode !== "reader") state.zenMode = false;
     document.getElementById("tabReader").classList.toggle("active", mode === "reader");
+    const tabGameEl = document.getElementById("tabGame");
+    if (tabGameEl) tabGameEl.classList.toggle("active", mode === "game");
     document.getElementById("tabMusic").classList.toggle("active", mode === "music");
     document.getElementById("readerWorkspace").classList.toggle("hidden", mode !== "reader");
+    const gameWs = document.getElementById("gameWorkspace");
+    if (gameWs) gameWs.classList.toggle("hidden", mode !== "game");
     document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
     updateLayoutVisibility();
 
     if (mode === "music") {
+      if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
       bgmPlayer.pause();
       stopSfx(0);
+    } else if (mode === "game") {
+      mrPlayer.pause();
+      document.getElementById("mrPlayPause").textContent = "▶ 播放";
+      if (typeof startGameModeFromCurrent === "function") {
+        startGameModeFromCurrent(Boolean(opts.keepVnPosition));
+      }
     } else {
+      if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
       mrPlayer.pause();
       document.getElementById("mrPlayPause").textContent = "▶ 播放";
       if (state.enableMusic && state.currentBgmSrc && !state.userPausedBgm) {
@@ -3633,6 +4499,8 @@
   }
 
   document.getElementById("tabReader").addEventListener("click", () => switchAppMode("reader"));
+  const tabGameBtn = document.getElementById("tabGame");
+  if (tabGameBtn) tabGameBtn.addEventListener("click", () => switchAppMode("game"));
   document.getElementById("tabMusic").addEventListener("click", () => switchAppMode("music"));
 
   document.querySelectorAll(".menu-dropdown").forEach((dd) => {
@@ -3812,6 +4680,7 @@
 
   function updateLayoutVisibility() {
     const isReader = state.appMode === "reader";
+    const isGame = state.appMode === "game";
     const isZen = isReader && state.zenMode;
     const menuBar = document.getElementById("readerMenuBar");
     const toggleBtn = document.getElementById("btnToggleMenuBar");
@@ -3819,12 +4688,12 @@
     const exitZenBtn = document.getElementById("btnExitZen");
     const sidebarEl = document.getElementById("sidebar");
     const toggleZenBtn = document.getElementById("btnToggleZen");
+    const rbbEl = document.getElementById("readerBottomBar");
 
-    if (menuBar) menuBar.classList.toggle("hidden", !isReader || state.menuBarCollapsed || isZen);
+    if (menuBar) menuBar.classList.toggle("hidden", (isReader && (state.menuBarCollapsed || isZen)) || (isGame && isMobileViewport()));
+    if (rbbEl) rbbEl.classList.toggle("hidden", !isReader || isZen);
     if (toggleBtn) {
-      toggleBtn.style.display = (isReader && !isZen) ? "" : "none";
-      toggleBtn.textContent = state.menuBarCollapsed ? "⚙️ 菜单栏 ▼" : "⚙️ 菜单栏 ▲";
-      toggleBtn.classList.toggle("primary", !state.menuBarCollapsed);
+      toggleBtn.style.display = "none";
     }
     if (sideBtn) sideBtn.style.display = (isReader && !isZen) ? "" : "none";
     if (exitZenBtn) exitZenBtn.style.display = isZen ? "" : "none";
@@ -3836,11 +4705,16 @@
     const showDesktopZenStage = isZen && !isMobileViewport() && state.showVisuals;
     cardVisual.classList.toggle("hidden", !state.showVisuals);
     document.getElementById("selCgLang").classList.toggle("dimmed", !state.showVisuals);
-    cardAudio.classList.toggle("hidden", showDesktopZenStage || (!state.enableMusic && !state.enableSound));
-    cardInspector.classList.toggle("hidden", showDesktopZenStage || !state.showLogic);
+    const cardSavePanel = document.getElementById("cardSaveStatusPanel");
+    const inspShell = document.getElementById("cardInspectorShell");
+    const hasInspectorTabs = !showDesktopZenStage && (state.showLogic || state.enableMusic || state.enableSound || state.loadedSave);
+    if (inspShell) inspShell.classList.toggle("hidden", !hasInspectorTabs);
+    if (cardSavePanel) {
+      // keep tab panel controlled by active inspector tab
+    }
     syncAnchorLine.classList.toggle("hidden", !state.syncScroll);
     syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
-    const anyRight = state.showVisuals || state.enableMusic || state.enableSound || state.showLogic;
+    const anyRight = state.showVisuals || hasInspectorTabs;
     rightPane.classList.toggle("hidden", (isZen && !showDesktopZenStage) || !anyRight);
     rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
     document.body.classList.toggle("mobile-visuals-on", Boolean(state.showVisuals));
@@ -3861,6 +4735,7 @@
         const p = btn.dataset.mbPane;
         let isActive = false;
         if (p === "music") isActive = state.appMode === "music";
+        else if (p === "game") isActive = state.appMode === "game";
         else if (p === "menu") isActive = state.appMode === "reader" && !state.menuBarCollapsed;
         else isActive = state.appMode === "reader" && state.mobilePane === p;
         btn.classList.toggle("active", isActive);
@@ -3874,6 +4749,10 @@
     updateLocalMountUi();
     syncFullscreenUi();
     syncVisualToggleButtons();
+    const rbbVisBtn = document.getElementById("rbbToggleVisuals");
+    if (rbbVisBtn) rbbVisBtn.classList.toggle("primary", Boolean(state.showVisuals));
+    const rbbT = document.getElementById("rbbTrackName");
+    if (rbbT) rbbT.textContent = "♪ " + (state.currentBgmName || "无 BGM");
   }
 
   function syncStageSizeUi() {
@@ -4034,6 +4913,8 @@
       const p = btn.dataset.mbPane;
       if (p === "music") {
         switchAppMode("music");
+      } else if (p === "game") {
+        switchAppMode("game");
       } else if (p === "menu") {
         closeAllMenuPopovers();
         if (state.appMode !== "reader") {
@@ -4885,11 +5766,15 @@
       div.dataset.arrIdx = i;
       const disp = titleZh && titleZh !== titleEn ? `${titleZh} / ${titleEn}` : titleEn;
       const starHtml = isEventBookmarked(bundleMeta.id, ev.idx) ? `<span class="ev-star" title="已收藏">★</span>` : "";
+      const effStore = getEffectiveSaveStore();
+      const saveSeenHtml = (state.loadedSave && ev.rl && effStore[ev.rl] === true)
+        ? `<span class="ev-save-seen" title="你的存档已完成/触发此事件">✓</span>`
+        : "";
       div.innerHTML = `
-        <div class="ev-title">${starHtml}[${String(ev.idx).padStart(3, "0")}] ${escHtml(disp)}</div>
+        <div class="ev-title">${saveSeenHtml}${starHtml}[${String(ev.idx).padStart(3, "0")}] ${escHtml(disp)}</div>
         <div class="ev-sub">
           <span class="mono">${escHtml(ev.rl)}</span>
-          <span>${ev.xr ? "跨区引用" : `${ev.sc}句 · ${ev.lc}逻辑`}</span>
+          <span class="ev-count-tag">${ev.xr ? "跨区引用" : `${ev.sc}句 · ${ev.lc}逻辑`}</span>
         </div>
       `;
       div.addEventListener("click", () => {
@@ -5049,25 +5934,39 @@
 
     if (n.k === "choice") {
       const cd = n.cd ? `<span class="badge b-cond">if ${escHtml(n.cd)}</span>` : "";
+      const chDec = state.saveHighlight && state.currentEvEval && state.currentEvEval.choiceDecisions ? state.currentEvEval.choiceDecisions.get(ni) : null;
+      const saveBadge = chDec
+        ? (chDec.status === "matched"
+            ? `<span class="badge b-save-hit">✅ 存档可触发</span>`
+            : (chDec.status === "skipped" ? `<span class="badge b-save-miss">⛔ 存档未满足</span>` : ""))
+        : "";
+      const saveMissCls = chDec && chDec.status === "skipped" ? " save-missed" : "";
       const zh = n.zh || n.en;
       const cls = childCount > 0 ? "branch-toggle" : "";
       let textHtml = "";
       if (state.lang === "bi") {
-        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>` +
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}${saveBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>` +
           (n.zh && n.zh !== n.en ? `<div class="en-line">${formatRenpyText(n.en)}</div>` : "");
       } else if (state.lang === "zh") {
-        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>`;
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}${saveBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">选项</span>${cd}${formatRenpyText(zh)}${countPill}</div>`;
       } else {
-        textHtml = `<div class="zh-line">${caretHtml}${bBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">Choice</span>${cd}${formatRenpyText(n.en)}${countPill}</div>`;
+        textHtml = `<div class="zh-line">${caretHtml}${bBadge}${saveBadge}<span class="badge" style="background:rgba(192,132,252,.2);color:#e9d5ff;">Choice</span>${cd}${formatRenpyText(n.en)}${countPill}</div>`;
       }
-      return `<div class="node-row choice-box ${cls}${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">${lineBadge}${textHtml}</div>`;
+      return `<div class="node-row choice-box ${cls}${guideCls}${saveMissCls}" data-ni="${ni}" style="margin-left:${indentPx}px">${lineBadge}${textHtml}</div>`;
     }
 
     if (n.k === "branch_open") {
       const bCls = `bkind-${n.bk || "cond"}`;
       const cls = childCount > 0 ? "branch-toggle" : "";
-      return `<div class="node-row logic-branch ${bCls} ${cls}${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
-        `${lineBadge}${caretHtml}${bBadge}<span class="badge b-cond">🔀 ${(n.bw || "if").toUpperCase()}</span><code class="mono">${escHtml(n.c)}</code>${countPill}` +
+      const brDec = state.saveHighlight && state.currentEvEval && state.currentEvEval.branchDecisions ? state.currentEvEval.branchDecisions.get(ni) : null;
+      const saveBadge = brDec
+        ? (brDec.status === "matched"
+            ? `<span class="badge b-save-hit">✅ 存档命中</span>`
+            : (brDec.status === "skipped" ? `<span class="badge b-save-miss">⛔ 未触发</span>` : ""))
+        : "";
+      const saveMissCls = brDec && brDec.status === "skipped" ? " save-missed" : "";
+      return `<div class="node-row logic-branch ${bCls} ${cls}${guideCls}${saveMissCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
+        `${lineBadge}${caretHtml}${bBadge}${saveBadge}<span class="badge b-cond">🔀 ${(n.bw || "if").toUpperCase()}</span><code class="mono">${escHtml(n.c)}</code>${countPill}` +
         `</div>`;
     }
 
@@ -5139,6 +6038,28 @@
     const ev = state.bundleData.events[state.evIdx];
     const titleDisp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : ev.en;
     evTitleEl.textContent = `[${String(ev.idx).padStart(3, "0")}] ${titleDisp}`;
+    const bcEl = document.getElementById("evBreadcrumb");
+    if (bcEl) {
+      const foundB = findBundleMeta(state.bundleId);
+      const secTitle = foundB && CAT.sections[foundB.si] ? CAT.sections[foundB.si].title : "目录";
+      bcEl.textContent = `${secTitle} › Event [${String(ev.idx).padStart(3, "0")}]`;
+    }
+
+    // Evaluate branches with loaded save (if any)
+    if (SAVE_ENGINE && state.loadedSave && !ev.xr) {
+      const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels)
+        ? new Set(state.loadedPersistent.seenLabels)
+        : null;
+      const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+      state.currentEvEval = SAVE_ENGINE.evaluateEventWithSave(ev, getEffectiveSaveStore(), persVars, seenSet);
+      if (state.saveAutoCollapse && state.expandedBranches.size === 0 && state.currentEvEval.branchDecisions) {
+        for (const [ni, dec] of state.currentEvEval.branchDecisions.entries()) {
+          if (dec.status === "matched") state.expandedBranches.add(ni);
+        }
+      }
+    } else {
+      state.currentEvEval = null;
+    }
 
     if (ev.xr) {
       evMetaEl.innerHTML = `根标签: <span class="mono">${escHtml(ev.rl)}</span>`;
@@ -6165,6 +7086,12 @@
     if (target) target.classList.add("active-row");
     applyMediaUpTo(nodeIdx, triggerMode);
     updateInspector(nodeIdx);
+    const rbbT = document.getElementById("rbbTrackName");
+    if (rbbT) rbbT.textContent = "♪ " + (state.currentBgmName || "无 BGM");
+    const rbbRep = document.getElementById("rbbSfxReplay");
+    const rbbStp = document.getElementById("rbbSfxStop");
+    if (rbbRep) rbbRep.disabled = document.getElementById("btnSfxReplay").disabled;
+    if (rbbStp) rbbStp.disabled = document.getElementById("btnSfxStop").disabled;
     scheduleSaveProgress();
   }
 
@@ -6839,8 +7766,14 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       const lmm = document.getElementById("localMountModal");
+      const svm = document.getElementById("saveUploadModal");
+      const vsm = document.getElementById("vnSubModal");
       const mms = document.getElementById("mobileMenuSheet");
-      if (lmm && lmm.classList.contains("open")) {
+      if (svm && svm.classList.contains("open")) {
+        closeSaveUploadModal();
+      } else if (vsm && vsm.classList.contains("open")) {
+        closeVnSubModal();
+      } else if (lmm && lmm.classList.contains("open")) {
         closeLocalMountModal();
       } else if (document.querySelector(".menu-dropdown.open") || (mms && mms.classList.contains("open"))) {
         closeAllMenuPopovers();
@@ -6853,11 +7786,21 @@
       }
       return;
     }
+    if ((e.ctrlKey || e.metaKey) && e.code === "KeyK") {
+      e.preventDefault();
+      const topSearch = document.getElementById("inpTopSearch");
+      if (topSearch) { topSearch.focus(); topSearch.select(); }
+      return;
+    }
+    if (state.appMode === "game") {
+      if (typeof handleVnKeydown === "function" && handleVnKeydown(e)) return;
+    }
     if (state.appMode !== "reader") return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const rm = document.getElementById("resumeModal");
     const lmm = document.getElementById("localMountModal");
-    if ((rm && rm.classList.contains("open")) || (lmm && lmm.classList.contains("open"))) return;
+    const svm = document.getElementById("saveUploadModal");
+    if ((rm && rm.classList.contains("open")) || (lmm && lmm.classList.contains("open")) || (svm && svm.classList.contains("open"))) return;
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
     if (e.code === "KeyE" && !e.shiftKey) {
@@ -7427,10 +8370,1126 @@
   const clearSwBtn = document.getElementById("btnClearSwCache");
   if (clearSwBtn) clearSwBtn.addEventListener("click", () => clearSwMediaCache());
 
+  // ==================== Save Upload Engine & Reader Integration ====================
+  const SAVE_STORAGE_KEY = "lil_loaded_save_v1";
+  const PERS_STORAGE_KEY = "lil_loaded_persistent_v1";
+  const VN_PREFS_STORAGE_KEY = "lil_vn_prefs_v1";
+  state.loadedSave = null;
+  state.loadedPersistent = null;
+  state.saveHighlight = true;
+  state.saveAutoCollapse = true;
+  state.currentEvEval = null;
+
+  function getEffectiveSaveStore() {
+    const base = Object.assign({}, (GAME_DEFAULTS && GAME_DEFAULTS.vars) || {});
+    if (state.loadedSave && state.loadedSave.storeVars) {
+      Object.assign(base, state.loadedSave.storeVars);
+    }
+    return base;
+  }
+
+  function updateSaveUi() {
+    const btn = document.getElementById("btnSaveModal");
+    const sumBox = document.getElementById("saveSummaryBox");
+    const thumb = document.getElementById("saveThumbImg");
+    const mainEl = document.getElementById("saveSummaryMain");
+    const subEl = document.getElementById("saveSummarySub");
+    const charsEl = document.getElementById("saveSummaryChars");
+    const clrBtn = document.getElementById("btnClearLoadedSave");
+    const inspSum = document.getElementById("inspSaveSummary");
+    const vnBadge = document.getElementById("vnSaveBadge");
+
+    const sv = state.loadedSave;
+    const pers = state.loadedPersistent;
+    if (btn) {
+      if (sv) {
+        btn.classList.add("loaded");
+        const dayStr = sv.totaldays ? `Day ${sv.totaldays}` : sv.chapterHint;
+        btn.textContent = `💾 存档 · ${dayStr}`;
+      } else if (pers) {
+        btn.classList.add("loaded");
+        btn.textContent = "💾 persistent 已载入";
+      } else {
+        btn.classList.remove("loaded");
+        btn.textContent = "💾 存档";
+      }
+    }
+    if (clrBtn) clrBtn.style.display = (sv || pers) ? "" : "none";
+    if (vnBadge) {
+      vnBadge.textContent = sv
+        ? `存档 ${sv.chapterHint || ""} · 第 ${sv.totaldays || "?"} 天 (${sv.weekdayLabel || ""})`
+        : "默认游戏变量";
+    }
+
+    if (sumBox && mainEl && subEl && charsEl) {
+      if (sv || pers) {
+        sumBox.classList.add("show");
+        if (thumb && sv && sv.screenshotDataUrl) {
+          thumb.src = sv.screenshotDataUrl;
+          thumb.style.display = "block";
+        } else if (thumb) {
+          thumb.style.display = "none";
+        }
+        const hours = sv ? (sv.playtime / 3600).toFixed(1) : "0.0";
+        mainEl.textContent = sv
+          ? `${sv.fileName} (${sv.chapterHint} · 第 ${sv.totaldays || "?"} 天 ${sv.weekdayLabel})`
+          : `已加载 persistent (${pers.varCount} 项配置 / ${pers.seenLabelsCount} 条已读记录)`;
+        subEl.textContent = sv
+          ? `游戏版本: ${sv.gameVersion || "?"} | 引擎: ${sv.renpyVersion || "?"} | 时长: ${hours}h | 变更变量: ${sv.varCount} 条` +
+            (pers ? ` | 已读记录: ${pers.seenLabelsCount} 条` : "")
+          : "请再拖入一份 `.save` 存档即可解锁角色变量与具体剧情分支判定。";
+        const stats = sv && Array.isArray(sv.charStats) ? sv.charStats.slice(0, 10) : [];
+        charsEl.innerHTML = stats.map((c) => {
+          const pts = [];
+          if (c.love !== null) pts.push(`爱${c.love}`);
+          if (c.lust !== null) pts.push(`欲${c.lust}`);
+          return `<span class="menu-badge">${escHtml(c.name)} ${pts.join("/")}</span>`;
+        }).join("");
+      } else {
+        sumBox.classList.remove("show");
+      }
+    }
+
+    if (inspSum) {
+      if (!sv && !pers) {
+        inspSum.innerHTML = `尚未上传存档；点击上方「💾 存档」加载本地 <code>.save</code> 后，可按真实游戏变量自动标注并展开对应剧情分支。`;
+      } else {
+        const rows = sv && sv.charStats ? sv.charStats.slice(0, 12).map((c) =>
+          `<div style="display:flex; justify-content:space-between; padding:3px 0; border-bottom:1px solid var(--border);"><span>${escHtml(c.name)}</span><span class="mono" style="color:#99f6e4;">好感 ${c.love ?? "-"} · 色欲 ${c.lust ?? "-"}</span></div>`
+        ).join("") : "";
+        inspSum.innerHTML = `
+          <div style="color:#f8fafc; font-weight:600; margin-bottom:4px;">${sv ? escHtml(sv.fileName) : "persistent"}</div>
+          <div style="margin-bottom:8px;">第 ${sv ? (sv.totaldays || "?") : "?"} 天 (${sv ? sv.weekdayLabel : ""}) · 变量数 ${sv ? sv.varCount : 0}</div>
+          ${rows}
+        `;
+      }
+    }
+  }
+
+  function persistLoadedSave() {
+    try {
+      if (state.loadedSave) {
+        // Avoid bloating localStorage with large PNG thumbnail if storage is tight
+        const slim = Object.assign({}, state.loadedSave);
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(slim));
+      } else {
+        localStorage.removeItem(SAVE_STORAGE_KEY);
+      }
+    } catch (_) {
+      try {
+        if (state.loadedSave) {
+          const slimNoImg = Object.assign({}, state.loadedSave, { screenshotDataUrl: "" });
+          localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(slimNoImg));
+        }
+      } catch (__) {}
+    }
+    try {
+      if (state.loadedPersistent) {
+        const slimP = Object.assign({}, state.loadedPersistent, { seenLabels: [] });
+        localStorage.setItem(PERS_STORAGE_KEY, JSON.stringify(slimP));
+      } else {
+        localStorage.removeItem(PERS_STORAGE_KEY);
+      }
+    } catch (_) {}
+  }
+
+  function loadPersistedSave() {
+    try {
+      const sRaw = localStorage.getItem(SAVE_STORAGE_KEY);
+      if (sRaw) state.loadedSave = JSON.parse(sRaw);
+      const pRaw = localStorage.getItem(PERS_STORAGE_KEY);
+      if (pRaw) state.loadedPersistent = JSON.parse(pRaw);
+    } catch (_) {}
+    updateSaveUi();
+  }
+
+  async function handleSaveFilesSelected(fileList) {
+    if (!SAVE_ENGINE) {
+      showToast("⚠️ 存档引擎脚本未加载完成");
+      return;
+    }
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    let parsedSaveCount = 0;
+    let parsedPersCount = 0;
+    for (const f of files) {
+      const buf = await f.arrayBuffer();
+      const lower = f.name.toLowerCase();
+      if (lower.endsWith(".save")) {
+        state.loadedSave = await SAVE_ENGINE.parseSaveFile(buf, f.name);
+        parsedSaveCount++;
+      } else if (lower === "persistent" || lower.includes("persistent")) {
+        state.loadedPersistent = await SAVE_ENGINE.parsePersistentFile(buf, f.name);
+        parsedPersCount++;
+      } else {
+        // Sniff header: PK\x03\x04 -> .save zip
+        const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+        if (head[0] === 0x50 && head[1] === 0x4b) {
+          state.loadedSave = await SAVE_ENGINE.parseSaveFile(buf, f.name);
+          parsedSaveCount++;
+        } else {
+          state.loadedPersistent = await SAVE_ENGINE.parsePersistentFile(buf, f.name);
+          parsedPersCount++;
+        }
+      }
+    }
+    persistLoadedSave();
+    updateSaveUi();
+    state.expandedBranches.clear();
+    const fMeta = findBundleMeta(state.bundleId);
+    if (fMeta) renderEventList(fMeta.b);
+    renderCurrentEvent();
+    if (state.appMode === "game" && typeof startGameModeFromCurrent === "function") {
+      startGameModeFromCurrent(false);
+    }
+    const msgs = [];
+    if (parsedSaveCount) msgs.push(`存档已解析 (${state.loadedSave.varCount} 个变量)`);
+    if (parsedPersCount) msgs.push(`persistent 已解析 (${state.loadedPersistent.seenLabelsCount} 条记录)`);
+    showToast("💾 " + (msgs.join(" + ") || "已载入"));
+  }
+
+  function openSaveUploadModal() {
+    closeAllMenuPopovers();
+    updateSaveUi();
+    const m = document.getElementById("saveUploadModal");
+    if (m) m.classList.add("open");
+  }
+  function closeSaveUploadModal() {
+    const m = document.getElementById("saveUploadModal");
+    if (m) m.classList.remove("open");
+  }
+
+  const saveModalBtn = document.getElementById("btnSaveModal");
+  if (saveModalBtn) saveModalBtn.addEventListener("click", openSaveUploadModal);
+  const openSaveTabBtn = document.getElementById("btnOpenSaveFromTab");
+  if (openSaveTabBtn) openSaveTabBtn.addEventListener("click", openSaveUploadModal);
+  const closeSaveBtn = document.getElementById("btnCloseSaveModal");
+  if (closeSaveBtn) closeSaveBtn.addEventListener("click", closeSaveUploadModal);
+  const saveModalEl = document.getElementById("saveUploadModal");
+  if (saveModalEl) {
+    saveModalEl.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "saveUploadModal") closeSaveUploadModal();
+    });
+  }
+  const pickSaveBtn = document.getElementById("btnPickSaveFiles");
+  const inpSaveFiles = document.getElementById("inpSaveFiles");
+  const saveDropzone = document.getElementById("saveDropzone");
+  if (pickSaveBtn && inpSaveFiles) pickSaveBtn.addEventListener("click", () => inpSaveFiles.click());
+  if (saveDropzone && inpSaveFiles) {
+    saveDropzone.addEventListener("click", () => inpSaveFiles.click());
+    saveDropzone.addEventListener("dragover", (e) => { e.preventDefault(); saveDropzone.classList.add("dragover"); });
+    saveDropzone.addEventListener("dragleave", () => saveDropzone.classList.remove("dragover"));
+    saveDropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      saveDropzone.classList.remove("dragover");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        handleSaveFilesSelected(e.dataTransfer.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 3500));
+      }
+    });
+  }
+  if (inpSaveFiles) {
+    inpSaveFiles.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files.length) {
+        handleSaveFilesSelected(e.target.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 3500));
+      }
+      e.target.value = "";
+    });
+  }
+  const clrSaveBtn = document.getElementById("btnClearLoadedSave");
+  if (clrSaveBtn) {
+    clrSaveBtn.addEventListener("click", () => {
+      state.loadedSave = null;
+      state.loadedPersistent = null;
+      persistLoadedSave();
+      updateSaveUi();
+      state.expandedBranches.clear();
+      const fMeta = findBundleMeta(state.bundleId);
+      if (fMeta) renderEventList(fMeta.b);
+      renderCurrentEvent();
+      showToast("🗑️ 已清除当前加载的存档");
+    });
+  }
+  document.querySelectorAll(".copy-path-btn").forEach((b) => {
+    b.addEventListener("click", () => {
+      const txt = b.dataset.copyPath || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("📋 已复制路径：" + txt)).catch(() => showToast("路径：" + txt));
+      } else {
+        showToast("路径：" + txt);
+      }
+    });
+  });
+  const chkSaveHl = document.getElementById("chkSaveHighlight");
+  if (chkSaveHl) {
+    chkSaveHl.addEventListener("change", (e) => {
+      state.saveHighlight = e.target.checked;
+      syncPillStyle("chkSaveHighlight", "pillSaveHighlight");
+      renderCurrentEvent();
+    });
+  }
+  const chkSaveAutoCol = document.getElementById("chkSaveAutoCollapse");
+  if (chkSaveAutoCol) {
+    chkSaveAutoCol.addEventListener("change", (e) => {
+      state.saveAutoCollapse = e.target.checked;
+      syncPillStyle("chkSaveAutoCollapse", "pillSaveAutoCollapse");
+      state.expandedBranches.clear();
+      renderCurrentEvent();
+    });
+  }
+
+  // ==================== Right Inspector Tabs, Top Search & Bottom Bar ====================
+  document.querySelectorAll(".insp-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.inspTab;
+      document.querySelectorAll(".insp-tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll("#cardInspectorShell .insp-panel").forEach((p) => {
+        p.classList.toggle("hidden", p.dataset.inspPanel !== target);
+      });
+    });
+  });
+
+  const inpTopSearch = document.getElementById("inpTopSearch");
+  if (inpTopSearch) {
+    inpTopSearch.addEventListener("input", () => {
+      if (inpSearch) {
+        inpSearch.value = inpTopSearch.value;
+        const found = findBundleMeta(state.bundleId);
+        if (found) renderEventList(found.b);
+      }
+    });
+    inpTopSearch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        const v = inpTopSearch.value.trim();
+        if (v && CAT.label_index && CAT.label_index[v]) {
+          jumpToLabel(v);
+        }
+      }
+    });
+  }
+
+  const quickLangBtn = document.getElementById("btnQuickLangCycle");
+  function syncQuickLangButton() {
+    if (!quickLangBtn) return;
+    quickLangBtn.textContent = state.lang === "bi" ? "🌐 双语" : (state.lang === "zh" ? "🇨🇳 仅中文" : "🇺🇸 仅英文");
+  }
+  if (quickLangBtn) {
+    quickLangBtn.addEventListener("click", () => {
+      const order = ["bi", "zh", "en"];
+      const next = order[(order.indexOf(state.lang) + 1) % order.length];
+      state.lang = next;
+      document.getElementById("selLang").value = next;
+      updateMenuBadges();
+      saveUserSettings();
+      renderCurrentEvent();
+      syncQuickLangButton();
+    });
+  }
+  const selLangEl = document.getElementById("selLang");
+  if (selLangEl) selLangEl.addEventListener("change", syncQuickLangButton);
+
+  const launchGameHereBtn = document.getElementById("btnLaunchGameHere");
+  if (launchGameHereBtn) {
+    launchGameHereBtn.addEventListener("click", () => switchAppMode("game"));
+  }
+
+  // Bottom bar controls sync
+  const rbbPrev = document.getElementById("btnBottomPrevEv");
+  const rbbNext = document.getElementById("btnBottomNextEv");
+  const rbbPlayPause = document.getElementById("rbbPlayPause");
+  const rbbVol = document.getElementById("rbbVol");
+  const rbbSfxRep = document.getElementById("rbbSfxReplay");
+  const rbbSfxStp = document.getElementById("rbbSfxStop");
+  const rbbVis = document.getElementById("rbbToggleVisuals");
+  if (rbbPrev) rbbPrev.addEventListener("click", () => { state.jumpCarryBgm = null; selectEvent(state.evIdx - 1); });
+  if (rbbNext) rbbNext.addEventListener("click", () => { state.jumpCarryBgm = null; selectEvent(state.evIdx + 1); });
+  if (rbbPlayPause) rbbPlayPause.addEventListener("click", () => document.getElementById("btnAudioPlayPause").click());
+  if (rbbVol) rbbVol.addEventListener("input", (e) => setMasterVolume(Number(e.target.value)));
+  if (rbbSfxRep) rbbSfxRep.addEventListener("click", () => document.getElementById("btnSfxReplay").click());
+  if (rbbSfxStp) rbbSfxStp.addEventListener("click", () => document.getElementById("btnSfxStop").click());
+  if (rbbVis) rbbVis.addEventListener("click", () => setShowVisuals(!state.showVisuals));
+
+  const syncRbbStatus = () => {
+    const tEl = document.getElementById("rbbTrackName");
+    if (tEl) tEl.textContent = "♪ " + (state.currentBgmName || "无 BGM");
+    if (rbbPlayPause) rbbPlayPause.textContent = bgmPlayer.paused ? "▶ 播放" : "⏸ 暂停";
+    const repDisabled = document.getElementById("btnSfxReplay").disabled;
+    const stpDisabled = document.getElementById("btnSfxStop").disabled;
+    if (rbbSfxRep) rbbSfxRep.disabled = repDisabled;
+    if (rbbSfxStp) rbbSfxStp.disabled = stpDisabled;
+    if (rbbVis) rbbVis.classList.toggle("primary", Boolean(state.showVisuals));
+  };
+  bgmPlayer.addEventListener("play", syncRbbStatus);
+  bgmPlayer.addEventListener("pause", syncRbbStatus);
+
+  // ==================== Mode 3: Ren'Py 100% UI Game Mode ====================
+  const vnState = {
+    ni: -1,
+    env: {},
+    history: [], // array of { ni, sp, color, zh, en }
+    rollbackStack: [], // snapshots for rollback
+    skipStack: new Set(), // node indices skipped by non-taken branches
+    autoTimer: null,
+    skipTimer: null,
+    uiHidden: false,
+    renderSeq: 0,
+    prefs: {
+      boxMode: "bottom", // "bottom" | "below" | "floating"
+      widthPct: 100,
+      heightScale: 100,
+      fontPct: 100,
+      opacityPct: 96,
+      theme: "classic", // "classic" | "dark"
+      floatX: null,
+      floatY: null,
+    },
+  };
+
+  function loadVnPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(VN_PREFS_STORAGE_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (["bottom", "below", "floating"].includes(raw.boxMode)) vnState.prefs.boxMode = raw.boxMode;
+        if (typeof raw.widthPct === "number") vnState.prefs.widthPct = Math.max(45, Math.min(100, raw.widthPct));
+        if (typeof raw.heightScale === "number") vnState.prefs.heightScale = Math.max(75, Math.min(135, raw.heightScale));
+        if (typeof raw.fontPct === "number") vnState.prefs.fontPct = Math.max(75, Math.min(145, raw.fontPct));
+        if (typeof raw.opacityPct === "number") vnState.prefs.opacityPct = Math.max(20, Math.min(100, raw.opacityPct));
+        if (raw.theme === "classic" || raw.theme === "dark") vnState.prefs.theme = raw.theme;
+        if (typeof raw.floatX === "number") vnState.prefs.floatX = raw.floatX;
+        if (typeof raw.floatY === "number") vnState.prefs.floatY = raw.floatY;
+      }
+    } catch (_) {}
+  }
+
+  function saveVnPrefs() {
+    try { localStorage.setItem(VN_PREFS_STORAGE_KEY, JSON.stringify(vnState.prefs)); } catch (_) {}
+  }
+
+  function applyVnPrefsToDom() {
+    const p = vnState.prefs;
+    const box = document.getElementById("vnDialogueBox");
+    const frame = document.getElementById("vnStageFrame");
+    const outer = document.getElementById("vnStageOuter");
+    const ws = document.getElementById("gameWorkspace");
+    if (!box || !frame || !outer || !ws) return;
+
+    box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
+    box.classList.add("mode-" + p.boxMode);
+    if (p.theme === "dark") box.classList.add("theme-dark");
+    ws.classList.toggle("vn-layout-below", p.boxMode === "below");
+
+    if (p.boxMode === "below") {
+      if (box.parentElement !== outer) outer.appendChild(box);
+      box.style.left = "";
+      box.style.top = "";
+      box.style.bottom = "";
+      box.style.transform = "";
+      box.style.width = `min(${p.widthPct}%, ${frame.clientWidth ? Math.round(frame.clientWidth * p.widthPct / 100) + "px" : "960px"})`;
+    } else {
+      if (box.parentElement !== frame) frame.appendChild(box);
+      box.style.width = "";
+      if (p.boxMode === "floating" && p.floatX !== null && p.floatY !== null) {
+        box.style.left = p.floatX + "px";
+        box.style.top = p.floatY + "px";
+        box.style.bottom = "auto";
+        box.style.transform = "none";
+      } else {
+        box.style.left = "";
+        box.style.top = "";
+        box.style.bottom = "";
+        box.style.transform = "";
+      }
+    }
+
+    box.style.setProperty("--vn-tb-w", p.widthPct + "%");
+    box.style.setProperty("--vn-tb-scale", (p.heightScale / 100).toFixed(2));
+    box.style.setProperty("--vn-tb-font", (p.fontPct / 100).toFixed(2));
+    box.style.setProperty("--vn-tb-opacity", (p.opacityPct / 100).toFixed(2));
+
+    const selMode = document.getElementById("selVnBoxMode");
+    const rngW = document.getElementById("rngVnWidth");
+    const rngS = document.getElementById("rngVnScale");
+    const rngF = document.getElementById("rngVnFont");
+    const rngO = document.getElementById("rngVnOpacity");
+    const selT = document.getElementById("selVnTheme");
+    if (selMode) selMode.value = p.boxMode;
+    if (rngW) { rngW.value = p.widthPct; document.getElementById("lblVnWidth").textContent = p.widthPct + "%"; }
+    if (rngS) { rngS.value = p.heightScale; document.getElementById("lblVnScale").textContent = p.heightScale + "%"; }
+    if (rngF) { rngF.value = p.fontPct; document.getElementById("lblVnFont").textContent = p.fontPct + "%"; }
+    if (rngO) { rngO.value = p.opacityPct; document.getElementById("lblVnOpacity").textContent = p.opacityPct + "%"; }
+    if (selT) selT.value = p.theme;
+  }
+
+  function stopVnAutoTimer() {
+    if (vnState.autoTimer) { clearInterval(vnState.autoTimer); vnState.autoTimer = null; }
+    if (vnState.skipTimer) { clearInterval(vnState.skipTimer); vnState.skipTimer = null; }
+    document.querySelectorAll('.vn-quick-btn[data-vn-q="auto"], .vn-quick-btn[data-vn-q="skip"]').forEach((b) => b.classList.remove("active"));
+  }
+
+  function toggleVnHideUi(force) {
+    vnState.uiHidden = force === undefined ? !vnState.uiHidden : Boolean(force);
+    const ws = document.getElementById("gameWorkspace");
+    const topStrip = document.getElementById("vnTopStrip");
+    const box = document.getElementById("vnDialogueBox");
+    if (ws) ws.classList.toggle("ui-hidden", vnState.uiHidden);
+    if (topStrip) topStrip.classList.toggle("vn-hidden-ui", vnState.uiHidden);
+    if (box) box.classList.toggle("ui-hidden", vnState.uiHidden);
+  }
+
+  function getVnSpeakerStyle(n) {
+    const chars = (GAME_DEFAULTS && GAME_DEFAULTS.chars) || { byId: {}, byName: {} };
+    let info = (n.si && chars.byId[n.si]) || (n.sp && chars.byName[n.sp]) || null;
+    let color = (info && info.color) || (CAT.char_colors && CAT.char_colors[n.sp]) || "#ffffff";
+    return { name: n.sp || "", color };
+  }
+
+  function renderVnStageVisual(sceneNode, showNode) {
+    const seq = ++vnState.renderSeq;
+    const bgEl = document.getElementById("vnBgColor");
+    const scImg = document.getElementById("vnSceneImg");
+    const scVid = document.getElementById("vnSceneVid");
+    const shImg = document.getElementById("vnShowImg");
+    const shVid = document.getElementById("vnShowVid");
+    const loadPill = document.getElementById("vnLoadingPill");
+
+    const hideAll = () => {
+      bgEl.style.display = "none";
+      scImg.style.display = "none";
+      scVid.style.display = "none"; scVid.pause();
+      shImg.style.display = "none";
+      shVid.style.display = "none"; shVid.pause();
+    };
+
+    if (!sceneNode && !showNode) {
+      hideAll();
+      if (loadPill) loadPill.classList.remove("show");
+      return;
+    }
+    if (sceneNode && sceneNode.col) {
+      hideAll();
+      bgEl.style.background = sceneNode.col;
+      bgEl.style.display = "block";
+      return;
+    }
+
+    const loadLayer = (imgEl, vidEl, node) => {
+      if (!node) {
+        imgEl.style.display = "none";
+        vidEl.style.display = "none"; vidEl.pause();
+        return;
+      }
+      const cands = pickVisualCandidates(node, 0);
+      if (!cands.length) {
+        imgEl.style.display = "none";
+        vidEl.style.display = "none"; vidEl.pause();
+        return;
+      }
+      const c = cands[0];
+      if (c.isVideo) {
+        imgEl.style.display = "none";
+        resolveMediaUrlAsync(c.raw).then((resolved) => {
+          if (seq !== vnState.renderSeq) return;
+          if (vidEl.getAttribute("data-raw") !== c.raw) {
+            vidEl.setAttribute("data-raw", c.raw);
+            vidEl.src = resolved;
+          }
+          vidEl.style.display = "block";
+          vidEl.play().catch(() => {});
+        });
+      } else {
+        vidEl.style.display = "none"; vidEl.pause();
+        if (loadPill) { loadPill.textContent = `⏳ 加载画面 ${node.tg || ""}...`; loadPill.classList.add("show"); }
+        loadDecodedImage(c.raw).then((loadedSrc) => {
+          if (seq !== vnState.renderSeq) return;
+          imgEl.src = loadedSrc;
+          imgEl.style.display = "block";
+          if (loadPill) loadPill.classList.remove("show");
+        }).catch(() => {
+          if (seq === vnState.renderSeq && loadPill) loadPill.classList.remove("show");
+        });
+      }
+    };
+
+    if (sceneNode) {
+      bgEl.style.display = "none";
+      loadLayer(scImg, scVid, sceneNode);
+    } else {
+      scImg.style.display = "none";
+      scVid.style.display = "none";
+    }
+    loadLayer(shImg, shVid, showNode);
+  }
+
+  function findBlockEnd(nodes, headerIdx) {
+    const baseDp = nodes[headerIdx].dp || 0;
+    let j = headerIdx + 1;
+    while (j < nodes.length && (nodes[j].dp || 0) > baseDp) j++;
+    return j;
+  }
+
+  function markRangeSkipped(fromIdx, toIdx) {
+    for (let k = fromIdx; k < toIdx; k++) vnState.skipStack.add(k);
+  }
+
+  function showVnChoicePrompt(hintText, items, onPick) {
+    stopVnAutoTimer();
+    const overlay = document.getElementById("vnChoiceOverlay");
+    if (!overlay) return;
+    overlay.innerHTML = "";
+    if (hintText) {
+      const h = document.createElement("div");
+      h.className = "vn-choice-hint";
+      h.textContent = hintText;
+      overlay.appendChild(h);
+    }
+    for (const it of items) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "vn-choice-btn" + (it.cls ? " " + it.cls : "");
+      b.innerHTML = formatRenpyText(it.label);
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        overlay.classList.remove("show");
+        onPick(it);
+      });
+      overlay.appendChild(b);
+    }
+    overlay.classList.add("show");
+  }
+
+  function vnRenderNode(ni) {
+    const ev = state.bundleData && state.bundleData.events[state.evIdx];
+    if (!ev || !ev.nodes) return;
+    const overlay = document.getElementById("vnChoiceOverlay");
+    if (overlay) overlay.classList.remove("show");
+
+    const n = ev.nodes[ni];
+    if (!n) return;
+    vnState.ni = ni;
+
+    // Sync top strip metadata
+    const titleDisp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : ev.en;
+    const lblEl = document.getElementById("vnEventLabel");
+    if (lblEl) lblEl.textContent = `🎮 [${String(ev.idx).padStart(3, "0")}] ${titleDisp}`;
+    const progEl = document.getElementById("vnNodeProgress");
+    if (progEl) progEl.textContent = `${ni + 1} / ${ev.nodes.length}`;
+
+    // Resolve media state up to ni cleanly
+    const media = resolveMediaStateAt(state.evIdx, ni);
+    renderVnStageVisual(media.sceneNode, media.showNode);
+    // Drive audio using the shared reader audio handler
+    applyMediaUpTo(ni, "click");
+    if (state.preloadMedia) scheduleUpcomingMediaPreload(ev, ni);
+
+    const nb = document.getElementById("vnNamebox");
+    const sb = document.getElementById("vnSayBody");
+    if (n.k === "say") {
+      const sp = getVnSpeakerStyle(n);
+      if (n.si && sp.name) {
+        nb.textContent = sp.name;
+        nb.style.color = sp.color;
+        nb.classList.remove("hidden");
+      } else {
+        nb.textContent = "";
+        nb.classList.add("hidden");
+      }
+      const zh = n.zh || n.en;
+      if (state.lang === "bi") {
+        sb.innerHTML = `<div>${formatRenpyText(zh)}</div>` + (n.zh && n.zh !== n.en ? `<div class="vn-say-en">${formatRenpyText(n.en)}</div>` : "");
+      } else if (state.lang === "zh") {
+        sb.innerHTML = `<div>${formatRenpyText(zh)}</div>`;
+      } else {
+        sb.innerHTML = `<div>${formatRenpyText(n.en)}</div>`;
+      }
+      sb.scrollTop = 0;
+
+      // Record history if new
+      const lastH = vnState.history[vnState.history.length - 1];
+      if (!lastH || lastH.ni !== ni) {
+        vnState.history.push({ ni, sp: sp.name, color: sp.color, zh, en: n.en });
+        if (vnState.history.length > 250) vnState.history.shift();
+      }
+    }
+  }
+
+  function vnStepForward() {
+    const ev = state.bundleData && state.bundleData.events[state.evIdx];
+    if (!ev || !ev.nodes || !ev.nodes.length) return;
+    if (ev.xr) {
+      jumpToLabel(ev.rl);
+      return;
+    }
+    const overlay = document.getElementById("vnChoiceOverlay");
+    if (overlay && overlay.classList.contains("show")) return;
+
+    const nodes = ev.nodes;
+    let i = vnState.ni + 1;
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels) ? new Set(state.loadedPersistent.seenLabels) : null;
+
+    while (i < nodes.length) {
+      if (vnState.skipStack.has(i)) { i++; continue; }
+      const n = nodes[i];
+
+      if (n.k === "var_change" && SAVE_ENGINE) {
+        SAVE_ENGINE.applyVarMutation(n, vnState.env, persVars, seenSet);
+        i++;
+        continue;
+      }
+
+      if (n.k === "branch_open") {
+        // Collect consecutive if / elif / else chain at same depth
+        const baseDp = n.dp || 0;
+        const chain = [];
+        let cursor = i;
+        while (cursor < nodes.length) {
+          const cur = nodes[cursor];
+          if (cur.k !== "branch_open" || (cur.dp || 0) !== baseDp) break;
+          if (chain.length > 0 && (cur.bw || "").toLowerCase() === "if") break;
+          const endIdx = findBlockEnd(nodes, cursor);
+          chain.push({ idx: cursor, node: cur, endIdx });
+          cursor = endIdx;
+          if ((cur.bw || "").toLowerCase() === "else") break;
+        }
+        const chainEnd = chain[chain.length - 1].endIdx;
+
+        // Evaluate chain using Save Engine!
+        let pickedBranch = null;
+        let allEvaluated = Boolean(SAVE_ENGINE);
+        if (SAVE_ENGINE) {
+          for (const br of chain) {
+            const bw = (br.node.bw || "").toLowerCase();
+            if (bw === "else") {
+              pickedBranch = br;
+              break;
+            }
+            const res = SAVE_ENGINE.evalRenpyCondition(br.node.c, vnState.env, persVars, seenSet);
+            if (!res.ok) {
+              allEvaluated = false;
+              pickedBranch = null;
+              break;
+            }
+            if (res.result) {
+              pickedBranch = br;
+              break;
+            }
+          }
+        }
+
+        if (allEvaluated) {
+          for (const br of chain) {
+            if (br !== pickedBranch) markRangeSkipped(br.idx, br.endIdx);
+          }
+          i = pickedBranch ? (pickedBranch.idx + 1) : chainEnd;
+          continue;
+        }
+
+        // Fallback: ask user which branch to enter when an unresolvable condition exists
+        const branchChoices = chain.map((br) => ({
+          label: `${(br.node.bw || "if").toUpperCase()}: ${br.node.c || "else"} (${br.endIdx - br.idx - 1} 行)`,
+          br,
+          cls: "",
+        }));
+        branchChoices.push({ label: "⏭️ 跳过本分支组继续主线", br: null, cls: "" });
+        showVnChoicePrompt("🔀 当前分支需要确认条件走向（上传存档后将全自动判定）：", branchChoices, (picked) => {
+          for (const br of chain) {
+            if (br !== picked.br) markRangeSkipped(br.idx, br.endIdx);
+          }
+          vnState.ni = picked.br ? picked.br.idx : chainEnd - 1;
+          vnStepForward();
+        });
+        return;
+      }
+
+      if (n.k === "menu_open") {
+        const baseDp = n.dp || 0;
+        const menuEnd = findBlockEnd(nodes, i);
+        const choiceItems = [];
+        let c = i + 1;
+        while (c < menuEnd) {
+          const ch = nodes[c];
+          if (ch.k === "choice" && (ch.dp || 0) === baseDp + 1) {
+            const chEnd = findBlockEnd(nodes, c);
+            let cls = "";
+            let labelTxt = state.lang === "en" ? ch.en : (ch.zh || ch.en);
+            if (ch.cd && SAVE_ENGINE) {
+              const r = SAVE_ENGINE.evalRenpyCondition(ch.cd, vnState.env, persVars, seenSet);
+              if (r.ok) {
+                cls = r.result ? "cond-hit" : "cond-miss";
+                labelTxt += r.result ? " [✓]" : ` [需: ${ch.cd}]`;
+              } else {
+                labelTxt += ` [if ${ch.cd}]`;
+              }
+            }
+            choiceItems.push({ label: labelTxt, idx: c, endIdx: chEnd, cls });
+            c = chEnd;
+          } else {
+            c++;
+          }
+        }
+        if (choiceItems.length) {
+          showVnChoicePrompt("请选择对话分支：", choiceItems, (picked) => {
+            for (const item of choiceItems) {
+              if (item !== picked) markRangeSkipped(item.idx, item.endIdx);
+            }
+            vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
+            vnState.ni = picked.idx;
+            vnStepForward();
+          });
+          return;
+        }
+      }
+
+      if (n.k === "say") {
+        vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
+        if (vnState.rollbackStack.length > 150) vnState.rollbackStack.shift();
+        vnRenderNode(i);
+        return;
+      }
+
+      i++;
+    }
+
+    // Reached end of event!
+    stopVnAutoTimer();
+    const nb = document.getElementById("vnNamebox");
+    const sb = document.getElementById("vnSayBody");
+    if (nb) nb.classList.add("hidden");
+    if (sb) {
+      sb.innerHTML = `<div style="font-weight:700;">✨ 本事件剧情已结束</div><div class="vn-say-en">点击选择「下一事件」或回到目录继续浏览</div>`;
+    }
+    if (state.evIdx + 1 < state.bundleData.events.length) {
+      const nxt = state.bundleData.events[state.evIdx + 1];
+      const nxtTitle = nxt.zh && nxt.zh !== nxt.en ? `${nxt.zh} / ${nxt.en}` : nxt.en;
+      showVnChoicePrompt("🎉 本事件已播放完毕", [
+        { label: `▶ 继续下一事件：[${String(nxt.idx).padStart(3, "0")}] ${nxtTitle}`, act: "next", cls: "cond-hit" },
+        { label: "↺ 重播本事件", act: "replay", cls: "" },
+        { label: "📖 返回阅读器视图", act: "reader", cls: "" },
+      ], (picked) => {
+        if (picked.act === "next") {
+          selectEvent(state.evIdx + 1, { switchMobileToScript: false });
+          startGameModeFromCurrent(false);
+        } else if (picked.act === "replay") {
+          startGameModeFromCurrent(false);
+        } else {
+          switchAppMode("reader");
+        }
+      });
+    }
+  }
+
+  function vnRollback() {
+    stopVnAutoTimer();
+    const overlay = document.getElementById("vnChoiceOverlay");
+    if (overlay && overlay.classList.contains("show")) {
+      overlay.classList.remove("show");
+    }
+    const prev = vnState.rollbackStack.pop();
+    if (!prev || prev.ni < 0) {
+      showToast("已经回到本事件开头");
+      return;
+    }
+    vnState.env = prev.env;
+    vnState.skipStack = prev.skipped;
+    vnRenderNode(prev.ni);
+  }
+
+  function startGameModeFromCurrent(keepPosition = false) {
+    stopVnAutoTimer();
+    loadVnPrefs();
+    applyVnPrefsToDom();
+    toggleVnHideUi(false);
+    updateSaveUi();
+
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev) return;
+
+    if (!keepPosition) {
+      vnState.ni = -1;
+      vnState.env = getEffectiveSaveStore();
+      vnState.history = [];
+      vnState.rollbackStack = [];
+      vnState.skipStack = new Set();
+      if (state.activeNodeIdx > 0 && ev.nodes[state.activeNodeIdx] && ev.nodes[state.activeNodeIdx].k === "say") {
+        // Pre-apply assignments up to activeNodeIdx then show active node
+        vnState.ni = state.activeNodeIdx;
+        vnRenderNode(state.activeNodeIdx);
+        return;
+      }
+      vnStepForward();
+    } else if (vnState.ni >= 0) {
+      vnRenderNode(vnState.ni);
+    }
+  }
+
+  function openVnSubModal(title, html) {
+    const m = document.getElementById("vnSubModal");
+    const t = document.getElementById("vnSubModalTitle");
+    const b = document.getElementById("vnSubModalBody");
+    if (t) t.textContent = title;
+    if (b) b.innerHTML = html;
+    if (m) m.classList.add("open");
+  }
+  function closeVnSubModal() {
+    const m = document.getElementById("vnSubModal");
+    if (m) m.classList.remove("open");
+  }
+  const btnCloseVnSub = document.getElementById("btnCloseVnSubModal");
+  if (btnCloseVnSub) btnCloseVnSub.addEventListener("click", closeVnSubModal);
+  const vnSubModalEl = document.getElementById("vnSubModal");
+  if (vnSubModalEl) vnSubModalEl.addEventListener("click", (e) => { if (e.target && e.target.id === "vnSubModal") closeVnSubModal(); });
+
+  function showVnHistoryModal() {
+    stopVnAutoTimer();
+    const rows = vnState.history.slice().reverse().map((h) => `
+      <div class="vn-hist-row">
+        ${h.sp ? `<strong style="color:${escHtml(h.color)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
+        <div>${formatRenpyText(h.zh)}</div>
+        ${h.zh !== h.en ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${formatRenpyText(h.en)}</div>` : ""}
+      </div>
+    `).join("") || `<div style="color:var(--muted); padding:14px;">当前尚未开始推进台词</div>`;
+    openVnSubModal("📜 对话历史记录 (History)", rows);
+  }
+
+  function showVnProgressModal() {
+    stopVnAutoTimer();
+    const eff = Object.assign({}, vnState.env, getEffectiveSaveStore());
+    const stats = SAVE_ENGINE ? SAVE_ENGINE.parseSaveFile && [] : [];
+    const known = [
+      ["maya", "Maya"], ["ami", "Ami"], ["ayane", "Ayane"], ["chika", "Chika"],
+      ["rin", "Rin"], ["futaba", "Futaba"], ["makoto", "Makoto"], ["molly", "Molly"],
+      ["miku", "Miku"], ["tsuneyo", "Tsuneyo"], ["sara", "Sara"], ["yumi", "Yumi"],
+      ["touka", "Touka"], ["yasu", "Yasu"], ["haruka", "Haruka"], ["kirin", "Kirin"],
+      ["karin", "Karin"], ["noriko", "Noriko"], ["oto", "Otoha"], ["nodoka", "Nodoka"],
+      ["io", "Io"], ["utako", "Utako"], ["wakana", "Wakana"],
+    ];
+    const cards = known.map(([k, name]) => {
+      const lv = typeof eff[k + "_love"] === "number" ? eff[k + "_love"] : 0;
+      const lu = typeof eff[k + "_lust"] === "number" ? eff[k + "_lust"] : 0;
+      const pt = typeof eff[(k === "oto" ? "otoha" : k) + "point"] === "number" ? eff[(k === "oto" ? "otoha" : k) + "point"] : 0;
+      return `
+        <div class="vn-aff-card">
+          <div style="font-weight:700; color:#f1f5f9; margin-bottom:4px;">${escHtml(name)}</div>
+          <div class="mono" style="font-size:11.5px; color:#99f6e4;">Love: ${lv} · Lust: ${lu}</div>
+          <div class="mono" style="font-size:11px; color:var(--muted);">Points: ${pt}</div>
+        </div>
+      `;
+    }).join("");
+    openVnSubModal(state.loadedSave ? `💗 角色好感与进度（存档：第 ${state.loadedSave.totaldays || "?"} 天）` : "💗 角色好感与进度（当前变量）",
+      `<div class="vn-aff-grid">${cards}</div>`
+    );
+  }
+
+  // Quick menu bindings inside Ren'Py textbox
+  document.querySelectorAll(".vn-quick-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const act = btn.dataset.vnQ;
+      if (act === "history") showVnHistoryModal();
+      else if (act === "skip") {
+        const was = Boolean(vnState.skipTimer);
+        stopVnAutoTimer();
+        if (!was) {
+          btn.classList.add("active");
+          vnState.skipTimer = setInterval(() => {
+            if (state.appMode !== "game") { stopVnAutoTimer(); return; }
+            vnStepForward();
+          }, 120);
+        }
+      } else if (act === "auto") {
+        const was = Boolean(vnState.autoTimer);
+        stopVnAutoTimer();
+        if (!was) {
+          btn.classList.add("active");
+          vnState.autoTimer = setInterval(() => {
+            if (state.appMode !== "game") { stopVnAutoTimer(); return; }
+            vnStepForward();
+          }, 2600);
+        }
+      } else if (act === "tracker") {
+        switchAppMode("reader");
+        if (isMobileViewport()) setMobileReaderPane("dir");
+      } else if (act === "progress") showVnProgressModal();
+      else if (act === "save_load") openSaveUploadModal();
+      else if (act === "prefs") {
+        const d = document.getElementById("vnPrefsDrawer");
+        if (d) d.classList.toggle("open");
+      } else if (act === "hide_ui") toggleVnHideUi(true);
+    });
+  });
+
+  // Game stage clicks, wheel rollback & draggable floating box
+  const vnStageFrameEl = document.getElementById("vnStageFrame");
+  const vnDialogueBoxEl = document.getElementById("vnDialogueBox");
+  if (vnStageFrameEl) {
+    vnStageFrameEl.addEventListener("click", (e) => {
+      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest("#vnChoiceOverlay")) return;
+      if (vnState.uiHidden) { toggleVnHideUi(false); return; }
+      stopVnAutoTimer();
+      vnStepForward();
+    });
+    vnStageFrameEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      toggleVnHideUi();
+    });
+    vnStageFrameEl.addEventListener("wheel", (e) => {
+      if (e.deltaY < -10) {
+        e.preventDefault();
+        vnRollback();
+      } else if (e.deltaY > 20) {
+        e.preventDefault();
+        vnStepForward();
+      }
+    }, { passive: false });
+  }
+  if (vnDialogueBoxEl) {
+    vnDialogueBoxEl.addEventListener("click", (e) => {
+      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle")) return;
+      if (vnState.prefs.boxMode === "below") {
+        stopVnAutoTimer();
+        vnStepForward();
+      }
+    });
+  }
+
+  // Draggable floating window support
+  const vnDragHandle = document.getElementById("vnDragHandle");
+  if (vnDragHandle && vnDialogueBoxEl && vnStageFrameEl) {
+    let dragInfo = null;
+    const onMove = (clientX, clientY) => {
+      if (!dragInfo) return;
+      const fr = vnStageFrameEl.getBoundingClientRect();
+      const bx = vnDialogueBoxEl.getBoundingClientRect();
+      const nx = Math.max(4, Math.min(fr.width - bx.width - 4, dragInfo.startLeft + (clientX - dragInfo.startX)));
+      const ny = Math.max(4, Math.min(fr.height - bx.height - 4, dragInfo.startTop + (clientY - dragInfo.startY)));
+      vnState.prefs.floatX = Math.round(nx);
+      vnState.prefs.floatY = Math.round(ny);
+      vnDialogueBoxEl.style.left = nx + "px";
+      vnDialogueBoxEl.style.top = ny + "px";
+      vnDialogueBoxEl.style.bottom = "auto";
+      vnDialogueBoxEl.style.transform = "none";
+    };
+    vnDragHandle.addEventListener("mousedown", (e) => {
+      if (vnState.prefs.boxMode !== "floating") return;
+      e.preventDefault();
+      e.stopPropagation();
+      const fr = vnStageFrameEl.getBoundingClientRect();
+      const bx = vnDialogueBoxEl.getBoundingClientRect();
+      dragInfo = { startX: e.clientX, startY: e.clientY, startLeft: bx.left - fr.left, startTop: bx.top - fr.top };
+    });
+    window.addEventListener("mousemove", (e) => onMove(e.clientX, e.clientY));
+    window.addEventListener("mouseup", () => { if (dragInfo) { dragInfo = null; saveVnPrefs(); } });
+    vnDragHandle.addEventListener("touchstart", (e) => {
+      if (vnState.prefs.boxMode !== "floating" || !e.touches[0]) return;
+      e.stopPropagation();
+      const t = e.touches[0];
+      const fr = vnStageFrameEl.getBoundingClientRect();
+      const bx = vnDialogueBoxEl.getBoundingClientRect();
+      dragInfo = { startX: t.clientX, startY: t.clientY, startLeft: bx.left - fr.left, startTop: bx.top - fr.top };
+    }, { passive: true });
+    window.addEventListener("touchmove", (e) => { if (dragInfo && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    window.addEventListener("touchend", () => { if (dragInfo) { dragInfo = null; saveVnPrefs(); } });
+  }
+
+  // Top strip + prefs drawer listeners
+  const btnVnRestart = document.getElementById("btnVnRestartEvent");
+  if (btnVnRestart) btnVnRestart.addEventListener("click", () => startGameModeFromCurrent(false));
+  const btnVnSync = document.getElementById("btnVnSyncReader");
+  if (btnVnSync) {
+    btnVnSync.addEventListener("click", () => {
+      const targetNi = vnState.ni;
+      switchAppMode("reader");
+      if (targetNi >= 0) {
+        expandAncestorBranchesForNode(state.bundleData.events[state.evIdx], targetNi);
+        renderCurrentEvent();
+        activateNode(targetNi, "click");
+        const row = scriptScroll.querySelector(`.node-row[data-ni="${targetNi}"]`);
+        if (row) scrollRowToAnchor(row, true);
+      }
+    });
+  }
+  const btnVnPrefsTop = document.getElementById("btnVnOpenPrefsTop");
+  if (btnVnPrefsTop) btnVnPrefsTop.addEventListener("click", () => document.getElementById("vnPrefsDrawer").classList.toggle("open"));
+  const btnCloseVnPrefs = document.getElementById("btnCloseVnPrefs");
+  if (btnCloseVnPrefs) btnCloseVnPrefs.addEventListener("click", () => document.getElementById("vnPrefsDrawer").classList.remove("open"));
+  const btnVnHideTop = document.getElementById("btnVnHideUiTop");
+  if (btnVnHideTop) btnVnHideTop.addEventListener("click", () => toggleVnHideUi(true));
+  const btnVnUnhide = document.getElementById("btnVnUnhideUi");
+  if (btnVnUnhide) btnVnUnhide.addEventListener("click", () => toggleVnHideUi(false));
+
+  const bindVnRange = (id, key, lblId, suffix = "%") => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => {
+      vnState.prefs[key] = Number(el.value);
+      const lbl = document.getElementById(lblId);
+      if (lbl) lbl.textContent = el.value + suffix;
+      applyVnPrefsToDom();
+      saveVnPrefs();
+    });
+  };
+  bindVnRange("rngVnWidth", "widthPct", "lblVnWidth");
+  bindVnRange("rngVnScale", "heightScale", "lblVnScale");
+  bindVnRange("rngVnFont", "fontPct", "lblVnFont");
+  bindVnRange("rngVnOpacity", "opacityPct", "lblVnOpacity");
+
+  const selVnMode = document.getElementById("selVnBoxMode");
+  if (selVnMode) {
+    selVnMode.addEventListener("change", () => {
+      vnState.prefs.boxMode = selVnMode.value;
+      if (vnState.prefs.boxMode === "floating" && vnState.prefs.widthPct > 85) {
+        vnState.prefs.widthPct = 70;
+      }
+      applyVnPrefsToDom();
+      saveVnPrefs();
+    });
+  }
+  const selVnTheme = document.getElementById("selVnTheme");
+  if (selVnTheme) {
+    selVnTheme.addEventListener("change", () => {
+      vnState.prefs.theme = selVnTheme.value;
+      applyVnPrefsToDom();
+      saveVnPrefs();
+    });
+  }
+  const btnResetVnPrefs = document.getElementById("btnResetVnPrefs");
+  if (btnResetVnPrefs) {
+    btnResetVnPrefs.addEventListener("click", () => {
+      vnState.prefs = { boxMode: "bottom", widthPct: 100, heightScale: 100, fontPct: 100, opacityPct: 96, theme: "classic", floatX: null, floatY: null };
+      applyVnPrefsToDom();
+      saveVnPrefs();
+      showToast("↺ 对话框已恢复原版 Ren'Py 布局");
+    });
+  }
+
+  function handleVnKeydown(e) {
+    const ae = document.activeElement;
+    if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return false;
+    if (e.code === "KeyH" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (!e.repeat) toggleVnHideUi();
+      return true;
+    }
+    if (vnState.uiHidden) return false;
+    if (["Space", "Enter", "ArrowRight", "ArrowDown", "KeyD", "KeyJ", "PageDown"].includes(e.code)) {
+      e.preventDefault();
+      stopVnAutoTimer();
+      vnStepForward();
+      return true;
+    }
+    if (["ArrowLeft", "ArrowUp", "KeyA", "KeyK", "PageUp"].includes(e.code)) {
+      e.preventDefault();
+      vnRollback();
+      return true;
+    }
+    return false;
+  }
+
   // Init Reader & Music Room
   loadUserSettings();
+  loadPersistedSave();
   loadBookmarks();
   applyUserSettingsToDom();
+  syncQuickLangButton();
   updateBookmarkUi();
   const savedProgress = loadSavedProgress();
   updateLayoutVisibility();

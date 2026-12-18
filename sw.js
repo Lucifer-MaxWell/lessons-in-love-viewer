@@ -1,6 +1,6 @@
-const SW_VERSION = "lil-sw-v4";
-const SHELL_CACHE = "lil-shell-v1";
-const DATA_CACHE = "lil-data-v2";
+const SW_VERSION = "lil-sw-v5";
+const SHELL_CACHE = "lil-shell-v2";
+const DATA_CACHE = "lil-data-v3";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
 
@@ -13,7 +13,8 @@ function isHtmlRequest(request, url) {
     url.pathname.endsWith("/") ||
     url.pathname.endsWith(".html") ||
     url.pathname.endsWith("/index") ||
-    url.pathname.endsWith("/viewer")
+    url.pathname.endsWith("/viewer") ||
+    url.pathname.endsWith("/renpy_save_engine.js")
   );
 }
 
