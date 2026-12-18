@@ -1,5 +1,5 @@
-const SW_VERSION = "lil-sw-v5";
-const SHELL_CACHE = "lil-shell-v2";
+const SW_VERSION = "lil-sw-v6";
+const SHELL_CACHE = "lil-shell-v3";
 const DATA_CACHE = "lil-data-v3";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
@@ -300,35 +300,81 @@ self.addEventListener("message", (event) => {
 
   if (data.type === "GET_CACHE_STATS") {
     event.waitUntil(
-      Promise.all([
-        caches.open(MEDIA_CACHE).then((c) => c.keys()),
-        caches.open(DATA_CACHE).then((c) => c.keys()),
-        caches.open(SHELL_CACHE).then((c) => c.keys()),
-      ])
-        .then(([mediaKeys, dataKeys, shellKeys]) => {
+      (async () => {
+        try {
+          const [mediaCache, dataKeys, shellKeys] = await Promise.all([
+            caches.open(MEDIA_CACHE),
+            caches.open(DATA_CACHE).then((c) => c.keys()),
+            caches.open(SHELL_CACHE).then((c) => c.keys()),
+          ]);
+          const mediaReqs = await mediaCache.keys();
+          let imageCount = 0;
+          let audioCount = 0;
+          let imageBytes = 0;
+          let audioBytes = 0;
+          await Promise.all(
+            mediaReqs.map(async (req) => {
+              let sz = 0;
+              try {
+                const res = await mediaCache.match(req);
+                if (res) {
+                  const cl = Number(res.headers.get("content-length") || 0);
+                  sz = cl > 0 ? cl : (await res.clone().blob()).size;
+                }
+              } catch (_) {}
+              const u = new URL(req.url);
+              if (isExternalAudioRequest(u)) {
+                audioCount++;
+                audioBytes += sz;
+              } else {
+                imageCount++;
+                imageBytes += sz;
+              }
+            })
+          );
           reply({
             type: "CACHE_STATS",
             version: SW_VERSION,
-            mediaCount: mediaKeys.length,
+            mediaCount: mediaReqs.length,
+            imageCount,
+            audioCount,
+            imageBytes,
+            audioBytes,
+            totalMediaBytes: imageBytes + audioBytes,
             dataCount: dataKeys.length,
             shellCount: shellKeys.length,
-            totalCount: mediaKeys.length + dataKeys.length + shellKeys.length,
+            totalCount: mediaReqs.length + dataKeys.length + shellKeys.length,
           });
-        })
-        .catch((err) => {
+        } catch (err) {
           reply({ type: "CACHE_STATS", error: String(err && err.message ? err.message : err) });
-        })
+        }
+      })()
     );
   } else if (data.type === "CLEAR_MEDIA_CACHE") {
+    const scope = data.scope || "all";
     event.waitUntil(
-      caches
-        .delete(MEDIA_CACHE)
-        .then((deleted) => {
-          reply({ type: "CACHE_CLEARED", ok: true, deleted: !!deleted });
-        })
-        .catch((err) => {
-          reply({ type: "CACHE_CLEARED", ok: false, error: String(err && err.message ? err.message : err) });
-        })
+      (async () => {
+        try {
+          if (scope === "all") {
+            const deleted = await caches.delete(MEDIA_CACHE);
+            reply({ type: "CACHE_CLEARED", ok: true, scope, deleted: Boolean(deleted) });
+            return;
+          }
+          const cache = await caches.open(MEDIA_CACHE);
+          const keys = await cache.keys();
+          let removed = 0;
+          for (const req of keys) {
+            const u = new URL(req.url);
+            const isAud = isExternalAudioRequest(u);
+            if ((scope === "audio" && isAud) || (scope === "images" && !isAud)) {
+              if (await cache.delete(req)) removed++;
+            }
+          }
+          reply({ type: "CACHE_CLEARED", ok: true, scope, removed });
+        } catch (err) {
+          reply({ type: "CACHE_CLEARED", ok: false, scope, error: String(err && err.message ? err.message : err) });
+        }
+      })()
     );
   }
 });
