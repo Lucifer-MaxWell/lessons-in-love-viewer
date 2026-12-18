@@ -1788,6 +1788,493 @@
     background: var(--bg);
   }
   .music-workspace.hidden { display: none; }
+
+  /* ==================== Mode 3: Guess Who I Am (猜猜看) ==================== */
+  .guess-workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    background: radial-gradient(circle at 20% 0%, rgba(204, 0, 102, 0.10) 0%, transparent 45%), var(--bg);
+    overflow-y: auto;
+  }
+  .guess-workspace.hidden { display: none; }
+  .guess-welcome-card.hidden,
+  .guess-play-area.hidden,
+  .guess-result-area.hidden,
+  .guess-feedback.hidden,
+  .guess-clues-wrap.hidden {
+    display: none !important;
+  }
+  .guess-inner {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+  }
+  .guess-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(18, 24, 38, 0.90);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  .guess-topbar-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .guess-title-badge {
+    font-size: 15px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 4px;
+  }
+  .guess-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .guess-stat-pill {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px 10px;
+    white-space: nowrap;
+  }
+  .guess-stat-pill strong { color: #f472b6; font-weight: 700; }
+
+  .guess-welcome-card {
+    margin: 18px auto;
+    max-width: 640px;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(23, 32, 51, 0.94) 0%, rgba(15, 22, 37, 0.98) 100%);
+    border: 1px solid rgba(236, 72, 153, 0.36);
+    border-radius: 16px;
+    padding: 26px 26px 24px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+  .guess-welcome-card h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    color: #f8fafc;
+  }
+  .guess-welcome-sub {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin-bottom: 18px;
+  }
+  .guess-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .guess-mode-opt {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s, transform 0.12s;
+  }
+  .guess-mode-opt:hover { border-color: rgba(236, 72, 153, 0.55); transform: translateY(-1px); }
+  .guess-mode-opt.active {
+    background: rgba(204, 0, 102, 0.18);
+    border-color: #ec4899;
+    box-shadow: 0 0 0 1px rgba(236, 72, 153, 0.45);
+  }
+  .guess-mode-opt-title { font-size: 13.5px; font-weight: 700; color: #f8fafc; margin-bottom: 3px; }
+  .guess-mode-opt-desc { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+  .guess-cta-btn {
+    background: linear-gradient(135deg, #cc0066 0%, #db2777 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(204, 0, 102, 0.40);
+    transition: transform 0.12s, filter 0.15s;
+  }
+  .guess-cta-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .guess-cta-btn:disabled { opacity: 0.55; cursor: wait; transform: none; }
+
+  .guess-play-area {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .guess-quote-card {
+    background: linear-gradient(180deg, rgba(22, 30, 48, 0.96) 0%, rgba(15, 21, 35, 0.98) 100%);
+    border: 1px solid rgba(236, 72, 153, 0.34);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .guess-quote-card.shake {
+    animation: guessShake 0.36s ease;
+    border-color: rgba(244, 63, 94, 0.85);
+  }
+  @keyframes guessShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .guess-round-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .guess-round-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .guess-pill {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 2px 10px;
+    color: var(--text);
+    font-size: 12px;
+  }
+  .guess-pill.accent {
+    background: rgba(204, 0, 102, 0.22);
+    border-color: rgba(236, 72, 153, 0.55);
+    color: #fbcfe8;
+    font-weight: 700;
+  }
+  .guess-quote-body {
+    padding: 10px 6px 6px;
+    text-align: center;
+  }
+  .guess-quote-zh {
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.55;
+    color: #f8fafc;
+    word-break: break-word;
+  }
+  .guess-quote-en {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #94a3b8;
+    word-break: break-word;
+  }
+  .guess-quote-prompt {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #f472b6;
+    font-weight: 600;
+  }
+  .guess-clues-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+  }
+  .guess-clues-title { font-size: 11px; color: var(--muted); }
+  .guess-clues-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 110px;
+    overflow-y: auto;
+  }
+  .guess-clue-item {
+    font-size: 12px;
+    color: #cbd5e1;
+    background: rgba(11, 15, 25, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 4px 9px;
+    line-height: 1.4;
+  }
+  .guess-clue-idx {
+    color: #f472b6;
+    font-weight: 700;
+    margin-right: 6px;
+    font-size: 11px;
+  }
+  .guess-feedback {
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .guess-feedback.wrong {
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fecdd3;
+  }
+  .guess-feedback.correct {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #d1fae5;
+  }
+  .guess-reveal-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .guess-reveal-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 2px solid #34d399;
+    flex-shrink: 0;
+    background: #0b0f19;
+  }
+  .guess-reveal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .guess-grid-section {
+    background: rgba(18, 24, 38, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .guess-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .guess-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .guess-search-inp {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    color: var(--text);
+    width: 190px;
+  }
+  .guess-search-inp:focus { outline: none; border-color: #ec4899; }
+  .guess-char-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 9px;
+  }
+  .guess-char-card {
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.12s, border-color 0.14s, background 0.14s, opacity 0.18s;
+  }
+  .guess-char-card:hover:not(.eliminated):not(.locked) {
+    border-color: #ec4899;
+    background: #172033;
+    transform: translateY(-2px);
+  }
+  .guess-char-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #121826;
+    display: block;
+  }
+  .guess-char-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+  .guess-char-card.eliminated {
+    opacity: 0.22;
+    filter: grayscale(0.95);
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .guess-char-card.eliminated::after {
+    content: "已排除";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #fca5a5;
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .guess-char-card.revealed-correct {
+    border: 2px solid #34d399;
+    background: rgba(16, 185, 129, 0.18);
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
+    transform: scale(1.03);
+  }
+
+  .guess-result-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 0 20px;
+  }
+  .guess-cert-card {
+    width: 100%;
+    max-width: 740px;
+    background: linear-gradient(155deg, #1b1629 0%, #0f1628 52%, #1d1424 100%);
+    border: 3px solid #eab308;
+    border-radius: 16px;
+    padding: 24px 24px 20px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(253, 224, 71, 0.30);
+    text-align: center;
+    position: relative;
+  }
+  .guess-cert-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fde047;
+    margin: 0 0 6px;
+    letter-spacing: 0.5px;
+  }
+  .guess-cert-rank {
+    display: inline-block;
+    background: rgba(234, 179, 8, 0.16);
+    border: 1px solid rgba(250, 204, 21, 0.55);
+    color: #fef08a;
+    border-radius: 99px;
+    padding: 3px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .guess-cert-score {
+    font-size: 40px;
+    font-weight: 800;
+    color: #f472b6;
+    margin: 4px 0 14px;
+  }
+  .guess-cert-score small { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .guess-cert-chars {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    margin: 12px 0 14px;
+  }
+  .guess-cert-char {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 112px;
+  }
+  .guess-cert-char img {
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2.5px solid #eab308;
+    background: #0b0f19;
+  }
+  .guess-cert-date {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .guess-result-breakdown {
+    width: 100%;
+    max-width: 740px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .guess-res-row {
+    background: #121826;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .guess-res-row-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .guess-res-row img {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .guess-res-quote {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 420px;
+  }
   .music-left {
     width: 440px;
     min-width: 340px;
@@ -2800,20 +3287,28 @@
       background: transparent;
       border: 1px solid transparent;
       border-radius: 8px;
-      padding: 4px 2px;
+      padding: 4px 1px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 2px;
       color: var(--muted);
-      font-size: 10.5px;
+      font-size: 9.5px;
       font-weight: 600;
       cursor: pointer;
       transition: 0.14s;
       min-width: 0;
     }
-    .mb-nav-btn .mb-ico { font-size: 15px; line-height: 1.1; }
+    .mb-nav-btn .mb-ico { font-size: 14px; line-height: 1.1; }
+    .guess-inner { padding: 10px 10px 22px; gap: 10px; }
+    .guess-mode-grid { grid-template-columns: 1fr; }
+    .guess-quote-zh { font-size: 16px; }
+    .guess-char-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .guess-char-card { padding: 5px; }
+    .guess-char-name { font-size: 11px; }
+    .guess-search-inp { width: 100%; }
+    .guess-res-quote { max-width: 170px; }
     .mb-nav-btn.active {
       color: var(--accent-text);
       background: var(--accent-soft);
@@ -2934,6 +3429,34 @@
     .vn-slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .vn-settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .vn-settings-sliders { grid-template-columns: 1fr 1fr; }
+
+    /* Guess Mode in Mobile Landscape: split quote left + character grid right */
+    .guess-inner { padding: 6px 10px 10px; gap: 8px; height: 100%; min-height: 0; }
+    .guess-topbar { padding: 6px 10px; gap: 6px; }
+    .guess-play-area {
+      display: grid;
+      grid-template-columns: 42% 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .guess-quote-card {
+      padding: 10px 12px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .guess-quote-zh { font-size: 14.5px; }
+    .guess-grid-section {
+      padding: 8px 10px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .guess-char-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+    .guess-char-card { padding: 4px; }
+    .guess-char-name { font-size: 10.5px; }
+    .guess-mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .guess-welcome-card { margin: 4px auto; padding: 14px 16px; }
   }
 </style>
 </head>
@@ -2976,6 +3499,7 @@
     <nav class="mode-tabs" aria-label="主模式切换">
       <button class="mode-tab active" id="tabReader" data-mode="reader">📖 阅读模式</button>
       <button class="mode-tab" id="tabGame" data-mode="game">🎮 游戏模式</button>
+      <button class="mode-tab" id="tabGuess" data-mode="guess">🎯 猜猜看</button>
       <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
     </nav>
   </div>
@@ -3562,6 +4086,117 @@
   </section>
 </div>
 
+<!-- Mode 3: Guess Who I Am (猜猜看) -->
+<div class="guess-workspace hidden" id="guessWorkspace">
+  <div class="guess-inner">
+    <div class="guess-topbar">
+      <div class="guess-topbar-left">
+        <span class="guess-title-badge">🎯 猜猜我是谁</span>
+        <select class="ctl-select" id="selGuessMode" style="max-width:130px;">
+          <option value="classic3" selected>经典 3 回合</option>
+          <option value="classic5">进阶 5 回合</option>
+          <option value="endless">无尽挑战</option>
+        </select>
+        <select class="ctl-select" id="selGuessLang" style="max-width:110px;">
+          <option value="bi" selected>🌐 中英双语</option>
+          <option value="zh">🇨🇳 仅中文</option>
+          <option value="en">🇺🇸 仅英文</option>
+        </select>
+        <button class="btn primary" id="btnGuessRestart" type="button">🔄 新开一局</button>
+      </div>
+      <div class="guess-stats-row">
+        <span class="guess-stat-pill">最佳均次：<strong id="lblGuessBestAvg">-</strong></span>
+        <span class="guess-stat-pill">一发入魂：<strong id="lblGuessOneShots">0</strong></span>
+        <span class="guess-stat-pill">当前连胜：<strong id="lblGuessStreak">0</strong></span>
+      </div>
+    </div>
+
+    <div class="guess-welcome-card" id="guessWelcomeCard">
+      <h2>🎯 LiL 猜猜我是谁</h2>
+      <div class="guess-welcome-sub">
+        系统会展示一句游戏内的真实角色台词，请你从下方 36 位登场角色中找出是谁说的。<br />
+        每猜错一次，该角色会被排除，同时为你再换一句同一名角色的新台词作为线索！
+      </div>
+      <div class="guess-mode-grid" id="guessModeCards">
+        <div class="guess-mode-opt active" data-gmode="classic3">
+          <div class="guess-mode-opt-title">🏆 经典 3 回合</div>
+          <div class="guess-mode-opt-desc">复刻原版赛制，连续猜出 3 名不同角色，通关可生成并下载荣誉证书。</div>
+        </div>
+        <div class="guess-mode-opt" data-gmode="classic5">
+          <div class="guess-mode-opt-title">🔥 进阶 5 回合</div>
+          <div class="guess-mode-opt-desc">更多回合考验你对全员台词风格和口癖的熟悉度，同样可领证书。</div>
+        </div>
+        <div class="guess-mode-opt" data-gmode="endless">
+          <div class="guess-mode-opt-title">♾️ 无尽挑战</div>
+          <div class="guess-mode-opt-desc">随机题库持续出题、记录一发入魂与连胜成绩，随时可结算看明细。</div>
+        </div>
+      </div>
+      <button class="guess-cta-btn" id="btnGuessStart" type="button">▶ 开始游戏</button>
+      <div id="guessLoadStatus" style="margin-top:10px; font-size:12px; color:var(--muted);"></div>
+    </div>
+
+    <div class="guess-play-area hidden" id="guessPlayArea">
+      <div class="guess-quote-card" id="guessQuoteCard">
+        <div class="guess-round-meta">
+          <div class="guess-round-pills">
+            <span class="guess-pill accent" id="lblGuessRound">回合：1 / 3</span>
+            <span class="guess-pill" id="lblGuessAttempt">本轮尝试：0</span>
+            <span class="guess-pill" id="lblGuessRemain">剩余角色：36 / 36</span>
+          </div>
+          <button class="btn" id="btnGuessFinishEndless" type="button" style="display:none; font-size:11.5px; padding:3px 10px;">🏁 结算本局成绩</button>
+        </div>
+
+        <div class="guess-quote-body">
+          <div class="guess-quote-zh" id="guessQuoteMain">正在加载台词…</div>
+          <div class="guess-quote-en" id="guessQuoteEn"></div>
+          <div class="guess-quote-prompt">—— 是谁说了这句话？点击下方角色头像作答</div>
+        </div>
+
+        <div class="guess-feedback hidden" id="guessFeedbackBar"></div>
+
+        <div class="guess-clues-wrap hidden" id="guessCluesWrap">
+          <div class="guess-clues-title">📌 本回合已揭示线索（点击错选后追加的新台词可对比参考）：</div>
+          <div class="guess-clues-list" id="guessClueList"></div>
+        </div>
+      </div>
+
+      <div class="guess-grid-section">
+        <div class="guess-filter-bar">
+          <div class="guess-filter-chips">
+            <button class="cat-chip active" data-gfilter="all" type="button">全部 (36)</button>
+            <button class="cat-chip" data-gfilter="main" type="button">主要角色 (20)</button>
+            <button class="cat-chip" data-gfilter="side" type="button">次要与特殊 (16)</button>
+            <label class="toggle-pill" id="pillGuessHideElim" style="padding:3px 9px; font-size:11.5px;">
+              <input type="checkbox" id="chkGuessHideElim" /> 隐藏已排除
+            </label>
+          </div>
+          <input class="guess-search-inp" id="inpGuessSearch" type="text" placeholder="🔍 搜索角色名字..." />
+        </div>
+        <div class="guess-char-grid" id="guessCharGrid"></div>
+      </div>
+    </div>
+
+    <div class="guess-result-area hidden" id="guessResultArea">
+      <div class="guess-cert-card" id="guessCertCard">
+        <div class="guess-cert-rank" id="guessCertRank">S · 读心宗师</div>
+        <h3 class="guess-cert-title">我是 LiL 猜角色大师</h3>
+        <div style="font-size:13.5px; color:var(--text);">成功猜出全部 <span id="guessCertCount">3</span> 名角色，平均尝试次数：</div>
+        <div class="guess-cert-score" id="guessCertScore">1.0 <small>次</small></div>
+        <div class="guess-cert-chars" id="guessCertChars"></div>
+        <div class="guess-cert-date" id="guessCertDate"></div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+        <button class="guess-cta-btn" id="btnGuessDownloadCert" type="button">📸 下载证书图片 (PNG)</button>
+        <button class="btn primary" id="btnGuessPlayAgain" type="button" style="padding:10px 20px; font-size:14px;">🔄 再来一局</button>
+        <button class="btn" id="btnGuessBackWelcome" type="button" style="padding:10px 18px; font-size:14px;">🏠 切换模式</button>
+      </div>
+
+      <div class="guess-result-breakdown" id="guessResultBreakdown"></div>
+    </div>
+  </div>
+</div>
+
 <div class="lore-tooltip" id="loreTooltip" role="tooltip"></div>
 <div class="app-toast" id="appToast" role="status" aria-live="polite"></div>
 
@@ -3811,6 +4446,7 @@
   <button class="mb-nav-btn active" data-mb-pane="script" type="button"><span class="mb-ico">📖</span><span>剧情</span></button>
   <button class="mb-nav-btn" data-mb-pane="dir" type="button"><span class="mb-ico">📂</span><span>目录</span></button>
   <button class="mb-nav-btn" data-mb-pane="game" type="button"><span class="mb-ico">🎮</span><span>游戏</span></button>
+  <button class="mb-nav-btn" data-mb-pane="guess" type="button"><span class="mb-ico">🎯</span><span>猜猜</span></button>
   <button class="mb-nav-btn" data-mb-pane="inspector" type="button"><span class="mb-ico">🧠</span><span>音画</span></button>
   <button class="mb-nav-btn" data-mb-pane="menu" type="button"><span class="mb-ico">⚙️</span><span>设置</span></button>
   <button class="mb-nav-btn" data-mb-pane="music" type="button"><span class="mb-ico">🎵</span><span>音乐</span></button>
@@ -3820,14 +4456,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261218d"></script>
-<script src="./viewer_data/music_catalog.js?v=20261218d"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261218d"></script>
-<script src="./viewer_data/game_defaults.js?v=20261218d"></script>
-<script src="./renpy_save_engine.js?v=20261218d"></script>
+<script src="./viewer_data/catalog.js?v=20261218e"></script>
+<script src="./viewer_data/music_catalog.js?v=20261218e"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261218e"></script>
+<script src="./viewer_data/game_defaults.js?v=20261218e"></script>
+<script src="./renpy_save_engine.js?v=20261218e"></script>
 <script>
 (function () {
-  const DATA_REV = "20261218d";
+  const DATA_REV = "20261218e";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -5121,10 +5757,14 @@
     document.getElementById("tabReader").classList.toggle("active", mode === "reader");
     const tabGameEl = document.getElementById("tabGame");
     if (tabGameEl) tabGameEl.classList.toggle("active", mode === "game");
+    const tabGuessEl = document.getElementById("tabGuess");
+    if (tabGuessEl) tabGuessEl.classList.toggle("active", mode === "guess");
     document.getElementById("tabMusic").classList.toggle("active", mode === "music");
     document.getElementById("readerWorkspace").classList.toggle("hidden", mode !== "reader");
     const gameWs = document.getElementById("gameWorkspace");
     if (gameWs) gameWs.classList.toggle("hidden", mode !== "game");
+    const guessWs = document.getElementById("guessWorkspace");
+    if (guessWs) guessWs.classList.toggle("hidden", mode !== "guess");
     document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
     updateLayoutVisibility();
 
@@ -5133,6 +5773,14 @@
       else if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
       bgmPlayer.pause();
       stopSfx(0);
+    } else if (mode === "guess") {
+      if (typeof stopVnAllPlayback === "function") stopVnAllPlayback();
+      else if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
+      bgmPlayer.pause();
+      mrPlayer.pause();
+      document.getElementById("mrPlayPause").textContent = "▶ 播放";
+      stopSfx(0);
+      if (typeof ensureGuessModeReady === "function") ensureGuessModeReady();
     } else if (mode === "game") {
       mrPlayer.pause();
       document.getElementById("mrPlayPause").textContent = "▶ 播放";
@@ -5176,6 +5824,8 @@
   document.getElementById("tabReader").addEventListener("click", () => switchAppMode("reader"));
   const tabGameBtn = document.getElementById("tabGame");
   if (tabGameBtn) tabGameBtn.addEventListener("click", () => switchAppMode("game"));
+  const tabGuessBtn = document.getElementById("tabGuess");
+  if (tabGuessBtn) tabGuessBtn.addEventListener("click", () => switchAppMode("guess"));
   document.getElementById("tabMusic").addEventListener("click", () => switchAppMode("music"));
 
   document.querySelectorAll(".menu-dropdown").forEach((dd) => {
@@ -5237,6 +5887,9 @@
   function snapshotCurrentLocation() {
     if (state.appMode === "music") {
       return { mode: "music", title: "音乐鉴赏器" };
+    }
+    if (state.appMode === "guess") {
+      return { mode: "guess", title: "猜猜看" };
     }
     const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
     if (!ev) return null;
@@ -5330,6 +5983,11 @@
       state.isHistoryNav = false;
       return;
     }
+    if (entry.mode === "guess") {
+      switchAppMode("guess", { recordHistory: false });
+      state.isHistoryNav = false;
+      return;
+    }
 
     if (state.appMode !== "reader") {
       switchAppMode("reader", { recordHistory: false });
@@ -5413,6 +6071,7 @@
         let isMenuOpen = false;
         if (p === "music") isActive = state.appMode === "music";
         else if (p === "game") isActive = state.appMode === "game";
+        else if (p === "guess") isActive = state.appMode === "guess";
         else if (p === "menu") isMenuOpen = state.appMode === "reader" && !state.menuBarCollapsed;
         else isActive = state.appMode === "reader" && state.mobilePane === p;
         btn.classList.toggle("active", isActive);
@@ -5593,6 +6252,8 @@
         switchAppMode("music");
       } else if (p === "game") {
         switchAppMode("game");
+      } else if (p === "guess") {
+        switchAppMode("guess");
       } else if (p === "menu") {
         closeAllMenuPopovers();
         if (state.appMode !== "reader") {
@@ -11254,7 +11915,767 @@
     if (vnState.ctrlSkipping) stopVnSkipMode();
   });
 
-  // Init Reader & Music Room
+  // ==================== Mode 3: Guess Who I Am (猜猜看) ====================
+  const GUESS_STATS_KEY = "lil_guess_stats_v1";
+  const guessState = {
+    data: null,
+    loadPromise: null,
+    mode: "classic3", // "classic3" | "classic5" | "endless"
+    lang: "bi", // "bi" | "zh" | "en"
+    screen: "welcome", // "welcome" | "play" | "result"
+    filterGroup: "all", // "all" | "main" | "side"
+    hideEliminated: false,
+    searchQuery: "",
+    targets: [],
+    endlessBag: [],
+    roundIndex: 0,
+    totalRounds: 3,
+    targetChar: null,
+    currentQuote: null,
+    usedQuoteSet: new Set(),
+    clues: [],
+    eliminated: new Set(),
+    attempts: 0,
+    roundDone: false,
+    results: [],
+    stats: {
+      gamesPlayed: 0,
+      bestAvg: null,
+      oneShots: 0,
+      streak: 0,
+      bestStreak: 0,
+    },
+  };
+
+  function loadGuessStats() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GUESS_STATS_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (typeof raw.gamesPlayed === "number") guessState.stats.gamesPlayed = raw.gamesPlayed;
+        if (typeof raw.bestAvg === "number" && Number.isFinite(raw.bestAvg)) guessState.stats.bestAvg = raw.bestAvg;
+        if (typeof raw.oneShots === "number") guessState.stats.oneShots = raw.oneShots;
+        if (typeof raw.streak === "number") guessState.stats.streak = raw.streak;
+        if (typeof raw.bestStreak === "number") guessState.stats.bestStreak = raw.bestStreak;
+      }
+    } catch (_) {}
+  }
+  function saveGuessStats() {
+    try { localStorage.setItem(GUESS_STATS_KEY, JSON.stringify(guessState.stats)); } catch (_) {}
+  }
+  function renderGuessStatsBar() {
+    const ba = document.getElementById("lblGuessBestAvg");
+    const os = document.getElementById("lblGuessOneShots");
+    const st = document.getElementById("lblGuessStreak");
+    if (ba) ba.textContent = guessState.stats.bestAvg !== null ? `${guessState.stats.bestAvg.toFixed(1)} 次` : "-";
+    if (os) os.textContent = String(guessState.stats.oneShots);
+    if (st) st.textContent = String(guessState.stats.streak);
+  }
+
+  function getGuessAvatarRawPath(name, variant = 1) {
+    if (name === "Sekai") return "./assets/gui/avatars/sekai.png";
+    return charThumbRawUrl(name, variant);
+  }
+  function applyGuessAvatarImg(imgEl, name, variant = 1) {
+    if (!imgEl || !name) return;
+    if (name === "Sekai") {
+      imgEl.src = "./assets/gui/avatars/sekai.png";
+      return;
+    }
+    applyAvatarImgSrc(imgEl, name, variant);
+  }
+
+  function loadGuessDataset() {
+    if (guessState.data) return Promise.resolve(guessState.data);
+    if (window.__LIL_GUESS_QUOTES__) {
+      guessState.data = window.__LIL_GUESS_QUOTES__;
+      return Promise.resolve(guessState.data);
+    }
+    if (guessState.loadPromise) return guessState.loadPromise;
+
+    const stEl = document.getElementById("guessLoadStatus");
+    if (stEl) stEl.textContent = "⏳ 正在载入 36 位角色台词题库，请稍候…";
+    guessState.loadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "./viewer_data/guess_quotes.js?v=" + DATA_REV;
+      s.onload = () => {
+        if (window.__LIL_GUESS_QUOTES__) {
+          guessState.data = window.__LIL_GUESS_QUOTES__;
+          if (stEl) stEl.textContent = "✅ 题库已就绪（共 36 位角色，覆盖 0.61 全剧情）";
+          resolve(guessState.data);
+        } else {
+          guessState.loadPromise = null;
+          if (stEl) stEl.textContent = "❌ 题库注册失败，请刷新重试";
+          reject(new Error("guess_quotes did not register"));
+        }
+      };
+      s.onerror = () => {
+        guessState.loadPromise = null;
+        if (stEl) stEl.textContent = "❌ 题库加载失败，请检查网络或本地服务";
+        reject(new Error("Failed to load guess_quotes.js"));
+      };
+      document.head.appendChild(s);
+    });
+    return guessState.loadPromise;
+  }
+
+  function ensureGuessModeReady() {
+    renderGuessStatsBar();
+    updateGuessScreenVisibility();
+    loadGuessDataset().catch(() => {});
+  }
+
+  function updateGuessScreenVisibility() {
+    const wc = document.getElementById("guessWelcomeCard");
+    const pa = document.getElementById("guessPlayArea");
+    const ra = document.getElementById("guessResultArea");
+    if (wc) wc.classList.toggle("hidden", guessState.screen !== "welcome");
+    if (pa) pa.classList.toggle("hidden", guessState.screen !== "play");
+    if (ra) ra.classList.toggle("hidden", guessState.screen !== "result");
+    const gw = document.getElementById("guessWorkspace");
+    if (gw) gw.scrollTop = 0;
+  }
+
+  function shuffleArrayCopy(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  async function startNewGuessGame(modeOverride = null) {
+    if (modeOverride) guessState.mode = modeOverride;
+    const selMode = document.getElementById("selGuessMode");
+    if (selMode) selMode.value = guessState.mode;
+    document.querySelectorAll("#guessModeCards .guess-mode-opt").forEach((el) => {
+      el.classList.toggle("active", el.dataset.gmode === guessState.mode);
+    });
+
+    const startBtn = document.getElementById("btnGuessStart");
+    if (startBtn) startBtn.disabled = true;
+    let data;
+    try {
+      data = await loadGuessDataset();
+    } catch (_) {
+      if (startBtn) startBtn.disabled = false;
+      return;
+    }
+    if (startBtn) startBtn.disabled = false;
+
+    const chars = data.chars || [];
+    if (!chars.length) return;
+
+    guessState.roundIndex = 0;
+    guessState.results = [];
+    if (guessState.mode === "endless") {
+      guessState.totalRounds = Infinity;
+      guessState.endlessBag = shuffleArrayCopy(chars);
+      guessState.targets = [guessState.endlessBag.pop()];
+    } else {
+      guessState.totalRounds = guessState.mode === "classic5" ? 5 : 3;
+      guessState.targets = shuffleArrayCopy(chars).slice(0, guessState.totalRounds);
+    }
+
+    guessState.screen = "play";
+    updateGuessScreenVisibility();
+    startGuessRound();
+  }
+
+  function pickUnusedQuoteForChar(charObj) {
+    const quotes = (charObj && charObj.quotes) || [];
+    if (!quotes.length) return ["……", "...", 0, 0, 0, "未知事件"];
+    const unused = [];
+    for (let i = 0; i < quotes.length; i++) {
+      if (!guessState.usedQuoteSet.has(i)) unused.push(i);
+    }
+    if (!unused.length) {
+      guessState.usedQuoteSet.clear();
+      for (let i = 0; i < quotes.length; i++) unused.push(i);
+    }
+    const chosenIdx = unused[Math.floor(Math.random() * unused.length)];
+    guessState.usedQuoteSet.add(chosenIdx);
+    return quotes[chosenIdx];
+  }
+
+  function startGuessRound() {
+    if (guessState.mode === "endless") {
+      if (guessState.roundIndex >= guessState.targets.length) {
+        if (!guessState.endlessBag.length) guessState.endlessBag = shuffleArrayCopy(guessState.data.chars || []);
+        guessState.targets.push(guessState.endlessBag.pop());
+      }
+    }
+    guessState.targetChar = guessState.targets[guessState.roundIndex];
+    guessState.eliminated = new Set();
+    guessState.usedQuoteSet = new Set();
+    guessState.clues = [];
+    guessState.attempts = 0;
+    guessState.roundDone = false;
+    guessState.currentQuote = pickUnusedQuoteForChar(guessState.targetChar);
+
+    const fb = document.getElementById("guessFeedbackBar");
+    if (fb) {
+      fb.className = "guess-feedback hidden";
+      fb.innerHTML = "";
+    }
+    renderGuessQuoteStage();
+    renderGuessCharacterGrid();
+    const gw = document.getElementById("guessWorkspace");
+    if (gw) gw.scrollTop = 0;
+  }
+
+  function renderGuessQuoteStage() {
+    const isEnd = guessState.mode === "endless";
+    const rndEl = document.getElementById("lblGuessRound");
+    const attEl = document.getElementById("lblGuessAttempt");
+    const remEl = document.getElementById("lblGuessRemain");
+    const finBtn = document.getElementById("btnGuessFinishEndless");
+    if (rndEl) {
+      rndEl.textContent = isEnd
+        ? `无尽题号：#${guessState.roundIndex + 1}`
+        : `回合：${guessState.roundIndex + 1} / ${guessState.totalRounds}`;
+    }
+    if (attEl) attEl.textContent = `本轮尝试：${guessState.attempts}`;
+    const totalChars = (guessState.data && guessState.data.chars ? guessState.data.chars.length : 36);
+    if (remEl) remEl.textContent = `剩余候选：${totalChars - guessState.eliminated.size} / ${totalChars}`;
+    if (finBtn) finBtn.style.display = (isEnd && guessState.results.length > 0) ? "" : "none";
+
+    const q = guessState.currentQuote || ["", "", 0, 0, 0, ""];
+    const zhEl = document.getElementById("guessQuoteMain");
+    const enEl = document.getElementById("guessQuoteEn");
+    if (zhEl && enEl) {
+      if (guessState.lang === "en") {
+        zhEl.innerHTML = formatRenpyText(q[1] || q[0]);
+        enEl.style.display = "none";
+      } else if (guessState.lang === "zh") {
+        zhEl.innerHTML = formatRenpyText(q[0] || q[1]);
+        enEl.style.display = "none";
+      } else {
+        zhEl.innerHTML = formatRenpyText(q[0] || q[1]);
+        enEl.innerHTML = q[1] && q[1] !== q[0] ? formatRenpyText(q[1]) : "";
+        enEl.style.display = q[1] && q[1] !== q[0] ? "block" : "none";
+      }
+    }
+
+    const cluesWrap = document.getElementById("guessCluesWrap");
+    const clueList = document.getElementById("guessClueList");
+    if (cluesWrap && clueList) {
+      if (!guessState.clues.length) {
+        cluesWrap.classList.add("hidden");
+        clueList.innerHTML = "";
+      } else {
+        cluesWrap.classList.remove("hidden");
+        clueList.innerHTML = guessState.clues.map((cq, idx) => {
+          const textShow = guessState.lang === "en" ? (cq[1] || cq[0]) : (cq[0] || cq[1]);
+          return `<div class="guess-clue-item"><span class="guess-clue-idx">线索 #${idx + 1}</span>${formatRenpyText(textShow)}</div>`;
+        }).join("");
+      }
+    }
+  }
+
+  function renderGuessCharacterGrid() {
+    const grid = document.getElementById("guessCharGrid");
+    if (!grid || !guessState.data) return;
+    const kw = (guessState.searchQuery || "").trim().toLowerCase();
+    const chars = guessState.data.chars || [];
+    grid.innerHTML = "";
+
+    for (const ch of chars) {
+      const isElim = guessState.eliminated.has(ch.name);
+      const isCorrectReveal = guessState.roundDone && guessState.targetChar && guessState.targetChar.name === ch.name;
+      if (guessState.filterGroup !== "all" && ch.group !== guessState.filterGroup) continue;
+      if (guessState.hideEliminated && isElim) continue;
+      if (kw && !ch.name.toLowerCase().includes(kw)) continue;
+
+      const card = document.createElement("div");
+      card.className = "guess-char-card"
+        + (isElim ? " eliminated" : "")
+        + (isCorrectReveal ? " revealed-correct" : "")
+        + (guessState.roundDone ? " locked" : "");
+      card.dataset.gchar = ch.name;
+
+      const img = document.createElement("img");
+      img.alt = ch.name;
+      img.loading = "lazy";
+      applyGuessAvatarImg(img, ch.name, 1);
+
+      const label = document.createElement("div");
+      label.className = "guess-char-name";
+      label.textContent = ch.name;
+      label.style.color = readableSpeakerColor(ch.color, ch.name);
+
+      card.append(img, label);
+
+      if (ch.name !== "Sekai" && !isElim && !guessState.roundDone) {
+        card.addEventListener("mouseenter", () => {
+          if (!canHoverDevice()) return;
+          img.onerror = () => applyGuessAvatarImg(img, ch.name, 1);
+          applyGuessAvatarImg(img, ch.name, 2);
+        });
+        card.addEventListener("mouseleave", () => {
+          if (!canHoverDevice()) return;
+          applyGuessAvatarImg(img, ch.name, 1);
+        });
+      }
+
+      card.addEventListener("click", () => handleGuessPick(ch.name));
+      grid.appendChild(card);
+    }
+  }
+
+  function jumpToGuessQuoteSource(quoteTuple) {
+    if (!quoteTuple || !guessState.data || !Array.isArray(guessState.data.bundles)) return;
+    const [, , bIdx, evIdx, ni] = quoteTuple;
+    const bundleId = guessState.data.bundles[bIdx];
+    const meta = findBundleMeta(bundleId);
+    if (!meta) {
+      showToast("⚠️ 未找到对应的剧情分册");
+      return;
+    }
+    const targetEvMeta = meta.b.events && meta.b.events[evIdx];
+    const targetEvNum = targetEvMeta ? targetEvMeta.idx : null;
+
+    const focusNodeAfterLoad = () => {
+      const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      if (ev && typeof ni === "number" && ni >= 0 && ni < ev.nodes.length) {
+        expandAncestorBranchesForNode(ev, ni);
+        renderCurrentEvent();
+        activateNode(ni, "click");
+        requestAnimationFrame(() => {
+          const row = scriptScroll.querySelector(`.node-row[data-ni="${ni}"]`);
+          if (row) scrollRowToAnchor(row, true);
+        });
+      }
+    };
+
+    switchAppMode("reader");
+    if (isMobileViewport()) setMobileReaderPane("script");
+    if (state.bundleId === bundleId && state.bundleData) {
+      selectEvent(evIdx);
+      focusNodeAfterLoad();
+    } else {
+      selectBundle(bundleId, targetEvNum, focusNodeAfterLoad);
+    }
+  }
+
+  function handleGuessPick(pickedName) {
+    if (guessState.roundDone || !guessState.targetChar) return;
+    if (guessState.eliminated.has(pickedName)) return;
+
+    guessState.attempts += 1;
+    const fb = document.getElementById("guessFeedbackBar");
+    const qCard = document.getElementById("guessQuoteCard");
+
+    if (pickedName === guessState.targetChar.name) {
+      guessState.roundDone = true;
+      const isOneShot = guessState.attempts === 1;
+      if (isOneShot) {
+        guessState.stats.oneShots += 1;
+        guessState.stats.streak += 1;
+        if (guessState.stats.streak > guessState.stats.bestStreak) {
+          guessState.stats.bestStreak = guessState.stats.streak;
+        }
+      } else {
+        guessState.stats.streak = 0;
+      }
+      saveGuessStats();
+      renderGuessStatsBar();
+
+      guessState.results.push({
+        name: guessState.targetChar.name,
+        color: guessState.targetChar.color,
+        attempts: guessState.attempts,
+        quote: guessState.currentQuote,
+      });
+
+      const isFinalClassic = guessState.mode !== "endless" && (guessState.roundIndex + 1 >= guessState.totalRounds);
+      if (fb) {
+        fb.className = "guess-feedback correct";
+        const srcTitle = (guessState.currentQuote && guessState.currentQuote[5]) || "剧情出处";
+        fb.innerHTML = `
+          <div class="guess-reveal-left">
+            <img class="guess-reveal-avatar" id="guessRevealImg" alt="${escHtml(guessState.targetChar.name)}" />
+            <div>
+              <div style="font-weight:700; font-size:14px;">
+                🎉 猜对了！就是 <span style="color:${escHtml(readableSpeakerColor(guessState.targetChar.color, guessState.targetChar.name))};">${escHtml(guessState.targetChar.name)}</span>
+                （用了 ${guessState.attempts} 次${isOneShot ? " · 🎯 一发入魂" : ""}）
+              </div>
+              <div style="font-size:11.5px; opacity:0.85; margin-top:2px;">出处：${escHtml(srcTitle)}</div>
+            </div>
+          </div>
+          <div class="guess-reveal-actions">
+            <button class="btn" id="btnGuessJumpSource" type="button">📖 跳转到该剧情</button>
+            <button class="btn primary" id="btnGuessNextRound" type="button">${isFinalClassic ? "🏆 查看证书与成绩 →" : "下一回合 →"}</button>
+          </div>
+        `;
+        const avImg = document.getElementById("guessRevealImg");
+        if (avImg) applyGuessAvatarImg(avImg, guessState.targetChar.name, 1);
+        const jmpBtn = document.getElementById("btnGuessJumpSource");
+        if (jmpBtn) jmpBtn.addEventListener("click", () => jumpToGuessQuoteSource(guessState.currentQuote));
+        const nxtBtn = document.getElementById("btnGuessNextRound");
+        if (nxtBtn) {
+          nxtBtn.addEventListener("click", () => {
+            if (isFinalClassic) {
+              finishGuessGame();
+            } else {
+              guessState.roundIndex += 1;
+              startGuessRound();
+            }
+          });
+        }
+      }
+      renderGuessQuoteStage();
+      renderGuessCharacterGrid();
+    } else {
+      guessState.eliminated.add(pickedName);
+      if (guessState.currentQuote) guessState.clues.push(guessState.currentQuote);
+      guessState.currentQuote = pickUnusedQuoteForChar(guessState.targetChar);
+      if (qCard) {
+        qCard.classList.remove("shake");
+        void qCard.offsetWidth;
+        qCard.classList.add("shake");
+      }
+      if (fb) {
+        fb.className = "guess-feedback wrong";
+        fb.innerHTML = `<span>✗ 不是 <strong>${escHtml(pickedName)}</strong>，已排除该角色并为你切换了一句新的线索台词！</span>`;
+      }
+      renderGuessQuoteStage();
+      renderGuessCharacterGrid();
+    }
+  }
+
+  function getGuessRankTitle(avg) {
+    if (avg <= 1.35) return "S · 读心宗师";
+    if (avg <= 2.5) return "A · 剧情达人";
+    if (avg <= 5.0) return "B · 资深观察员";
+    return "C · 见习教师";
+  }
+
+  function finishGuessGame(reRenderOnly = false) {
+    if (!guessState.results.length) {
+      guessState.screen = "welcome";
+      updateGuessScreenVisibility();
+      return;
+    }
+    const sum = guessState.results.reduce((acc, r) => acc + r.attempts, 0);
+    const avg = sum / guessState.results.length;
+    const avgStr = Number.isInteger(avg) ? String(avg) : avg.toFixed(1);
+
+    if (!reRenderOnly) {
+      guessState.stats.gamesPlayed += 1;
+      if (guessState.mode !== "endless" && (guessState.stats.bestAvg === null || avg < guessState.stats.bestAvg)) {
+        guessState.stats.bestAvg = avg;
+      }
+      saveGuessStats();
+      renderGuessStatsBar();
+    }
+
+    const rankEl = document.getElementById("guessCertRank");
+    const cntEl = document.getElementById("guessCertCount");
+    const scrEl = document.getElementById("guessCertScore");
+    const dateEl = document.getElementById("guessCertDate");
+    const charsWrap = document.getElementById("guessCertChars");
+    const bdWrap = document.getElementById("guessResultBreakdown");
+
+    if (rankEl) rankEl.textContent = getGuessRankTitle(avg);
+    if (cntEl) cntEl.textContent = String(guessState.results.length);
+    if (scrEl) scrEl.innerHTML = `${escHtml(avgStr)} <small>次</small>`;
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString("zh-CN");
+
+    if (charsWrap) {
+      charsWrap.innerHTML = "";
+      guessState.results.forEach((res, idx) => {
+        const item = document.createElement("div");
+        item.className = "guess-cert-char";
+        const img = document.createElement("img");
+        img.alt = res.name;
+        applyGuessAvatarImg(img, res.name, 1);
+        const nm = document.createElement("div");
+        nm.style.fontWeight = "700";
+        nm.style.fontSize = "13px";
+        nm.style.color = "#f8fafc";
+        nm.textContent = res.name;
+        const meta = document.createElement("div");
+        meta.style.fontSize = "11px";
+        meta.style.color = "var(--muted)";
+        meta.textContent = `第 ${idx + 1} 回合：${res.attempts} 次`;
+        item.append(img, nm, meta);
+        charsWrap.appendChild(item);
+      });
+    }
+
+    if (bdWrap) {
+      bdWrap.innerHTML = "";
+      guessState.results.forEach((res, idx) => {
+        const row = document.createElement("div");
+        row.className = "guess-res-row";
+        const left = document.createElement("div");
+        left.className = "guess-res-row-left";
+        const img = document.createElement("img");
+        img.alt = res.name;
+        applyGuessAvatarImg(img, res.name, 1);
+        const info = document.createElement("div");
+        info.style.minWidth = "0";
+        const qShow = res.quote ? (guessState.lang === "en" ? (res.quote[1] || res.quote[0]) : (res.quote[0] || res.quote[1])) : "";
+        info.innerHTML = `
+          <div style="font-size:13px; font-weight:700; color:${escHtml(readableSpeakerColor(res.color, res.name))};">
+            第 ${idx + 1} 回合 · ${escHtml(res.name)} <span style="color:var(--muted); font-weight:400; font-size:11.5px;">（${res.attempts} 次猜中）</span>
+          </div>
+          <div class="guess-res-quote">${formatRenpyText(qShow)}</div>
+        `;
+        left.append(img, info);
+
+        const jmp = document.createElement("button");
+        jmp.type = "button";
+        jmp.className = "btn";
+        jmp.style.flexShrink = "0";
+        jmp.textContent = "📖 跳转出处";
+        jmp.addEventListener("click", () => jumpToGuessQuoteSource(res.quote));
+        row.append(left, jmp);
+        bdWrap.appendChild(row);
+      });
+    }
+
+    guessState.screen = "result";
+    updateGuessScreenVisibility();
+  }
+
+  async function loadCorsSafeCanvasImg(charName) {
+    const raw = getGuessAvatarRawPath(charName, 1);
+    const tryLoad = (src, useCors) => new Promise((resolve, reject) => {
+      const im = new Image();
+      if (useCors) im.crossOrigin = "anonymous";
+      im.onload = () => resolve(im);
+      im.onerror = reject;
+      im.src = src;
+    });
+    if (charName === "Sekai") {
+      return await tryLoad(raw, false);
+    }
+    const localResolved = await resolveMediaUrlAsync(raw).catch(() => "");
+    if (localResolved && localResolved.startsWith("blob:")) {
+      return await tryLoad(localResolved, false);
+    }
+    const remoteUrl = encodeMediaUrl(raw);
+    try {
+      const res = await fetch(remoteUrl, { mode: "cors" });
+      if (res.ok) {
+        const blob = await res.blob();
+        const bUrl = URL.createObjectURL(blob);
+        try {
+          const im = await tryLoad(bUrl, false);
+          URL.revokeObjectURL(bUrl);
+          return im;
+        } catch (err) {
+          URL.revokeObjectURL(bUrl);
+          throw err;
+        }
+      }
+    } catch (_) {}
+    return await tryLoad(remoteUrl, true);
+  }
+
+  async function exportGuessCertificatePng() {
+    if (!guessState.results.length) return;
+    const btn = document.getElementById("btnGuessDownloadCert");
+    if (btn) { btn.disabled = true; btn.textContent = "⏳ 正在绘制证书…"; }
+
+    try {
+      const shown = guessState.results.slice(0, 6);
+      const sum = guessState.results.reduce((a, r) => a + r.attempts, 0);
+      const avg = sum / guessState.results.length;
+      const avgStr = Number.isInteger(avg) ? String(avg) : avg.toFixed(1);
+      const rankTxt = getGuessRankTitle(avg);
+      const dateStr = new Date().toLocaleDateString("zh-CN");
+
+      const W = 1200;
+      const H = 820;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background royal gradient
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#1b1629");
+      bg.addColorStop(0.55, "#0f1628");
+      bg.addColorStop(1, "#1d1424");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Gold double frame
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(20, 20, W - 40, H - 40);
+      ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
+
+      // Rank pill
+      ctx.font = "bold 22px 'Microsoft YaHei', sans-serif";
+      const rankW = ctx.measureText(rankTxt).width + 44;
+      ctx.fillStyle = "rgba(234, 179, 8, 0.18)";
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect((W - rankW) / 2, 72, rankW, 42, 21);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(rankTxt, W / 2, 93);
+
+      // Title
+      ctx.fillStyle = "#fde047";
+      ctx.font = "bold 46px 'Microsoft YaHei', sans-serif";
+      ctx.fillText("我是 LiL 猜角色大师", W / 2, 164);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "24px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`成功猜出全部 ${guessState.results.length} 名角色，平均尝试次数：`, W / 2, 224);
+
+      ctx.fillStyle = "#f472b6";
+      ctx.font = "bold 74px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`${avgStr} 次`, W / 2, 304);
+
+      // Character portraits row
+      const cols = shown.length;
+      const gap = cols <= 3 ? 240 : (cols === 4 ? 200 : 172);
+      const startX = W / 2 - ((cols - 1) * gap) / 2;
+      const cy = 470;
+      const rad = cols <= 4 ? 72 : 60;
+
+      const imgs = await Promise.all(shown.map((r) => loadCorsSafeCanvasImg(r.name).catch(() => null)));
+      for (let i = 0; i < cols; i++) {
+        const cx = startX + i * gap;
+        const res = shown[i];
+        const im = imgs[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        if (im) {
+          ctx.drawImage(im, cx - rad, cy - rad, rad * 2, rad * 2);
+        } else {
+          ctx.fillStyle = res.color || "#334155";
+          ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 36px 'Microsoft YaHei', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(res.name.slice(0, 2), cx, cy);
+        }
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.strokeStyle = "#eab308";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 24px 'Microsoft YaHei', sans-serif";
+        ctx.fillText(res.name, cx, cy + rad + 34);
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "19px 'Microsoft YaHei', sans-serif";
+        ctx.fillText(`第 ${i + 1} 轮：${res.attempts} 次`, cx, cy + rad + 66);
+      }
+
+      // Footer
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "20px 'Microsoft YaHei', sans-serif";
+      ctx.fillText(`Lessons in Love v0.61 · ${dateStr}`, W / 2, H - 72);
+
+      const url = canvas.toDataURL("image/png", 0.95);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lil-guess-certificate-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast("📸 证书 PNG 已开始下载！");
+    } catch (err) {
+      showToast("⚠️ 生成证书失败：" + (err && err.message ? err.message : "浏览器限制"));
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = "📸 下载证书图片 (PNG)"; }
+    }
+  }
+
+  function initGuessMode() {
+    loadGuessStats();
+    renderGuessStatsBar();
+
+    const selMode = document.getElementById("selGuessMode");
+    const selLang = document.getElementById("selGuessLang");
+    const btnStart = document.getElementById("btnGuessStart");
+    const btnRestart = document.getElementById("btnGuessRestart");
+    const btnFinishEnd = document.getElementById("btnGuessFinishEndless");
+    const btnPlayAgain = document.getElementById("btnGuessPlayAgain");
+    const btnBackWel = document.getElementById("btnGuessBackWelcome");
+    const btnDlCert = document.getElementById("btnGuessDownloadCert");
+    const inpSearch = document.getElementById("inpGuessSearch");
+    const chkHideElim = document.getElementById("chkGuessHideElim");
+
+    if (selMode) {
+      selMode.addEventListener("change", () => {
+        guessState.mode = selMode.value;
+        document.querySelectorAll("#guessModeCards .guess-mode-opt").forEach((el) => {
+          el.classList.toggle("active", el.dataset.gmode === guessState.mode);
+        });
+        if (guessState.screen === "play") startNewGuessGame(guessState.mode);
+      });
+    }
+    document.querySelectorAll("#guessModeCards .guess-mode-opt").forEach((el) => {
+      el.addEventListener("click", () => {
+        guessState.mode = el.dataset.gmode || "classic3";
+        if (selMode) selMode.value = guessState.mode;
+        document.querySelectorAll("#guessModeCards .guess-mode-opt").forEach((o) => o.classList.toggle("active", o === el));
+      });
+    });
+    if (selLang) {
+      selLang.addEventListener("change", () => {
+        guessState.lang = selLang.value;
+        if (guessState.screen === "play") renderGuessQuoteStage();
+        else if (guessState.screen === "result") finishGuessGame(true);
+      });
+    }
+    if (btnStart) btnStart.addEventListener("click", () => startNewGuessGame());
+    if (btnRestart) btnRestart.addEventListener("click", () => startNewGuessGame());
+    if (btnPlayAgain) btnPlayAgain.addEventListener("click", () => startNewGuessGame());
+    if (btnFinishEnd) btnFinishEnd.addEventListener("click", () => finishGuessGame());
+    if (btnBackWel) {
+      btnBackWel.addEventListener("click", () => {
+        guessState.screen = "welcome";
+        updateGuessScreenVisibility();
+      });
+    }
+    if (btnDlCert) btnDlCert.addEventListener("click", exportGuessCertificatePng);
+
+    document.querySelectorAll('[data-gfilter]').forEach((chip) => {
+      chip.addEventListener("click", () => {
+        guessState.filterGroup = chip.dataset.gfilter || "all";
+        document.querySelectorAll('[data-gfilter]').forEach((c) => c.classList.toggle("active", c === chip));
+        renderGuessCharacterGrid();
+      });
+    });
+    if (chkHideElim) {
+      chkHideElim.addEventListener("change", () => {
+        guessState.hideEliminated = Boolean(chkHideElim.checked);
+        syncPillStyle("chkGuessHideElim", "pillGuessHideElim");
+        renderGuessCharacterGrid();
+      });
+    }
+    if (inpSearch) {
+      inpSearch.addEventListener("input", () => {
+        guessState.searchQuery = inpSearch.value || "";
+        renderGuessCharacterGrid();
+      });
+    }
+  }
+
+  // Init Reader & Music Room & Guess Mode
   loadUserSettings();
   loadVnGamePrefs();
   loadVnSlots();
@@ -11272,6 +12693,7 @@
   registerServiceWorker();
   populateBundles(0, null, null, false, { switchMobileToScript: false });
   initMusicRoom();
+  initGuessMode();
   showResumeModalIfNeeded(savedProgress);
 })();
 </script>
