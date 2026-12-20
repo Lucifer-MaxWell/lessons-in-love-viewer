@@ -1655,6 +1655,164 @@
     padding: 4px 8px 8px;
   }
 
+  .ctl-input {
+    background: #0b0f19;
+    color: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .ctl-input::placeholder { color: #64748b; }
+  .ctl-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.22);
+  }
+  .mobile-only-search-btn { display: none; }
+  @keyframes searchHitPulse {
+    0%   { background: rgba(250, 204, 21, 0.38); box-shadow: inset 3px 0 0 #facc15, 0 0 0 1px rgba(250, 204, 21, 0.55); }
+    65%  { background: rgba(250, 204, 21, 0.18); box-shadow: inset 3px 0 0 #facc15, 0 0 0 1px rgba(250, 204, 21, 0.35); }
+    100% { background: transparent; box-shadow: none; }
+  }
+  .node-row.search-hit-flash {
+    animation: searchHitPulse 2.6s ease-out;
+  }
+  .modal-card.reader-search-card {
+    max-width: 840px;
+    width: 95vw;
+    height: min(82dvh, 760px);
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px;
+  }
+  .rs-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .rs-input-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .rs-input-bar .ctl-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    padding: 8px 12px;
+  }
+  .rs-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .rs-status-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .rs-status-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .rs-results {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-right: 4px;
+  }
+  .rs-hit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .rs-hit-card:hover {
+    border-color: var(--accent);
+    background: rgba(30, 41, 59, 0.92);
+  }
+  .rs-hit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .rs-hit-ev {
+    font-weight: 700;
+    color: #f1f5f9;
+  }
+  .rs-hit-badge {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    color: #bfdbfe;
+  }
+  .rs-hit-badge.choice {
+    background: rgba(236, 72, 153, 0.18);
+    border-color: rgba(244, 114, 182, 0.42);
+    color: #fbcfe8;
+  }
+  .rs-hit-badge.title {
+    background: rgba(250, 204, 21, 0.16);
+    border-color: rgba(250, 204, 21, 0.4);
+    color: #fef08a;
+  }
+  .rs-hit-text {
+    font-size: 13px;
+    color: #e2e8f0;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .rs-hit-sub {
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  mark.sr-hl {
+    background: rgba(250, 204, 21, 0.32);
+    color: #fef08a;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+  @media (max-width: 768px) {
+    .mobile-only-search-btn { display: inline-flex; }
+    .modal-card.reader-search-card {
+      width: 96vw;
+      height: 86dvh;
+      padding: 12px;
+    }
+    .rs-input-bar { flex-wrap: wrap; }
+    .rs-input-bar .ctl-input { flex: 1 1 100%; }
+  }
+
   /* Authentic Ren'Py quick_menu (bottom row) */
   .vn-quick-menu {
     position: absolute;
@@ -4289,6 +4447,11 @@
   <div class="submenu-right" style="gap:7px;">
     <span id="shortcutHintText" style="display:none;"></span>
 
+    <button class="menu-trigger" id="btnOpenReaderSearch" type="button" title="在全游戏剧本中搜索任意文本 (Ctrl+K)">
+      <span>🔍 全文搜索</span>
+      <span class="menu-badge">Ctrl+K</span>
+    </button>
+
     <div class="menu-dropdown" data-menu="bookmarks">
       <button class="menu-trigger" type="button">
         <span>⭐ 书签</span>
@@ -4512,6 +4675,7 @@
           </div>
         </div>
         <div class="event-nav-btns">
+          <button class="ev-chip-btn mobile-only-search-btn" id="btnOpenReaderSearchMobile" type="button" title="全文搜索">🔍 搜索</button>
           <button class="ev-chip-btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
           <button class="ev-chip-btn" id="btnQuickLangCycle" type="button" title="一键切换 双语 / 仅中文 / 仅英文">🌐 双语</button>
           <button class="ev-chip-btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开分支</button>
@@ -5276,6 +5440,44 @@
   </div>
 </div>
 
+<!-- Reader Full-Text Search Modal -->
+<div class="modal-backdrop" id="readerSearchModal" role="dialog" aria-modal="true" aria-label="全文搜索">
+  <div class="modal-card reader-search-card">
+    <div class="rs-top-row">
+      <h3 class="modal-title" style="margin:0;">🔍 剧本全文搜索</h3>
+      <button class="btn" id="btnCloseReaderSearch" type="button" style="padding:3px 10px; font-size:12px;">✕ 关闭</button>
+    </div>
+    <div class="rs-input-bar">
+      <input class="ctl-input" id="inpReaderSearch" type="search" placeholder="输入任意中文、英文台词或关键词（空格分隔多关键词 AND 匹配）..." />
+      <button class="btn" id="btnClearReaderSearch" type="button" title="清空关键词">清空</button>
+      <button class="btn primary" id="btnRunReaderSearch" type="button" style="white-space:nowrap;">🔍 搜索</button>
+    </div>
+    <div class="rs-filters">
+      <select class="ctl-select" id="selSearchScope" style="max-width:170px;">
+        <option value="all" selected>全游戏（51 分册）</option>
+        <option value="bundle">仅当前分册</option>
+        <option value="event">仅当前事件</option>
+      </select>
+      <select class="ctl-select" id="selSearchTarget" style="max-width:165px;">
+        <option value="all" selected>台词 + 选项 + 标题</option>
+        <option value="text">仅台词与选项</option>
+        <option value="title">仅事件标题</option>
+      </select>
+      <input class="ctl-input" id="inpSearchSpeaker" type="text" placeholder="说话人（如 Ami）" style="max-width:185px;" />
+    </div>
+    <div class="rs-status-bar">
+      <div class="rs-status-top">
+        <span id="readerSearchStatus">输入关键词后按回车或点击「搜索」，支持检索全部 51 个分册（已扫描分册缓存在内存中，再次搜索秒出）。</span>
+        <span class="mono" id="readerSearchPct"></span>
+      </div>
+      <div class="media-prog-track" id="readerSearchProgTrack" style="display:none;"><div class="media-prog-fill" id="readerSearchProgFill" style="width:0%;"></div></div>
+    </div>
+    <div class="rs-results" id="readerSearchResults">
+      <div style="color:var(--muted); font-size:12.5px; text-align:center; padding:32px 12px;">暂无搜索结果</div>
+    </div>
+  </div>
+</div>
+
 <!-- Game Mode sub-modals consolidated into #vnGameMenuOverlay -->
 
 <div class="modal-backdrop" id="cacheManageModal">
@@ -5321,17 +5523,17 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220f"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220f"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220f"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220f"></script>
-<script src="./viewer_data/cipher_annotations.js?v=20261220f"></script>
-<script src="./viewer_data/hint_mod_data.js?v=20261220f"></script>
-<script src="./viewer_data/scene_transitions.js?v=20261220f"></script>
-<script src="./renpy_save_engine.js?v=20261220f"></script>
+<script src="./viewer_data/catalog.js?v=20261220g"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220g"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220g"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220g"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261220g"></script>
+<script src="./viewer_data/hint_mod_data.js?v=20261220g"></script>
+<script src="./viewer_data/scene_transitions.js?v=20261220g"></script>
+<script src="./renpy_save_engine.js?v=20261220g"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220f";
+  const DATA_REV = "20261220g";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -6783,6 +6985,9 @@
     document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
     updateLayoutVisibility();
 
+    if (mode !== "game" && typeof vnState !== "undefined" && vnState.wantFullscreen && typeof toggleVnFullscreen === "function") {
+      toggleVnFullscreen(false);
+    }
     if (mode === "music") {
       if (typeof stopVnAllPlayback === "function") stopVnAllPlayback();
       else if (typeof stopVnAutoTimer === "function") stopVnAutoTimer();
@@ -10350,12 +10555,23 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    // Global Ctrl+K / Cmd+K opens Reader Full-Text Search in Reading Mode
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
+      if (state.appMode === "reader") {
+        e.preventDefault();
+        openReaderSearchModal();
+        return;
+      }
+    }
     if (e.key === "Escape") {
+      const rsm = document.getElementById("readerSearchModal");
       const lmm = document.getElementById("localMountModal");
       const svm = document.getElementById("saveUploadModal");
       const cmm = document.getElementById("cacheManageModal");
       const mms = document.getElementById("mobileMenuSheet");
-      if (cmm && cmm.classList.contains("open")) {
+      if (rsm && rsm.classList.contains("open")) {
+        closeReaderSearchModal();
+      } else if (cmm && cmm.classList.contains("open")) {
         closeCacheManageModal();
       } else if (typeof isVnGameMenuOpen === "function" && isVnGameMenuOpen()) {
         closeVnGameMenu();
@@ -10382,10 +10598,11 @@
     if (state.appMode !== "reader") return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const rm = document.getElementById("resumeModal");
+    const rsm = document.getElementById("readerSearchModal");
     const lmm = document.getElementById("localMountModal");
     const svm = document.getElementById("saveUploadModal");
     const cmm = document.getElementById("cacheManageModal");
-    if ((rm && rm.classList.contains("open")) || (lmm && lmm.classList.contains("open")) || (svm && svm.classList.contains("open")) || (cmm && cmm.classList.contains("open"))) return;
+    if ((rm && rm.classList.contains("open")) || (rsm && rsm.classList.contains("open")) || (lmm && lmm.classList.contains("open")) || (svm && svm.classList.contains("open")) || (cmm && cmm.classList.contains("open"))) return;
     const ae = document.activeElement;
     if (ae && (["INPUT", "SELECT", "TEXTAREA"].includes(ae.tagName) || ae.isContentEditable)) return;
     if (e.code === "KeyE" && !e.shiftKey) {
@@ -11365,6 +11582,12 @@
     gmHintShowAllCh: false,
     gmExplainOpen: new Set(),
     gmTrackerBundleId: "",
+    wantFullscreen: false,
+    needsFsReenter: false,
+    explicitFsExit: false,
+    lastBlurAt: 0,
+    fsRestoreTimer: null,
+    fsNotifyShown: false,
     gamePrefs: {
       rollbackSide: "disable", // "disable" | "left" | "right"
       skipUnseen: false,
@@ -14271,9 +14494,17 @@
     const docEl = document.documentElement;
     if (!ws) return;
     const activeFsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
-    const currentlyFs = Boolean(activeFsEl || document.body.classList.contains("vn-doc-fullscreen") || ws.classList.contains("vn-is-fullscreen"));
+    const currentlyFs = Boolean(activeFsEl || vnState.wantFullscreen || document.body.classList.contains("vn-doc-fullscreen") || ws.classList.contains("vn-is-fullscreen"));
     const next = forceVal === null ? !currentlyFs : Boolean(forceVal);
+    if (vnState.fsRestoreTimer) {
+      clearTimeout(vnState.fsRestoreTimer);
+      vnState.fsRestoreTimer = null;
+    }
     if (next) {
+      vnState.wantFullscreen = true;
+      vnState.needsFsReenter = false;
+      vnState.explicitFsExit = false;
+      vnState.fsNotifyShown = false;
       document.body.classList.add("vn-doc-fullscreen");
       ws.classList.add("vn-is-fullscreen");
       const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
@@ -14282,6 +14513,7 @@
           const p = req.call(docEl);
           if (p && typeof p.then === "function") {
             p.then(() => {
+              vnState.needsFsReenter = false;
               if (isMobileViewport() && screen.orientation && typeof screen.orientation.lock === "function") {
                 screen.orientation.lock("landscape").catch(() => {});
               }
@@ -14295,6 +14527,11 @@
       }
       syncVnFullscreenOrientation();
     } else {
+      vnState.wantFullscreen = false;
+      vnState.needsFsReenter = false;
+      vnState.explicitFsExit = true;
+      vnState.fsNotifyShown = false;
+      setTimeout(() => { vnState.explicitFsExit = false; }, 350);
       document.body.classList.remove("vn-doc-fullscreen");
       document.body.classList.remove("vn-mobile-rotated-fs");
       ws.classList.remove("vn-is-fullscreen");
@@ -14317,25 +14554,99 @@
     requestAnimationFrame(() => applyVnPrefsToDom());
   }
 
+  function trySilentReenterNativeFullscreen() {
+    if (state.appMode !== "game" || !vnState.wantFullscreen || !vnState.needsFsReenter) return;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      vnState.needsFsReenter = false;
+      return;
+    }
+    const docEl = document.documentElement;
+    const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+    if (typeof req !== "function") return;
+    try {
+      const p = req.call(docEl);
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          vnState.needsFsReenter = false;
+          vnState.fsNotifyShown = false;
+          syncVnFullscreenOrientation();
+          requestAnimationFrame(() => applyVnPrefsToDom());
+        }).catch(() => {});
+      } else {
+        vnState.needsFsReenter = false;
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener("blur", () => { vnState.lastBlurAt = Date.now(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) vnState.lastBlurAt = Date.now();
+  });
+
+  // Auto-restore browser native fullscreen on next legitimate user interaction after interruption (Win key / Alt+Tab)
+  document.addEventListener("pointerdown", (e) => {
+    if (state.appMode !== "game" || !vnState.wantFullscreen || !vnState.needsFsReenter) return;
+    if (e.target && e.target.closest && (e.target.closest("#btnVnFullscreen") || e.target.closest("#radVnDispWindow"))) return;
+    trySilentReenterNativeFullscreen();
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (state.appMode !== "game" || !vnState.wantFullscreen || !vnState.needsFsReenter) return;
+    if (e.key === "Escape" || e.code === "KeyF") return;
+    if (e.metaKey || e.key === "Meta" || e.key === "OS") return;
+    trySilentReenterNativeFullscreen();
+  }, true);
+
   ["fullscreenchange", "webkitfullscreenchange"].forEach((evName) => {
     document.addEventListener(evName, () => {
       const ws = document.getElementById("gameWorkspace");
       const activeFsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
-      if (!activeFsEl && (document.body.classList.contains("vn-doc-fullscreen") || (ws && ws.classList.contains("vn-is-fullscreen")))) {
-        document.body.classList.remove("vn-doc-fullscreen");
-        document.body.classList.remove("vn-mobile-rotated-fs");
-        if (ws) ws.classList.remove("vn-is-fullscreen");
-        if (screen.orientation && typeof screen.orientation.unlock === "function") {
-          try { screen.orientation.unlock(); } catch (_) {}
+      if (activeFsEl) {
+        vnState.needsFsReenter = false;
+        vnState.fsNotifyShown = false;
+        if (vnState.wantFullscreen) {
+          document.body.classList.add("vn-doc-fullscreen");
+          if (ws) ws.classList.add("vn-is-fullscreen");
+          const fsTop = document.getElementById("btnVnFullscreen");
+          if (fsTop) fsTop.innerHTML = `✕<span class="vn-top-lbl"> 退出全屏</span>`;
         }
-        const fsTop = document.getElementById("btnVnFullscreen");
-        if (fsTop) fsTop.innerHTML = `⛶<span class="vn-top-lbl"> 全屏</span>`;
+        syncVnFullscreenOrientation();
         applyVnGamePrefsToDom();
         requestAnimationFrame(() => applyVnPrefsToDom());
-      } else {
-        syncVnFullscreenOrientation();
-        requestAnimationFrame(() => applyVnPrefsToDom());
+        return;
       }
+      // Native fullscreen exited: if user did NOT explicitly exit, keep resilient in-page fullscreen!
+      if (vnState.wantFullscreen && !vnState.explicitFsExit && state.appMode === "game") {
+        if (vnState.fsRestoreTimer) clearTimeout(vnState.fsRestoreTimer);
+        vnState.fsRestoreTimer = setTimeout(() => {
+          vnState.fsRestoreTimer = null;
+          if (!vnState.wantFullscreen || vnState.explicitFsExit || state.appMode !== "game") return;
+          if (document.fullscreenElement || document.webkitFullscreenElement) return;
+          vnState.needsFsReenter = true;
+          document.body.classList.add("vn-doc-fullscreen");
+          if (ws) ws.classList.add("vn-is-fullscreen");
+          const fsTop = document.getElementById("btnVnFullscreen");
+          if (fsTop) fsTop.innerHTML = `✕<span class="vn-top-lbl"> 退出全屏</span>`;
+          syncVnFullscreenOrientation();
+          applyVnGamePrefsToDom();
+          requestAnimationFrame(() => applyVnPrefsToDom());
+          if (!vnState.fsNotifyShown) {
+            vnState.fsNotifyShown = true;
+            showToast("已保持全屏视图（点击画面或按键自动恢复系统全屏，按 F / Esc 或点右上角退出）");
+          }
+        }, 100);
+        return;
+      }
+      // Explicit exit path
+      document.body.classList.remove("vn-doc-fullscreen");
+      document.body.classList.remove("vn-mobile-rotated-fs");
+      if (ws) ws.classList.remove("vn-is-fullscreen");
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        try { screen.orientation.unlock(); } catch (_) {}
+      }
+      const fsTop = document.getElementById("btnVnFullscreen");
+      if (fsTop) fsTop.innerHTML = `⛶<span class="vn-top-lbl"> 全屏</span>`;
+      applyVnGamePrefsToDom();
+      requestAnimationFrame(() => applyVnPrefsToDom());
     });
   });
 
@@ -14752,8 +15063,398 @@
     });
   }
 
+  // ==================== Reader Full-Text Search Engine ====================
+  const readerSearchState = {
+    seq: 0,
+    running: false,
+    hits: [],
+    renderLimit: 150,
+    lastTerms: [],
+    lastQuery: "",
+  };
+
+  function stripRenpyTagsForSearch(str) {
+    if (!str) return "";
+    return String(str).replace(/\{[^}]*\}/g, "");
+  }
+
+  function highlightSearchTermsHtml(plainText, terms) {
+    const safe = escHtml(plainText || "");
+    if (!terms || !terms.length) return safe;
+    const escaped = terms
+      .slice()
+      .sort((a, b) => b.length - a.length)
+      .map((t) => escHtml(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .filter(Boolean);
+    if (!escaped.length) return safe;
+    const re = new RegExp(`(${escaped.join("|")})`, "gi");
+    return safe.replace(re, `<mark class="sr-hl">$1</mark>`);
+  }
+
+  function openReaderSearchModal() {
+    closeAllMenuPopovers();
+    const m = document.getElementById("readerSearchModal");
+    if (!m) return;
+    m.classList.add("open");
+    const inp = document.getElementById("inpReaderSearch");
+    if (inp) {
+      setTimeout(() => { inp.focus(); inp.select(); }, 30);
+    }
+  }
+
+  function closeReaderSearchModal() {
+    readerSearchState.seq++;
+    readerSearchState.running = false;
+    const btn = document.getElementById("btnRunReaderSearch");
+    if (btn) btn.textContent = "🔍 搜索";
+    const m = document.getElementById("readerSearchModal");
+    if (m) m.classList.remove("open");
+  }
+
+  function expandAncestorsForNode(ev, targetNi) {
+    if (!ev || !Array.isArray(ev.nodes) || targetNi <= 0) return;
+    let curDp = ev.nodes[targetNi] ? (ev.nodes[targetNi].dp || 0) : 0;
+    for (let i = targetNi - 1; i >= 0 && curDp > 0; i--) {
+      const nd = ev.nodes[i];
+      if (!nd) continue;
+      if (nd.k === "sublabel") break;
+      const d = nd.dp || 0;
+      if ((nd.k === "branch_open" || nd.k === "choice") && d < curDp) {
+        state.expandedBranches.add(i);
+        curDp = d;
+      }
+    }
+  }
+
+  function jumpToReaderSearchHit(hit) {
+    if (!hit || !hit.bid) return;
+    closeReaderSearchModal();
+    if (state.appMode !== "reader") {
+      switchAppMode("reader", { recordHistory: false });
+    }
+    if (isMobileViewport()) setMobileReaderPane("script");
+    const locateNode = () => {
+      const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      if (hit.ni >= 0 && ev) {
+        expandAncestorsForNode(ev, hit.ni);
+        renderCurrentEvent();
+        cancelSuppressScrollSync();
+        suppressScrollSync = true;
+        suppressScrollTimer = setTimeout(() => {
+          suppressScrollSync = false;
+          suppressScrollTimer = null;
+        }, 480);
+        const row = scriptScroll.querySelector(`.node-row[data-ni="${hit.ni}"]`);
+        if (row) {
+          row.scrollIntoView({ behavior: "auto", block: "center" });
+          activateNode(hit.ni, "click");
+          row.classList.remove("search-hit-flash");
+          void row.offsetWidth;
+          row.classList.add("search-hit-flash");
+          setTimeout(() => row.classList.remove("search-hit-flash"), 2700);
+        }
+      }
+      if (typeof pushNavHistory === "function") pushNavHistory();
+    };
+    if (hit.bid === state.bundleId && state.bundleData) {
+      const idx = state.bundleData.events.findIndex((e) => e.idx === hit.evNum);
+      selectEvent(idx >= 0 ? idx : (hit.evIdx || 0));
+      requestAnimationFrame(locateNode);
+    } else if (findBundleMeta(hit.bid)) {
+      selectBundle(hit.bid, hit.evNum, () => {
+        requestAnimationFrame(locateNode);
+      });
+    } else {
+      showToast("未找到该搜索结果对应的分册");
+    }
+  }
+
+  function renderReaderSearchResults() {
+    const box = document.getElementById("readerSearchResults");
+    if (!box) return;
+    const hits = readerSearchState.hits;
+    if (!hits.length) {
+      box.innerHTML = `<div style="color:var(--muted); font-size:12.5px; text-align:center; padding:32px 12px;">${readerSearchState.running ? "正在扫描中，请稍候..." : "未找到匹配的内容，请尝试其他关键词或扩大搜索范围。"}</div>`;
+      return;
+    }
+    const slice = hits.slice(0, readerSearchState.renderLimit);
+    const terms = readerSearchState.lastTerms;
+    const html = slice.map((h, idx) => {
+      const badgeCls = h.kind === "choice" ? "rs-hit-badge choice" : (h.kind === "title" ? "rs-hit-badge title" : "rs-hit-badge");
+      const badgeTxt = h.kind === "choice" ? `选项${h.ln ? ` L${h.ln}` : ""}` : (h.kind === "title" ? "事件标题" : (h.ln ? `L${h.ln}` : "台词"));
+      const spCol = h.sp ? readableSpeakerColor((CAT.char_colors && CAT.char_colors[h.sp]) || "#cbd5e1", h.sp) : "";
+      const primaryTxt = h.zh || h.en || "";
+      const secondaryTxt = (h.zh && h.en && h.zh !== h.en) ? h.en : "";
+      return `
+        <button class="rs-hit-card" type="button" data-hit-idx="${idx}">
+          <div class="rs-hit-meta">
+            <span class="${badgeCls}">${escHtml(badgeTxt)}</span>
+            <span class="rs-hit-ev">[${String(h.evNum).padStart(3, "0")}] ${highlightSearchTermsHtml(h.evTitle, terms)}</span>
+            <span>· ${escHtml(h.bTitle)}</span>
+          </div>
+          <div class="rs-hit-text">
+            ${h.sp ? `<strong style="color:${escHtml(spCol)}; margin-right:6px;">${escHtml(h.sp)}：</strong>` : ""}${highlightSearchTermsHtml(primaryTxt, terms)}
+          </div>
+          ${secondaryTxt ? `<div class="rs-hit-sub">${highlightSearchTermsHtml(secondaryTxt, terms)}</div>` : ""}
+        </button>
+      `;
+    }).join("");
+    const moreBtn = hits.length > slice.length
+      ? `<button class="btn" id="btnLoadMoreSearchHits" type="button" style="align-self:center; margin:6px 0;">显示更多结果（已显示 ${slice.length} / ${hits.length} 条）</button>`
+      : "";
+    box.innerHTML = html + moreBtn;
+    box.querySelectorAll(".rs-hit-card[data-hit-idx]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const hit = readerSearchState.hits[Number(btn.dataset.hitIdx)];
+        if (hit) jumpToReaderSearchHit(hit);
+      });
+    });
+    const moreEl = document.getElementById("btnLoadMoreSearchHits");
+    if (moreEl) {
+      moreEl.addEventListener("click", () => {
+        readerSearchState.renderLimit += 150;
+        renderReaderSearchResults();
+      });
+    }
+  }
+
+  function scanBundleForSearch(bMeta, bd, terms, target, spFilter, onlyEvIdx, outHits) {
+    if (!bd || !Array.isArray(bd.events)) return;
+    const bTitle = bMeta.title || bMeta.id;
+    const checkMatch = (str) => {
+      for (let t = 0; t < terms.length; t++) {
+        if (!str.includes(terms[t])) return false;
+      }
+      return true;
+    };
+    const evs = bd.events;
+    for (let ei = 0; ei < evs.length; ei++) {
+      if (onlyEvIdx >= 0 && ei !== onlyEvIdx) continue;
+      const ev = evs[ei];
+      if (!ev || ev.xr || !Array.isArray(ev.nodes)) continue;
+      const evTitle = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.en || ev.rl || "");
+      const nodes = ev.nodes;
+      if (target === "title") continue;
+      for (let ni = 0; ni < nodes.length; ni++) {
+        const n = nodes[ni];
+        if (!n || (n.k !== "say" && n.k !== "choice")) continue;
+        if (spFilter) {
+          const spLow = String(n.sp || "").toLowerCase();
+          if (!spLow.includes(spFilter)) continue;
+        }
+        const zhPlain = stripRenpyTagsForSearch(n.zh || "");
+        const enPlain = stripRenpyTagsForSearch(n.en || "");
+        const hay = `${zhPlain}\n${enPlain}\n${n.sp || ""}`.toLowerCase();
+        if (!checkMatch(hay)) continue;
+        outHits.push({
+          kind: n.k === "choice" ? "choice" : "say",
+          bid: bMeta.id,
+          bTitle,
+          evIdx: ei,
+          evNum: ev.idx,
+          evTitle,
+          ni,
+          ln: n.ln || 0,
+          sp: n.sp || "",
+          zh: zhPlain.length > 260 ? zhPlain.slice(0, 260) + "…" : zhPlain,
+          en: enPlain.length > 260 ? enPlain.slice(0, 260) + "…" : enPlain,
+        });
+      }
+    }
+  }
+
+  function loadBundleAsync(bundleMeta) {
+    return new Promise((resolve, reject) => {
+      loadBundle(bundleMeta, (data) => resolve(data), (err) => reject(err));
+    });
+  }
+
+  async function runReaderFullSearch() {
+    const inp = document.getElementById("inpReaderSearch");
+    const btn = document.getElementById("btnRunReaderSearch");
+    const statusEl = document.getElementById("readerSearchStatus");
+    const pctEl = document.getElementById("readerSearchPct");
+    const progTrack = document.getElementById("readerSearchProgTrack");
+    const progFill = document.getElementById("readerSearchProgFill");
+    const scope = (document.getElementById("selSearchScope") || {}).value || "all";
+    const target = (document.getElementById("selSearchTarget") || {}).value || "all";
+    const spFilter = ((document.getElementById("inpSearchSpeaker") || {}).value || "").trim().toLowerCase();
+    const query = (inp && inp.value ? inp.value : "").trim();
+
+    if (readerSearchState.running) {
+      readerSearchState.seq++;
+      readerSearchState.running = false;
+      if (btn) btn.textContent = "🔍 搜索";
+      if (statusEl) statusEl.textContent = `已停止扫描（已保留 ${readerSearchState.hits.length} 条命中结果）`;
+      if (progTrack) progTrack.style.display = "none";
+      return;
+    }
+
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) {
+      showToast("请输入要搜索的关键词");
+      if (inp) inp.focus();
+      return;
+    }
+
+    const mySeq = ++readerSearchState.seq;
+    readerSearchState.running = true;
+    readerSearchState.hits = [];
+    readerSearchState.renderLimit = 150;
+    readerSearchState.lastTerms = terms;
+    readerSearchState.lastQuery = query;
+    if (btn) btn.textContent = "⏹ 停止";
+
+    // Build target bundle list
+    const allMetas = [];
+    for (const sec of CAT.sections || []) {
+      for (const b of sec.bundles || []) allMetas.push(b);
+    }
+    const targetMetas = scope === "all"
+      ? allMetas
+      : allMetas.filter((b) => b.id === state.bundleId);
+
+    // Phase 1: Instant title/label scan from catalog.js
+    if (target !== "text" && !spFilter) {
+      for (const bMeta of targetMetas) {
+        const evs = bMeta.events || [];
+        for (let ei = 0; ei < evs.length; ei++) {
+          if (scope === "event" && ei !== state.evIdx) continue;
+          const ev = evs[ei];
+          const hay = `${ev.zh || ""} ${ev.en || ""} ${ev.rl || ""}`.toLowerCase();
+          if (terms.every((t) => hay.includes(t))) {
+            const evTitle = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.en || ev.rl || "");
+            readerSearchState.hits.push({
+              kind: "title",
+              bid: bMeta.id,
+              bTitle: bMeta.title || bMeta.id,
+              evIdx: ei,
+              evNum: ev.idx,
+              evTitle,
+              ni: -1,
+              ln: ev.ln || 0,
+              sp: "",
+              zh: evTitle,
+              en: ev.rl ? `label: ${ev.rl}` : "",
+            });
+          }
+        }
+      }
+    }
+
+    if (target === "title") {
+      readerSearchState.running = false;
+      if (btn) btn.textContent = "🔍 搜索";
+      if (statusEl) statusEl.textContent = `标题搜索完成 · 命中 ${readerSearchState.hits.length} 条`;
+      if (pctEl) pctEl.textContent = "100%";
+      if (progTrack) progTrack.style.display = "none";
+      renderReaderSearchResults();
+      return;
+    }
+
+    // Phase 1b: Synchronously scan already-cached bundles (prioritizing current bundle)
+    const uncached = [];
+    let scannedCount = 0;
+    const totalCount = targetMetas.length;
+    const ordered = targetMetas.slice().sort((a, b) => (a.id === state.bundleId ? -1 : (b.id === state.bundleId ? 1 : 0)));
+    for (const bMeta of ordered) {
+      if (bundleCache.has(bMeta.id)) {
+        scanBundleForSearch(bMeta, bundleCache.get(bMeta.id), terms, target, spFilter, scope === "event" ? state.evIdx : -1, readerSearchState.hits);
+        scannedCount++;
+      } else {
+        uncached.push(bMeta);
+      }
+    }
+    renderReaderSearchResults();
+
+    const updateProg = (done, total, failed) => {
+      const pct = total ? Math.round((done / total) * 100) : 100;
+      if (statusEl) {
+        statusEl.textContent = done < total
+          ? `正在扫描全游戏剧本：${done} / ${total} 分册 · 已命中 ${readerSearchState.hits.length} 条`
+          : `搜索完成：共扫描 ${done} 分册${failed ? `（${failed} 个加载失败）` : ""} · 命中 ${readerSearchState.hits.length} 条`;
+      }
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (progFill) progFill.style.width = `${pct}%`;
+    };
+
+    if (!uncached.length) {
+      readerSearchState.running = false;
+      if (btn) btn.textContent = "🔍 搜索";
+      if (progTrack) progTrack.style.display = "none";
+      updateProg(scannedCount, totalCount, 0);
+      return;
+    }
+
+    if (progTrack) progTrack.style.display = "block";
+    updateProg(scannedCount, totalCount, 0);
+
+    // Phase 2: Stream remaining bundles with concurrency = 6
+    let cursor = 0;
+    let failedCount = 0;
+    let lastRenderTs = Date.now();
+    const workers = Array.from({ length: Math.min(6, uncached.length) }, async () => {
+      while (cursor < uncached.length) {
+        if (mySeq !== readerSearchState.seq) return;
+        const bMeta = uncached[cursor++];
+        try {
+          const bd = await loadBundleAsync(bMeta);
+          if (mySeq !== readerSearchState.seq) return;
+          scanBundleForSearch(bMeta, bd, terms, target, spFilter, -1, readerSearchState.hits);
+        } catch (_) {
+          failedCount++;
+        }
+        scannedCount++;
+        if (mySeq !== readerSearchState.seq) return;
+        updateProg(scannedCount, totalCount, failedCount);
+        const now = Date.now();
+        if (now - lastRenderTs > 140 || scannedCount === totalCount) {
+          lastRenderTs = now;
+          renderReaderSearchResults();
+        }
+        await new Promise((r) => setTimeout(r, 0));
+      }
+    });
+
+    await Promise.all(workers);
+    if (mySeq !== readerSearchState.seq) return;
+    readerSearchState.running = false;
+    if (btn) btn.textContent = "🔍 搜索";
+    if (progTrack) progTrack.style.display = "none";
+    updateProg(scannedCount, totalCount, failedCount);
+    renderReaderSearchResults();
+  }
+
+  const btnOpenRS = document.getElementById("btnOpenReaderSearch");
+  const btnOpenRSM = document.getElementById("btnOpenReaderSearchMobile");
+  const btnCloseRS = document.getElementById("btnCloseReaderSearch");
+  const btnRunRS = document.getElementById("btnRunReaderSearch");
+  const btnClearRS = document.getElementById("btnClearReaderSearch");
+  const inpRS = document.getElementById("inpReaderSearch");
+  const rsBackdrop = document.getElementById("readerSearchModal");
+  if (btnOpenRS) btnOpenRS.addEventListener("click", openReaderSearchModal);
+  if (btnOpenRSM) btnOpenRSM.addEventListener("click", openReaderSearchModal);
+  if (btnCloseRS) btnCloseRS.addEventListener("click", closeReaderSearchModal);
+  if (rsBackdrop) rsBackdrop.addEventListener("click", (e) => { if (e.target === rsBackdrop) closeReaderSearchModal(); });
+  if (btnRunRS) btnRunRS.addEventListener("click", () => runReaderFullSearch());
+  if (btnClearRS) {
+    btnClearRS.addEventListener("click", () => {
+      if (inpRS) { inpRS.value = ""; inpRS.focus(); }
+    });
+  }
+  if (inpRS) {
+    inpRS.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (readerSearchState.running) readerSearchState.seq++;
+        readerSearchState.running = false;
+        runReaderFullSearch();
+      }
+    });
+  }
+
   function hasBlockingVnModalOpen() {
-    return ["resumeModal", "localMountModal", "saveUploadModal", "vnGameMenuOverlay", "cacheManageModal"]
+    return ["resumeModal", "readerSearchModal", "localMountModal", "saveUploadModal", "vnGameMenuOverlay", "cacheManageModal"]
       .some((id) => {
         const el = document.getElementById(id);
         return el && el.classList.contains("open");
