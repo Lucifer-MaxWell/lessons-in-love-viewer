@@ -971,6 +971,447 @@
     object-fit: contain;
     pointer-events: none;
   }
+  .vn-bg-prev { z-index: 1; }
+  .vn-bg-curr { z-index: 2; }
+  .vn-show-prev { z-index: 3; }
+  .vn-show-curr { z-index: 4; }
+  .vn-trans-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    pointer-events: none;
+    opacity: 0;
+    display: none;
+  }
+  .vn-layer-pixellate {
+    filter: blur(8px) contrast(1.18) saturate(0.95);
+    transform: scale(1.015);
+  }
+  @keyframes vnHpunch {
+    0% { transform: translateX(0); }
+    16% { transform: translateX(-14px); }
+    33% { transform: translateX(13px); }
+    50% { transform: translateX(-10px); }
+    67% { transform: translateX(8px); }
+    84% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+  }
+  @keyframes vnVpunch {
+    0% { transform: translateY(0); }
+    16% { transform: translateY(-12px); }
+    33% { transform: translateY(11px); }
+    50% { transform: translateY(-8px); }
+    67% { transform: translateY(6px); }
+    84% { transform: translateY(-3px); }
+    100% { transform: translateY(0); }
+  }
+  .vn-stage-frame.vn-shake-hpunch { animation: vnHpunch 0.34s ease-out; }
+  .vn-stage-frame.vn-shake-vpunch { animation: vnVpunch 0.34s ease-out; }
+
+  /* Unified Ren'Py Game Menu Overlay (Left Sidebar + Right Panel) */
+  .vn-gm-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 65;
+    display: none;
+    background: rgba(6, 10, 18, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--text);
+  }
+  .vn-gm-overlay.open {
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+  .vn-gm-shell {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    background: linear-gradient(135deg, rgba(16, 22, 36, 0.96) 0%, rgba(11, 15, 25, 0.98) 65%, rgba(28, 12, 26, 0.94) 100%);
+  }
+  .vn-gm-sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 14px 16px;
+    border-right: 1px solid rgba(244, 114, 182, 0.22);
+    background: linear-gradient(180deg, rgba(10, 14, 24, 0.92) 0%, rgba(20, 14, 26, 0.88) 100%);
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .vn-gm-brand {
+    padding: 0 6px 12px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .vn-gm-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: #f472b6;
+    letter-spacing: 0.4px;
+    line-height: 1.25;
+  }
+  .vn-gm-subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vn-gm-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .vn-gm-nav-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 13.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s, color 0.14s, border-color 0.14s;
+    white-space: nowrap;
+  }
+  .vn-gm-nav-btn:hover {
+    background: rgba(244, 114, 182, 0.12);
+    color: #fff;
+  }
+  .vn-gm-nav-btn.active {
+    background: linear-gradient(90deg, rgba(204, 0, 102, 0.34), rgba(204, 0, 102, 0.12));
+    border-color: rgba(244, 114, 182, 0.5);
+    color: #fff;
+    box-shadow: inset 3px 0 0 #ec4899;
+  }
+  .vn-gm-badge {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(236, 72, 153, 0.28);
+    color: #fbcfe8;
+    border: 1px solid rgba(236, 72, 153, 0.45);
+  }
+  .vn-gm-foot {
+    padding-top: 10px;
+    border-top: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .vn-gm-foot-quick {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .vn-gm-return-btn {
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 7px;
+    border: 1px solid rgba(244, 114, 182, 0.48);
+    background: rgba(204, 0, 102, 0.26);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, transform 0.1s;
+  }
+  .vn-gm-return-btn:hover {
+    background: rgba(204, 0, 102, 0.42);
+  }
+  .vn-gm-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .vn-gm-pane {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 22px 22px;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .vn-gm-pane.active {
+    display: flex;
+  }
+  .vn-gm-pane-hdr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    flex-shrink: 0;
+  }
+  .vn-gm-pane-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .vn-gm-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Hint Mod panel */
+  .vn-hint-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 15, 25, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+  .vn-hint-status {
+    font-size: 12px;
+    color: #cbd5e1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+  }
+  .vn-hint-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: rgba(59, 130, 246, 0.18);
+    border: 1px solid rgba(96, 165, 250, 0.38);
+    color: #bfdbfe;
+  }
+  .vn-hint-table {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .vn-hint-row {
+    display: grid;
+    grid-template-columns: 112px minmax(150px, 1.05fr) minmax(180px, 1.4fr);
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.68);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .vn-hint-row:hover {
+    border-color: rgba(244, 114, 182, 0.38);
+    background: rgba(22, 30, 49, 0.85);
+  }
+  .vn-hint-row.missed {
+    opacity: 0.6;
+  }
+  .vn-hint-row.done {
+    opacity: 0.68;
+  }
+  .vn-hint-girl {
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .vn-hint-ev-btn {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1.38;
+  }
+  .vn-hint-ev-btn:hover { color: #f9a8d4; text-decoration: underline; }
+  .vn-hint-ev-static { color: #e2e8f0; font-size: 12.5px; font-weight: 600; line-height: 1.38; }
+  .vn-hint-text { color: #dbeafe; font-size: 12.5px; line-height: 1.45; }
+  .vn-hint-att-btn {
+    display: inline;
+    border: none;
+    background: rgba(239, 26, 26, 0.18);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    border-radius: 4px;
+    padding: 0 5px;
+    margin-left: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .vn-hint-att-btn:hover { background: rgba(239, 68, 68, 0.35); color: #fff; }
+  .vn-hint-explain-box {
+    grid-column: 1 / -1;
+    margin-top: 2px;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: rgba(127, 29, 29, 0.28);
+    border-left: 3px solid #ef4444;
+    font-size: 12px;
+    color: #fecaca;
+    line-height: 1.5;
+  }
+
+  /* In-menu Event Tracker panel */
+  .vn-tr-cur-card {
+    background: rgba(10, 15, 25, 0.78);
+    border: 1px solid rgba(244, 114, 182, 0.32);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+    flex-shrink: 0;
+  }
+  .vn-tr-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .vn-tr-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 7px;
+  }
+  .vn-tr-ev-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    text-align: left;
+    cursor: pointer;
+    color: #e2e8f0;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .vn-tr-ev-item:hover {
+    border-color: rgba(244, 114, 182, 0.55);
+    background: rgba(30, 41, 59, 0.9);
+  }
+  .vn-tr-ev-item.current {
+    border-color: #ec4899;
+    background: rgba(204, 0, 102, 0.18);
+  }
+  .vn-tr-ev-title { font-size: 12.5px; font-weight: 600; color: #f1f5f9; }
+  .vn-tr-ev-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Progress panel enhancements */
+  .vn-aff-card { cursor: pointer; transition: border-color 0.14s, transform 0.12s; }
+  .vn-aff-card:hover { border-color: rgba(244, 114, 182, 0.55); transform: translateY(-1px); }
+  .vn-aff-bar {
+    height: 4px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.18);
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .vn-aff-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #ec4899, #60a5fa);
+  }
+
+  /* Dialogue Box prefs pane inside unified Game Menu */
+  .vn-prefs-inline-card {
+    background: rgba(10, 15, 25, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 560px;
+  }
+
+  @media (max-width: 768px) {
+    body:not(.vn-mobile-rotated-fs) .vn-gm-shell {
+      flex-direction: column;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-sidebar {
+      width: 100%;
+      flex-direction: row;
+      align-items: center;
+      padding: 8px 10px;
+      border-right: none;
+      border-bottom: 1px solid rgba(244, 114, 182, 0.25);
+      overflow: hidden;
+      gap: 6px;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-brand,
+    body:not(.vn-mobile-rotated-fs) .vn-gm-foot-quick {
+      display: none;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-nav {
+      flex-direction: row;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      gap: 4px;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-nav::-webkit-scrollbar { display: none; }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-nav-btn {
+      width: auto;
+      flex-shrink: 0;
+      padding: 6px 9px;
+      font-size: 12px;
+      box-shadow: none !important;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-foot {
+      padding-top: 0;
+      padding-left: 6px;
+      border-top: none;
+      border-left: 1px solid rgba(148, 163, 184, 0.2);
+      flex-shrink: 0;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-return-btn {
+      padding: 6px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-gm-pane {
+      padding: 12px;
+    }
+    body:not(.vn-mobile-rotated-fs) .vn-hint-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+  }
   .vn-loading-pill {
     position: absolute;
     top: 10px;
@@ -1224,16 +1665,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
+    gap: 3px;
+    flex-wrap: nowrap;
     width: 96%;
+    max-width: 96%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
+  .vn-quick-menu::-webkit-scrollbar { display: none; }
   .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-quick-menu {
     width: auto;
-    max-width: 94%;
-    padding: 2px 12px;
+    max-width: 96%;
+    padding: 2px 10px;
     border-radius: 99px;
-    background: rgba(255, 250, 253, 0.88);
+    background: rgba(255, 250, 253, 0.9);
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
   }
   .vn-dialogue-window.mode-below .vn-quick-menu,
@@ -1250,13 +1695,15 @@
   .vn-quick-btn {
     background: transparent;
     border: none;
-    padding: 2px 6px;
+    padding: 2px 5px;
     font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #52525b;
     cursor: pointer;
     transition: color 0.12s;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-quick-btn { color: #334155; }
   .vn-dialogue-window.theme-dark .vn-quick-btn { color: #cbd5e1; }
@@ -4230,11 +4677,15 @@
 
   <div class="vn-stage-outer" id="vnStageOuter">
     <div class="vn-stage-frame" id="vnStageFrame">
-      <div class="vn-bg-layer" id="vnBgColor" style="display:none;"></div>
-      <img class="vn-bg-layer" id="vnSceneImg" style="display:none;" alt="vn scene" />
-      <video class="vn-bg-layer" id="vnSceneVid" style="display:none;" autoplay loop muted playsinline></video>
-      <img class="vn-bg-layer" id="vnShowImg" style="display:none;" alt="vn show" />
-      <video class="vn-bg-layer" id="vnShowVid" style="display:none;" autoplay loop muted playsinline></video>
+      <div class="vn-bg-layer vn-bg-prev" id="vnBgColorPrev" style="display:none;"></div>
+      <div class="vn-bg-layer vn-bg-curr" id="vnBgColor" style="display:none;"></div>
+      <img class="vn-bg-layer vn-bg-prev" id="vnSceneImgPrev" style="display:none;" alt="" />
+      <img class="vn-bg-layer vn-bg-curr" id="vnSceneImg" style="display:none;" alt="vn scene" />
+      <video class="vn-bg-layer vn-bg-curr" id="vnSceneVid" style="display:none;" autoplay loop muted playsinline></video>
+      <img class="vn-bg-layer vn-show-prev" id="vnShowImgPrev" style="display:none;" alt="" />
+      <img class="vn-bg-layer vn-show-curr" id="vnShowImg" style="display:none;" alt="vn show" />
+      <video class="vn-bg-layer vn-show-curr" id="vnShowVid" style="display:none;" autoplay loop muted playsinline></video>
+      <div class="vn-trans-overlay" id="vnTransOverlay"></div>
 
       <div class="vn-loading-pill" id="vnLoadingPill">⏳ 资源加载中...</div>
       <div class="vn-skip-indicator" id="vnSkipIndicator">⏩ 跳过中...</div>
@@ -4260,6 +4711,7 @@
           <button class="vn-quick-btn" data-vn-q="auto" type="button">自动</button>
           <button class="vn-quick-btn" data-vn-q="tracker" type="button">事件追踪</button>
           <button class="vn-quick-btn" data-vn-q="progress" type="button">进度好感</button>
+          <button class="vn-quick-btn" data-vn-q="hints" type="button">提示</button>
           <button class="vn-quick-btn" data-vn-q="save" type="button">保存</button>
           <button class="vn-quick-btn" data-vn-q="load" type="button">读取</button>
           <button class="vn-quick-btn" data-vn-q="qsave" type="button">快存</button>
@@ -4270,42 +4722,211 @@
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Adjustable Dialogue Window Drawer -->
-  <div class="vn-prefs-drawer" id="vnPrefsDrawer">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <strong style="font-size:13px; color:#f8fafc;">🎛️ 对话框样式设置</strong>
-      <button class="btn" id="btnCloseVnPrefs" type="button" style="padding:2px 8px; font-size:11px;">关闭</button>
-    </div>
-    <div style="font-size:11px; color:var(--muted); margin-bottom:8px;">提示：可直接按住对话框顶部横条挪动位置，或拖拽边缘/顶角自由拉伸大小。</div>
-    <div class="vn-prefs-row">
-      <span style="color:var(--muted);">显示形态</span>
-      <select class="ctl-select" id="selVnBoxMode" style="max-width:190px;">
-        <option value="bottom" selected>原版贴底还原</option>
-        <option value="below">画面外独立底栏</option>
-        <option value="floating">自由小窗口</option>
-      </select>
-    </div>
-    <div class="vn-prefs-row">
-      <span style="color:var(--muted);">文字字号</span>
-      <input type="range" id="rngVnFont" min="75" max="145" step="5" value="100" />
-      <span class="mono" id="lblVnFont" style="min-width:38px; text-align:right;">100%</span>
-    </div>
-    <div class="vn-prefs-row">
-      <span style="color:var(--muted);">背景透明</span>
-      <input type="range" id="rngVnOpacity" min="20" max="100" step="2" value="96" />
-      <span class="mono" id="lblVnOpacity" style="min-width:38px; text-align:right;">96%</span>
-    </div>
-    <div class="vn-prefs-row">
-      <span style="color:var(--muted);">配色主题</span>
-      <select class="ctl-select" id="selVnTheme" style="max-width:190px;">
-        <option value="classic" selected>原版白底粉边</option>
-        <option value="dark">夜间柔和渐变毛玻璃</option>
-      </select>
-    </div>
-    <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
-      <button class="btn" id="btnResetVnPrefs" type="button" style="font-size:11.5px;">↺ 还原默认位置与尺寸</button>
+    <!-- Unified Ren'Py Game Menu Overlay (Left Sidebar + Switchable Content Panes) -->
+    <div class="vn-gm-overlay" id="vnGameMenuOverlay" role="dialog" aria-modal="true" aria-label="游戏菜单">
+      <div class="vn-gm-shell">
+        <aside class="vn-gm-sidebar">
+          <div class="vn-gm-brand">
+            <div class="vn-gm-title" id="vnGmHeaderTitle">提示</div>
+            <div class="vn-gm-subtitle" id="vnGmHeaderSub">Lessons in Love v0.61.0</div>
+          </div>
+          <nav class="vn-gm-nav" aria-label="游戏菜单导航">
+            <button class="vn-gm-nav-btn" data-gm-tab="history" type="button"><span>历史</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="tracker" type="button"><span>事件追踪</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="progress" type="button"><span>进度好感</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="hints" type="button"><span>提示</span><span class="vn-gm-badge" id="vnGmHintCount">0</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="save" type="button"><span>保存</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="load" type="button"><span>读取</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="settings" type="button"><span>设置</span></button>
+            <button class="vn-gm-nav-btn" data-gm-tab="prefs" type="button"><span>对话框</span></button>
+          </nav>
+          <div class="vn-gm-foot">
+            <div class="vn-gm-foot-quick">
+              <button class="btn" id="btnGmQuickSave" type="button" style="font-size:11.5px; padding:5px 6px;">快存</button>
+              <button class="btn" id="btnGmQuickLoad" type="button" style="font-size:11.5px; padding:5px 6px;">快读</button>
+            </div>
+            <button class="vn-gm-return-btn" id="btnCloseVnGameMenu" type="button">返回游戏</button>
+          </div>
+        </aside>
+
+        <main class="vn-gm-content">
+          <!-- Pane: History -->
+          <section class="vn-gm-pane" data-gm-pane="history">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title">📜 对话历史记录</div>
+              <span class="menu-badge" id="vnGmHistCount">0 句</span>
+            </div>
+            <div class="vn-gm-scroll" id="vnGmHistoryBody"></div>
+          </section>
+
+          <!-- Pane: Event Tracker -->
+          <section class="vn-gm-pane" data-gm-pane="tracker">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title">🧭 事件追踪</div>
+              <button class="btn" id="btnGmOpenReaderMode" type="button" style="font-size:11.5px;">📖 在阅读模式打开当前事件</button>
+            </div>
+            <div class="vn-tr-cur-card" id="vnGmTrackerCurrent"></div>
+            <div class="vn-tr-controls">
+              <select class="ctl-select" id="selGmTrackerBundle" style="max-width:240px;"></select>
+              <input class="ctl-input" id="inpGmTrackerSearch" type="search" placeholder="搜索事件中文名 / 英文名 / 标签..." style="flex:1; min-width:160px;" />
+            </div>
+            <div class="vn-gm-scroll">
+              <div class="vn-tr-list" id="vnGmTrackerList"></div>
+            </div>
+          </section>
+
+          <!-- Pane: Progress / Affection -->
+          <section class="vn-gm-pane" data-gm-pane="progress">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title" id="vnGmProgressTitle">💗 角色好感与进度</div>
+              <button class="btn" id="btnGmOpenSaveFromProgress" type="button" style="font-size:11.5px;">🎮 读取 .save 存档</button>
+            </div>
+            <div class="vn-gm-scroll" id="vnGmProgressBody"></div>
+          </section>
+
+          <!-- Pane: Hint Mod (ProgressMod 1:1 Replica) -->
+          <section class="vn-gm-pane" data-gm-pane="hints">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title">💡 剧情提示（原版提示模组）</div>
+              <button class="btn" id="btnGmOpenSaveFromHints" type="button" style="font-size:11.5px;">🎮 读取 .save 存档</button>
+            </div>
+            <div class="vn-hint-toolbar">
+              <div class="vn-hint-status" id="vnGmHintStatus"></div>
+              <select class="ctl-select" id="selGmHintGirl" style="max-width:160px;">
+                <option value="__ALL__">全部角色/分类</option>
+              </select>
+              <label class="vn-pref-check" style="font-size:12px;"><input type="checkbox" id="chkGmHintShowHappy" checked /> 隐藏幸福提示</label>
+              <label class="vn-pref-check" style="font-size:12px;"><input type="checkbox" id="chkGmHintShowAllCh" /> 展开本章全部未完成</label>
+            </div>
+            <div class="vn-gm-scroll">
+              <div class="vn-hint-table" id="vnGmHintsBody"></div>
+            </div>
+          </section>
+
+          <!-- Pane: Save / Load Slots -->
+          <section class="vn-gm-pane" data-gm-pane="slots">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-slots-mode-tabs">
+                <button class="vn-slots-mode-btn active" id="btnSlotsTabSave" type="button">💾 保存存档</button>
+                <button class="vn-slots-mode-btn" id="btnSlotsTabLoad" type="button">📂 读取存档</button>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                <button class="btn" id="btnExportAllVnSaves" type="button" style="font-size:11.5px;">📤 导出全部存档</button>
+                <button class="btn" id="btnImportVnSaves" type="button" style="font-size:11.5px;">📥 导入网页存档</button>
+                <button class="btn" id="btnOpenRawSaveFromSlots" type="button" style="font-size:11.5px;">🎮 读取 .save 文件</button>
+                <input type="file" id="inpImportVnSaves" accept=".json,application/json" style="display:none;" />
+              </div>
+            </div>
+            <div class="vn-slot-pages" id="vnSlotPagesBar"></div>
+            <div class="vn-gm-scroll">
+              <div class="vn-slot-grid" id="vnSlotGrid"></div>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted);" id="vnSlotsHint">点击空槽位保存当前进度，点击已有槽位可覆盖、导出或读取。</div>
+          </section>
+
+          <!-- Pane: Settings -->
+          <section class="vn-gm-pane" data-gm-pane="settings">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title">⚙️ 游戏设置</div>
+            </div>
+            <div class="vn-gm-scroll">
+              <div class="vn-settings-grid">
+                <div class="vn-pref-col">
+                  <div class="vn-pref-col-title">显示</div>
+                  <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="window" id="radVnDispWindow" /> 窗口模式</label>
+                  <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="fullscreen" id="radVnDispFull" /> 全屏模式</label>
+                </div>
+                <div class="vn-pref-col">
+                  <div class="vn-pref-col-title">回退侧边</div>
+                  <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="disable" /> 禁用</label>
+                  <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="left" /> 点击画面左侧</label>
+                  <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="right" /> 点击画面右侧</label>
+                </div>
+                <div class="vn-pref-col">
+                  <div class="vn-pref-col-title">跳过</div>
+                  <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipUnseen" /> 未读文本</label>
+                  <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipAfterChoices" /> 选项后继续</label>
+                  <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipTransitions" /> 跳过转场效果</label>
+                </div>
+              </div>
+              <div class="vn-settings-sliders">
+                <div class="vn-pref-col">
+                  <div class="vn-pref-col-title">文字与自动前进</div>
+                  <div class="vn-slider-row">
+                    <span style="min-width:62px; color:var(--muted);">文字速度</span>
+                    <input type="range" id="rngVnTextSpeed" min="15" max="100" step="5" value="100" />
+                    <span class="mono" id="lblVnTextSpeed" style="min-width:52px; text-align:right;">即时</span>
+                  </div>
+                  <div class="vn-slider-row">
+                    <span style="min-width:62px; color:var(--muted);">自动等待</span>
+                    <input type="range" id="rngVnAutoTime" min="0.5" max="8.0" step="0.1" value="2.6" />
+                    <span class="mono" id="lblVnAutoTime" style="min-width:52px; text-align:right;">2.6s</span>
+                  </div>
+                </div>
+                <div class="vn-pref-col">
+                  <div class="vn-pref-col-title">音频音量</div>
+                  <div class="vn-slider-row">
+                    <span style="min-width:62px; color:var(--muted);">音乐音量</span>
+                    <input type="range" id="rngVnMusicVol" min="0" max="1" step="0.01" value="0.15" />
+                    <span class="mono" id="lblVnMusicVol" style="min-width:42px; text-align:right;">15%</span>
+                  </div>
+                  <div class="vn-slider-row">
+                    <span style="min-width:62px; color:var(--muted);">音效音量</span>
+                    <input type="range" id="rngVnSfxVol" min="0" max="1" step="0.01" value="0.15" />
+                    <span class="mono" id="lblVnSfxVol" style="min-width:42px; text-align:right;">15%</span>
+                    <button class="btn" id="btnVnTestSfx" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap; flex-shrink:0;">测试</button>
+                  </div>
+                  <label class="vn-pref-check" style="margin-top:2px;"><input type="checkbox" id="chkVnMuteAll" /> 全部静音</label>
+                </div>
+              </div>
+              <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5;">
+                提示：游戏模式中按住 <span class="mono">Ctrl</span> 键可快进；默认开启「不跳过选项」且「不跳过未读剧情」，可在此按原版设置调整。转场效果已按原剧本还原（含 dissolve / dissolve2 / fade / flash / hpunch 等），勾选「跳过转场效果」可立即瞬切。
+              </div>
+            </div>
+          </section>
+
+          <!-- Pane: Dialogue Box Style -->
+          <section class="vn-gm-pane" data-gm-pane="prefs">
+            <div class="vn-gm-pane-hdr">
+              <div class="vn-gm-pane-title">🎛️ 对话框样式设置</div>
+            </div>
+            <div class="vn-gm-scroll">
+              <div class="vn-prefs-inline-card">
+                <div style="font-size:12px; color:var(--muted); line-height:1.5;">提示：返回游戏后，可直接按住对话框顶部横条挪动位置，或拖拽边缘/顶角自由拉伸大小。</div>
+                <div class="vn-prefs-row">
+                  <span style="color:var(--muted);">显示形态</span>
+                  <select class="ctl-select" id="selVnBoxMode" style="max-width:210px;">
+                    <option value="bottom" selected>原版贴底还原</option>
+                    <option value="below">画面外独立底栏</option>
+                    <option value="floating">自由小窗口</option>
+                  </select>
+                </div>
+                <div class="vn-prefs-row">
+                  <span style="color:var(--muted);">文字字号</span>
+                  <input type="range" id="rngVnFont" min="75" max="145" step="5" value="100" />
+                  <span class="mono" id="lblVnFont" style="min-width:42px; text-align:right;">100%</span>
+                </div>
+                <div class="vn-prefs-row">
+                  <span style="color:var(--muted);">背景透明</span>
+                  <input type="range" id="rngVnOpacity" min="20" max="100" step="2" value="96" />
+                  <span class="mono" id="lblVnOpacity" style="min-width:42px; text-align:right;">96%</span>
+                </div>
+                <div class="vn-prefs-row">
+                  <span style="color:var(--muted);">配色主题</span>
+                  <select class="ctl-select" id="selVnTheme" style="max-width:210px;">
+                    <option value="classic" selected>原版白底粉边</option>
+                    <option value="dark">夜间柔和渐变毛玻璃</option>
+                  </select>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
+                  <button class="btn" id="btnResetVnPrefs" type="button" style="font-size:12px;">↺ 还原默认位置与尺寸</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
     </div>
   </div>
 </div>
@@ -4655,101 +5276,7 @@
   </div>
 </div>
 
-<div class="modal-backdrop" id="vnSubModal">
-  <div class="modal-card save-modal-card">
-    <h3 class="modal-title" id="vnSubModalTitle">ℹ️ 信息</h3>
-    <div class="vn-submodal-body" id="vnSubModalBody"></div>
-    <div class="modal-actions" style="margin-top:12px;">
-      <button class="btn primary" id="btnCloseVnSubModal" type="button">关闭</button>
-    </div>
-  </div>
-</div>
-
-<!-- Multi-Slot Game Save / Load Modal -->
-<div class="modal-backdrop" id="vnSlotsModal">
-  <div class="modal-card vn-slots-modal-card">
-    <div class="vn-slots-toolbar">
-      <div class="vn-slots-mode-tabs">
-        <button class="vn-slots-mode-btn active" id="btnSlotsTabSave" type="button">💾 保存存档</button>
-        <button class="vn-slots-mode-btn" id="btnSlotsTabLoad" type="button">📂 读取存档</button>
-      </div>
-      <div style="display:flex; flex-wrap:wrap; gap:6px;">
-        <button class="btn" id="btnExportAllVnSaves" type="button" style="font-size:11.5px;">📤 导出全部存档</button>
-        <button class="btn" id="btnImportVnSaves" type="button" style="font-size:11.5px;">📥 导入网页存档</button>
-        <button class="btn" id="btnOpenRawSaveFromSlots" type="button" style="font-size:11.5px;">🎮 读取 .save 文件</button>
-        <input type="file" id="inpImportVnSaves" accept=".json,application/json" style="display:none;" />
-      </div>
-    </div>
-    <div class="vn-slot-pages" id="vnSlotPagesBar"></div>
-    <div class="vn-slot-grid" id="vnSlotGrid"></div>
-    <div class="modal-actions">
-      <span style="font-size:11.5px; color:var(--muted); margin-right:auto;" id="vnSlotsHint">点击空槽位保存当前进度，点击已有槽位可覆盖、导出或读取。</span>
-      <button class="btn primary" id="btnCloseVnSlotsModal" type="button">关闭</button>
-    </div>
-  </div>
-</div>
-
-<!-- Authentic In-Game Preferences Modal (screens.rpy) -->
-<div class="modal-backdrop" id="vnSettingsModal">
-  <div class="modal-card vn-settings-modal-card">
-    <h3 class="modal-title">⚙️ 游戏设置</h3>
-    <div class="vn-settings-grid">
-      <div class="vn-pref-col">
-        <div class="vn-pref-col-title">显示</div>
-        <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="window" id="radVnDispWindow" /> 窗口模式</label>
-        <label class="vn-pref-radio"><input type="radio" name="vnPrefDisplay" value="fullscreen" id="radVnDispFull" /> 全屏模式</label>
-      </div>
-      <div class="vn-pref-col">
-        <div class="vn-pref-col-title">回退侧边</div>
-        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="disable" /> 禁用</label>
-        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="left" /> 点击画面左侧</label>
-        <label class="vn-pref-radio"><input type="radio" name="vnPrefRollback" value="right" /> 点击画面右侧</label>
-      </div>
-      <div class="vn-pref-col">
-        <div class="vn-pref-col-title">跳过</div>
-        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipUnseen" /> 未读文本</label>
-        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipAfterChoices" /> 选项后继续</label>
-        <label class="vn-pref-check"><input type="checkbox" id="chkVnSkipTransitions" /> 跳过转场效果</label>
-      </div>
-    </div>
-    <div class="vn-settings-sliders">
-      <div class="vn-pref-col">
-        <div class="vn-pref-col-title">文字与自动前进</div>
-        <div class="vn-slider-row">
-          <span style="min-width:62px; color:var(--muted);">文字速度</span>
-          <input type="range" id="rngVnTextSpeed" min="15" max="100" step="5" value="100" />
-          <span class="mono" id="lblVnTextSpeed" style="min-width:52px; text-align:right;">即时</span>
-        </div>
-        <div class="vn-slider-row">
-          <span style="min-width:62px; color:var(--muted);">自动等待</span>
-          <input type="range" id="rngVnAutoTime" min="0.5" max="8.0" step="0.1" value="2.6" />
-          <span class="mono" id="lblVnAutoTime" style="min-width:52px; text-align:right;">2.6s</span>
-        </div>
-      </div>
-      <div class="vn-pref-col">
-        <div class="vn-pref-col-title">音频音量</div>
-        <div class="vn-slider-row">
-          <span style="min-width:62px; color:var(--muted);">音乐音量</span>
-          <input type="range" id="rngVnMusicVol" min="0" max="1" step="0.01" value="0.15" />
-          <span class="mono" id="lblVnMusicVol" style="min-width:42px; text-align:right;">15%</span>
-        </div>
-        <div class="vn-slider-row">
-          <span style="min-width:62px; color:var(--muted);">音效音量</span>
-          <input type="range" id="rngVnSfxVol" min="0" max="1" step="0.01" value="0.15" />
-          <span class="mono" id="lblVnSfxVol" style="min-width:42px; text-align:right;">15%</span>
-          <button class="btn" id="btnVnTestSfx" type="button" style="padding:2px 8px; font-size:11px; white-space:nowrap; flex-shrink:0;">测试</button>
-        </div>
-        <label class="vn-pref-check" style="margin-top:2px;"><input type="checkbox" id="chkVnMuteAll" /> 全部静音</label>
-      </div>
-    </div>
-    <div style="font-size:11.5px; color:var(--muted); margin-top:10px; line-height:1.5;">
-      提示：游戏模式中按住 <span class="mono">Ctrl</span> 键可快进；默认开启「不跳过选项」且「不跳过未读剧情」，可在此按原版设置调整。
-    </div>
-    <div class="modal-actions" style="margin-top:12px;">
-      <button class="btn primary" id="btnCloseVnSettingsModal" type="button">关闭</button>
-    </div>
-  </div>
-</div>
+<!-- Game Mode sub-modals consolidated into #vnGameMenuOverlay -->
 
 <div class="modal-backdrop" id="cacheManageModal">
   <div class="modal-card" style="max-width: 520px;">
@@ -4794,15 +5321,17 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220e"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220e"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220e"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220e"></script>
-<script src="./viewer_data/cipher_annotations.js?v=20261220e"></script>
-<script src="./renpy_save_engine.js?v=20261220e"></script>
+<script src="./viewer_data/catalog.js?v=20261220f"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220f"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220f"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220f"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261220f"></script>
+<script src="./viewer_data/hint_mod_data.js?v=20261220f"></script>
+<script src="./viewer_data/scene_transitions.js?v=20261220f"></script>
+<script src="./renpy_save_engine.js?v=20261220f"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220e";
+  const DATA_REV = "20261220f";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -9824,21 +10353,14 @@
     if (e.key === "Escape") {
       const lmm = document.getElementById("localMountModal");
       const svm = document.getElementById("saveUploadModal");
-      const vsm = document.getElementById("vnSubModal");
-      const vsl = document.getElementById("vnSlotsModal");
-      const vst = document.getElementById("vnSettingsModal");
       const cmm = document.getElementById("cacheManageModal");
       const mms = document.getElementById("mobileMenuSheet");
       if (cmm && cmm.classList.contains("open")) {
         closeCacheManageModal();
-      } else if (vsl && vsl.classList.contains("open")) {
-        vsl.classList.remove("open");
-      } else if (vst && vst.classList.contains("open")) {
-        vst.classList.remove("open");
+      } else if (typeof isVnGameMenuOpen === "function" && isVnGameMenuOpen()) {
+        closeVnGameMenu();
       } else if (svm && svm.classList.contains("open")) {
         closeSaveUploadModal();
-      } else if (vsm && vsm.classList.contains("open")) {
-        closeVnSubModal();
       } else if (lmm && lmm.classList.contains("open")) {
         closeLocalMountModal();
       } else if (document.querySelector(".menu-dropdown.open") || (mms && mms.classList.contains("open"))) {
@@ -10834,6 +11356,15 @@
     slots: {},
     seenByEvent: {},
     seenSaveTimer: null,
+    lastSceneKey: "",
+    lastShowKey: "",
+    transTimers: [],
+    gmActiveTab: "hints",
+    gmHintFilterGirl: "__ALL__",
+    gmHintShowHappy: true,
+    gmHintShowAllCh: false,
+    gmExplainOpen: new Set(),
+    gmTrackerBundleId: "",
     gamePrefs: {
       rollbackSide: "disable", // "disable" | "left" | "right"
       skipUnseen: false,
@@ -11217,21 +11748,127 @@
     }
   }
 
-  function renderVnStageVisual(sceneNode, showNode) {
+  // ==================== Ren'Py Scene Transition Engine ====================
+  const VN_TRANS_SPECS = {
+    d:   { kind: "dissolve", ms: 500 },
+    d2:  { kind: "dissolve", ms: 2000 },
+    d3:  { kind: "dissolve", ms: 3000 },
+    d4:  { kind: "dissolve", ms: 4000 },
+    d5:  { kind: "dissolve", ms: 5000 },
+    d10: { kind: "dissolve", ms: 10000 },
+    d15: { kind: "dissolve", ms: 15000 },
+    f:   { kind: "fade", color: "#000", outMs: 500, inMs: 500 },
+    fl:  { kind: "fade", color: "#fff", outMs: 50, inMs: 50 },
+    sf:  { kind: "fade", color: "#fff", outMs: 500, inMs: 50 },
+    cf:  { kind: "fade", color: "#fff", outMs: 200, inMs: 200 },
+    hp:  { kind: "shake", cls: "vn-shake-hpunch", ms: 350 },
+    vp:  { kind: "shake", cls: "vn-shake-vpunch", ms: 350 },
+    px:  { kind: "pixellate", ms: 900 },
+  };
+  let _vnTransIndex = null;
+  function getVnTransitionIndex() {
+    if (_vnTransIndex) return _vnTransIndex;
+    _vnTransIndex = new Map();
+    const raw = window.__LIL_SCENE_TRANSITIONS__;
+    if (raw && typeof raw === "object") {
+      for (const [sf, codes] of Object.entries(raw)) {
+        const lineMap = new Map();
+        for (const [code, lines] of Object.entries(codes || {})) {
+          if (Array.isArray(lines)) {
+            for (let i = 0; i < lines.length; i++) lineMap.set(lines[i], code);
+          }
+        }
+        _vnTransIndex.set(sf, lineMap);
+      }
+    }
+    return _vnTransIndex;
+  }
+  function lookupSceneTransition(ev, node) {
+    if (!ev || !node || !node.ln) return null;
+    const sf = String(ev.sf || "").replace(/^game[\\/]/, "").replace(/\\/g, "/");
+    const lineMap = getVnTransitionIndex().get(sf);
+    if (!lineMap) return null;
+    return lineMap.get(node.ln) || null;
+  }
+  function getVnVisualKey(node) {
+    if (!node) return "";
+    if (node.col) return `col:${node.col}`;
+    if (node.src) return `src:${node.src}`;
+    if (node.vid) return `vid:${node.vid}`;
+    if (node.tg) return `tg:${node.tg}`;
+    return "";
+  }
+  function cancelActiveVnTransition() {
+    if (Array.isArray(vnState.transTimers)) {
+      for (const t of vnState.transTimers) clearTimeout(t);
+      vnState.transTimers.length = 0;
+    }
+    const ids = ["vnBgColorPrev", "vnBgColor", "vnSceneImgPrev", "vnSceneImg", "vnShowImgPrev", "vnShowImg", "vnTransOverlay"];
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.style.transition = "none";
+      el.classList.remove("vn-layer-pixellate");
+    }
+    const prevIds = ["vnBgColorPrev", "vnSceneImgPrev", "vnShowImgPrev"];
+    for (const id of prevIds) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    }
+    const ov = document.getElementById("vnTransOverlay");
+    if (ov) { ov.style.display = "none"; ov.style.opacity = "0"; }
+    const fr = document.getElementById("vnStageFrame");
+    if (fr) fr.classList.remove("vn-shake-hpunch", "vn-shake-vpunch");
+  }
+
+  function renderVnStageVisual(sceneNode, showNode, transOpts = {}) {
     const seq = ++vnState.renderSeq;
+    const bgPrev = document.getElementById("vnBgColorPrev");
     const bgEl = document.getElementById("vnBgColor");
+    const scPrev = document.getElementById("vnSceneImgPrev");
     const scImg = document.getElementById("vnSceneImg");
     const scVid = document.getElementById("vnSceneVid");
+    const shPrev = document.getElementById("vnShowImgPrev");
     const shImg = document.getElementById("vnShowImg");
     const shVid = document.getElementById("vnShowVid");
+    const transOv = document.getElementById("vnTransOverlay");
+    const stageFrame = document.getElementById("vnStageFrame");
     const loadPill = document.getElementById("vnLoadingPill");
 
+    const nextSceneKey = getVnVisualKey(sceneNode);
+    const nextShowKey = getVnVisualKey(showNode);
+    const sceneChanged = nextSceneKey !== vnState.lastSceneKey;
+    const showChanged = nextShowKey !== vnState.lastShowKey;
+    const allowTrans = !transOpts.instant
+      && !vnState.gamePrefs.skipTransitions
+      && !vnState.skipTimer
+      && !vnState.ctrlSkipping
+      && (sceneChanged || showChanged);
+
+    let transCode = allowTrans ? (transOpts.code || null) : null;
+    const spec = transCode && VN_TRANS_SPECS[transCode] ? VN_TRANS_SPECS[transCode] : null;
+
+    // Snapshot visible current layers before canceling prior transition
+    const prevBgVisible = bgEl && bgEl.style.display !== "none" ? bgEl.style.background : "";
+    const prevScVisible = scImg && scImg.style.display !== "none" && scImg.currentSrc ? scImg.currentSrc : "";
+    const prevShVisible = shImg && shImg.style.display !== "none" && shImg.currentSrc ? shImg.currentSrc : "";
+
+    cancelActiveVnTransition();
+    vnState.lastSceneKey = nextSceneKey;
+    vnState.lastShowKey = nextShowKey;
+
+    const applyImmediateScene = () => {
+      if (bgEl) { bgEl.style.opacity = "1"; bgEl.style.transition = "none"; }
+      if (scImg) { scImg.style.opacity = "1"; scImg.style.transition = "none"; }
+      if (shImg) { shImg.style.opacity = "1"; shImg.style.transition = "none"; }
+    };
+
     const hideAll = () => {
-      bgEl.style.display = "none";
-      scImg.style.display = "none";
-      scVid.style.display = "none"; scVid.pause();
-      shImg.style.display = "none";
-      shVid.style.display = "none"; shVid.pause();
+      if (bgEl) bgEl.style.display = "none";
+      if (scImg) scImg.style.display = "none";
+      if (scVid) { scVid.style.display = "none"; scVid.pause(); }
+      if (shImg) shImg.style.display = "none";
+      if (shVid) { shVid.style.display = "none"; shVid.pause(); }
     };
 
     if (!sceneNode && !showNode) {
@@ -11240,8 +11877,83 @@
       return;
     }
 
-    const loadLayer = (imgEl, vidEl, node) => {
+    const triggerCrossfade = (prevEl, currEl, isBgColor, prevVal, durationMs, pixellate) => {
+      if (!prevEl || !currEl) return;
+      if (prevVal) {
+        if (isBgColor) prevEl.style.background = prevVal;
+        else prevEl.src = prevVal;
+        prevEl.style.opacity = "1";
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+      currEl.style.transition = "none";
+      currEl.style.opacity = "0";
+      if (pixellate) currEl.classList.add("vn-layer-pixellate");
+      currEl.style.display = "block";
+      void currEl.offsetWidth;
+      const tr = pixellate
+        ? `opacity ${durationMs}ms linear, filter ${durationMs}ms ease-out, transform ${durationMs}ms ease-out`
+        : `opacity ${durationMs}ms linear`;
+      currEl.style.transition = tr;
+      currEl.style.opacity = "1";
+      if (pixellate) currEl.classList.remove("vn-layer-pixellate");
+      vnState.transTimers.push(setTimeout(() => {
+        if (seq !== vnState.renderSeq) return;
+        prevEl.style.display = "none";
+        currEl.style.transition = "none";
+      }, durationMs + 40));
+    };
+
+    const commitLayerDom = (applyContent, isScene, hasPrev) => {
+      if (spec && spec.kind === "fade" && transOv && (isScene || !sceneChanged)) {
+        transOv.style.background = spec.color;
+        transOv.style.transition = "none";
+        transOv.style.opacity = "0";
+        transOv.style.display = "block";
+        void transOv.offsetWidth;
+        transOv.style.transition = `opacity ${spec.outMs}ms linear`;
+        transOv.style.opacity = "1";
+        vnState.transTimers.push(setTimeout(() => {
+          if (seq !== vnState.renderSeq) return;
+          applyContent(false);
+          transOv.style.transition = `opacity ${spec.inMs}ms linear`;
+          transOv.style.opacity = "0";
+          vnState.transTimers.push(setTimeout(() => {
+            if (seq !== vnState.renderSeq) return;
+            transOv.style.display = "none";
+          }, spec.inMs + 30));
+        }, spec.outMs));
+      } else if (spec && (spec.kind === "dissolve" || spec.kind === "pixellate") && hasPrev) {
+        applyContent(true);
+      } else {
+        applyImmediateScene();
+        applyContent(false);
+        if (spec && spec.kind === "shake" && stageFrame && (isScene || !sceneChanged)) {
+          void stageFrame.offsetWidth;
+          stageFrame.classList.add(spec.cls);
+          vnState.transTimers.push(setTimeout(() => {
+            stageFrame.classList.remove(spec.cls);
+          }, spec.ms));
+        }
+      }
+    };
+
+    const loadLayer = (prevEl, imgEl, vidEl, node, isScene, prevSnap) => {
       if (!node) {
+        if (spec && (spec.kind === "dissolve" || spec.kind === "pixellate") && prevSnap && prevEl) {
+          prevEl.src = prevSnap;
+          prevEl.style.display = "block";
+          prevEl.style.opacity = "1";
+          prevEl.style.transition = "none";
+          void prevEl.offsetWidth;
+          prevEl.style.transition = `opacity ${spec.ms}ms linear`;
+          prevEl.style.opacity = "0";
+          vnState.transTimers.push(setTimeout(() => {
+            if (seq !== vnState.renderSeq) return;
+            prevEl.style.display = "none";
+          }, spec.ms + 40));
+        }
         imgEl.style.display = "none";
         vidEl.style.display = "none"; vidEl.pause();
         return;
@@ -11285,9 +11997,61 @@
             loadPill.textContent = `⏳ 加载画面 ${node.tg || ""}${pctStr}`;
           }).then((loadedSrc) => {
             if (seq !== vnState.renderSeq) return;
-            imgEl.src = loadedSrc;
-            imgEl.style.display = "block";
             if (loadPill) loadPill.classList.remove("show");
+            const sameDisplayed = imgEl.style.display !== "none" && imgEl.src === loadedSrc;
+            if (sameDisplayed && !(spec && spec.kind === "shake")) return;
+            const canUseFade = spec && spec.kind === "fade" && isScene && sceneChanged;
+            if (canUseFade) {
+              // Keep old image visible during fade-out, swap inside midpoint
+              if (prevSnap && scPrev) {
+                scPrev.src = prevSnap;
+                scPrev.style.display = "block";
+                scPrev.style.opacity = "1";
+              }
+              commitLayerDom(() => {
+                if (bgEl) bgEl.style.display = "none";
+                if (scPrev) scPrev.style.display = "none";
+                imgEl.src = loadedSrc;
+                imgEl.style.opacity = "1";
+                imgEl.style.display = "block";
+              }, isScene, Boolean(prevSnap || prevBgVisible));
+              return;
+            }
+            const hasPrevAny = Boolean(prevSnap || (isScene && prevBgVisible));
+            commitLayerDom((useDissolve) => {
+              if (isScene && bgEl) bgEl.style.display = "none";
+              if (useDissolve) {
+                const useBgPrev = isScene && !prevSnap && prevBgVisible;
+                if (useBgPrev && bgPrev) {
+                  bgPrev.style.background = prevBgVisible;
+                  bgPrev.style.opacity = "1";
+                  bgPrev.style.display = "block";
+                  imgEl.src = loadedSrc;
+                  imgEl.style.transition = "none";
+                  imgEl.style.opacity = "0";
+                  if (spec.kind === "pixellate") imgEl.classList.add("vn-layer-pixellate");
+                  imgEl.style.display = "block";
+                  void imgEl.offsetWidth;
+                  imgEl.style.transition = spec.kind === "pixellate"
+                    ? `opacity ${spec.ms}ms linear, filter ${spec.ms}ms ease-out, transform ${spec.ms}ms ease-out`
+                    : `opacity ${spec.ms}ms linear`;
+                  imgEl.style.opacity = "1";
+                  if (spec.kind === "pixellate") imgEl.classList.remove("vn-layer-pixellate");
+                  vnState.transTimers.push(setTimeout(() => {
+                    if (seq !== vnState.renderSeq) return;
+                    bgPrev.style.display = "none";
+                    imgEl.style.transition = "none";
+                  }, spec.ms + 40));
+                } else {
+                  imgEl.src = loadedSrc;
+                  triggerCrossfade(prevEl, imgEl, false, prevSnap, spec.ms, spec.kind === "pixellate");
+                }
+              } else {
+                imgEl.src = loadedSrc;
+                imgEl.style.opacity = "1";
+                imgEl.style.display = "block";
+              }
+            }, isScene, hasPrevAny);
           }).catch(() => {
             if (seq !== vnState.renderSeq) return;
             if (fallbackUrl && fallbackUrl !== rawUrl) {
@@ -11302,19 +12066,49 @@
     };
 
     if (sceneNode && sceneNode.col) {
-      bgEl.style.background = sceneNode.col;
-      bgEl.style.display = "block";
-      scImg.style.display = "none";
-      scVid.style.display = "none"; scVid.pause();
+      const hasPrevAny = Boolean(prevBgVisible || prevScVisible);
+      commitLayerDom((useDissolve) => {
+        if (scVid) { scVid.style.display = "none"; scVid.pause(); }
+        if (scImg) scImg.style.display = "none";
+        if (useDissolve && bgEl) {
+          if (prevScVisible && scPrev) {
+            scPrev.src = prevScVisible;
+            scPrev.style.display = "block";
+            scPrev.style.opacity = "1";
+            bgEl.style.background = sceneNode.col;
+            bgEl.style.zIndex = "2";
+            scPrev.style.zIndex = "1";
+            bgEl.style.transition = "none";
+            bgEl.style.opacity = "0";
+            bgEl.style.display = "block";
+            void bgEl.offsetWidth;
+            bgEl.style.transition = `opacity ${spec.ms}ms linear`;
+            bgEl.style.opacity = "1";
+            vnState.transTimers.push(setTimeout(() => {
+              if (seq !== vnState.renderSeq) return;
+              scPrev.style.display = "none";
+              bgEl.style.transition = "none";
+            }, spec.ms + 40));
+          } else {
+            bgEl.style.background = sceneNode.col;
+            triggerCrossfade(bgPrev, bgEl, true, prevBgVisible, spec.ms, false);
+          }
+        } else {
+          if (bgEl) {
+            bgEl.style.background = sceneNode.col;
+            bgEl.style.opacity = "1";
+            bgEl.style.display = "block";
+          }
+        }
+      }, true, hasPrevAny);
     } else if (sceneNode) {
-      bgEl.style.display = "none";
-      loadLayer(scImg, scVid, sceneNode);
+      loadLayer(scPrev, scImg, scVid, sceneNode, true, prevScVisible);
     } else {
-      bgEl.style.display = "none";
-      scImg.style.display = "none";
-      scVid.style.display = "none"; scVid.pause();
+      if (bgEl) bgEl.style.display = "none";
+      if (scImg) scImg.style.display = "none";
+      if (scVid) { scVid.style.display = "none"; scVid.pause(); }
     }
-    loadLayer(shImg, shVid, showNode);
+    loadLayer(shPrev, shImg, shVid, showNode, false, prevShVisible);
   }
 
   function findBlockEnd(nodes, headerIdx) {
@@ -11613,9 +12407,13 @@
     const progEl = document.getElementById("vnNodeProgress");
     if (progEl) progEl.textContent = `${ni + 1} / ${ev.nodes.length}`;
 
-    // Resolve media state up to ni cleanly
+    // Resolve media state up to ni cleanly & trigger authentic Ren'Py transition
     const media = resolveMediaStateAt(state.evIdx, ni);
-    renderVnStageVisual(media.sceneNode, media.showNode);
+    const transCode = lookupSceneTransition(ev, media.sceneNode) || lookupSceneTransition(ev, media.showNode) || null;
+    renderVnStageVisual(media.sceneNode, media.showNode, {
+      code: transCode,
+      instant: Boolean(opts.instant),
+    });
     // Drive audio using the shared reader audio handler
     applyMediaUpTo(ni, "click");
     if (state.preloadMedia) scheduleUpcomingMediaPreload(ev, ni);
@@ -11833,37 +12631,39 @@
       if (n.k === "menu_open") {
         const baseDp = n.dp || 0;
         const menuEnd = findBlockEnd(nodes, i);
-        const choiceItems = [];
+        const allChoices = [];
+        const visibleChoices = [];
         let c = i + 1;
         while (c < menuEnd) {
           const ch = nodes[c];
           if (ch.k === "choice" && (ch.dp || 0) === baseDp + 1) {
             const chEnd = findBlockEnd(nodes, c);
-            let cls = "";
-            let labelTxt = state.lang === "en" ? ch.en : (ch.zh || ch.en);
+            const labelTxt = state.lang === "en" ? ch.en : (ch.zh || ch.en);
+            let unlocked = true;
             if (ch.cd && SAVE_ENGINE) {
               const r = SAVE_ENGINE.evalRenpyCondition(ch.cd, vnState.env, persVars, seenSet);
-              if (r.ok) {
-                cls = r.result ? "cond-hit" : "cond-miss";
-                labelTxt += r.result ? " [✓]" : ` [需: ${ch.cd}]`;
-              } else {
-                labelTxt += ` [if ${ch.cd}]`;
-              }
+              if (r.ok && !r.result) unlocked = false;
             }
-            choiceItems.push({ label: labelTxt, idx: c, endIdx: chEnd, cls });
+            const item = { label: labelTxt, idx: c, endIdx: chEnd, cls: "", unlocked };
+            allChoices.push(item);
+            if (unlocked) visibleChoices.push(item);
             c = chEnd;
           } else {
             c++;
           }
         }
-        if (choiceItems.length) {
+        if (allChoices.length) {
+          const displayChoices = visibleChoices.length ? visibleChoices : allChoices;
+          const promptText = visibleChoices.length
+            ? "请选择对话分支："
+            : "当前变量未满足任意选项条件，已兜底展示全部选项：";
           const wasBtnSkipping = Boolean(vnState.skipTimer);
           stopVnAutoTimer();
           if (wasBtnSkipping && !vnState.gamePrefs.skipAfterChoices) {
             stopVnSkipMode("");
           }
-          showVnChoicePrompt("请选择对话分支：", choiceItems, (picked) => {
-            for (const item of choiceItems) {
+          showVnChoicePrompt(promptText, displayChoices, (picked) => {
+            for (const item of allChoices) {
               if (item !== picked) markRangeSkipped(item.idx, item.endIdx);
             }
             vnState.ni = picked.idx;
@@ -12032,75 +12832,1003 @@
     if (isNewEvEntry) autoSaveVnSlot();
   }
 
-  function openVnSubModal(title, html, opts = {}) {
-    const m = document.getElementById("vnSubModal");
-    const t = document.getElementById("vnSubModalTitle");
-    const b = document.getElementById("vnSubModalBody");
-    if (t) t.textContent = title;
-    if (b) b.innerHTML = html;
-    if (m) m.classList.add("open");
-    if (b) {
-      if (opts && opts.scrollToBottom) {
-        b.scrollTop = b.scrollHeight;
-        requestAnimationFrame(() => {
-          b.scrollTop = b.scrollHeight;
-        });
-      } else {
-        b.scrollTop = 0;
-      }
+  // ==================== Hint Mod Engine (1:1 ProgressMod Replica) ====================
+  const HINT_MOD_ENGINE = (function () {
+    const D = window.__LIL_HINT_MOD_DATA__ || null;
+    if (!D) return null;
+    const girlMap = new Map();
+    const allGirls = [];
+    for (const g of D.girls || []) {
+      const obj = Object.assign({}, g, {
+        eventList: [],
+        eventLists: {},
+        max: [0, 0, 0, 0, 0],
+        currentMax: 0,
+        active: false,
+        hasHint: false,
+        currentPoints: 0,
+        highestCompleted: 0,
+        currentLove: 0,
+        currentLust: 0,
+        coloredName: `{color=${g.color}}${g.name}{/color}`,
+      });
+      girlMap.set(g.name, obj);
+      allGirls.push(obj);
     }
-  }
-  function closeVnSubModal() {
-    const m = document.getElementById("vnSubModal");
-    if (m) m.classList.remove("open");
-  }
-  const btnCloseVnSub = document.getElementById("btnCloseVnSubModal");
-  if (btnCloseVnSub) btnCloseVnSub.addEventListener("click", closeVnSubModal);
-  const vnSubModalEl = document.getElementById("vnSubModal");
-  if (vnSubModalEl) vnSubModalEl.addEventListener("click", (e) => { if (e.target && e.target.id === "vnSubModal") closeVnSubModal(); });
+    const mainEvObj = {
+      name: "MainEvent",
+      label: D.main_event.label,
+      color: D.main_event.color,
+      eventList: [],
+      eventLists: {},
+      max: [0, 0, 0, 0, 0],
+      currentMax: 0,
+      active: true,
+      points: 0,
+      highestCompleted: 0,
+      coloredName: `{color=${D.main_event.color}}${D.main_event.label}{/color}`,
+    };
+    const happyEvObj = {
+      name: "HappyEvent",
+      label: D.happy_event.label,
+      color: D.happy_event.color,
+      eventList: [],
+      eventLists: {},
+      max: [0, 0, 0, 0, 0],
+      currentMax: 0,
+      active: true,
+      points: 0,
+      highestCompleted: 0,
+      coloredName: `{color=${D.happy_event.color}}${D.happy_event.label}{/color}`,
+    };
+    girlMap.set("MainEvent", mainEvObj);
+    girlMap.set("HappyEvent", happyEvObj);
+    const fixedVarSet = new Set(D.fixed_vars || []);
+    const eventVarSet = new Set(D.event_vars || []);
+    const xchapterSet = new Set(D.xchapter_hints || []);
+    const daysZh = D.days_zh || ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
-  function showVnHistoryModal() {
+    function determineList(gObj, tp) {
+      const key = tp.includes("date") ? "date" : tp;
+      if (!gObj.eventLists[key]) gObj.eventLists[key] = [];
+      return gObj.eventLists[key];
+    }
+
+    function splitOrReqs(reqs) {
+      let reqs1 = "", reqs2 = "";
+      if (reqs.includes("(") && reqs.includes(")")) {
+        const ps = reqs.indexOf("(");
+        const pe = reqs.lastIndexOf(")");
+        const sub = reqs.slice(ps, pe + 1);
+        let temp = reqs.replace(sub, "").replace(/ and\s+and /g, " and ").trim();
+        const op = sub.indexOf(" or ");
+        const p1 = sub.slice(0, op).replace(/[()]/g, "").trim();
+        const p2 = sub.slice(op + 4).replace(/[()]/g, "").trim();
+        reqs1 = (temp ? temp + " and " : "") + p1;
+        reqs2 = (temp ? temp + " and " : "") + p2;
+      } else {
+        const op = reqs.indexOf(" or ");
+        reqs1 = reqs.slice(0, op).trim();
+        reqs2 = reqs.slice(op + 4).trim();
+      }
+      return [reqs1, reqs2];
+    }
+
+    function parseTriggers(evObj, reqsStr) {
+      const tr = {
+        eventChecks: [],
+        statChecks: [],
+        stateChecks: [],
+        loveReq: 0,
+        lustReq: 0,
+        totaldays: 0,
+        dayRestrictions: [],
+        dayRestrictionText: "",
+      };
+      let reqs = reqsStr || "";
+      let prevEv = "";
+      if (evObj.tp === "chain_lust_adv" || evObj.tp === "camp") {
+        const idx = reqs.indexOf(", ");
+        if (idx >= 0) {
+          prevEv = reqs.slice(idx + 2).trim();
+          reqs = reqs.slice(0, idx).trim();
+        }
+      }
+      if (reqs.includes("chapter_end")) {
+        const parts = reqs.split(", ");
+        if (parts[1]) tr.dayRestrictions.push(parts[1].trim());
+        reqs = "chapter_end";
+      } else if (evObj.tp !== "happy" && evObj.tp !== "camp") {
+        for (const rawTrig of reqs.split(" and ")) {
+          const trig = rawTrig.trim();
+          if (!trig) continue;
+          const parts = trig.split(/\s+/);
+          const name = parts[0];
+          if (name === evObj.v) continue;
+          if (name === "totaldays" && parts.length >= 3) {
+            const n = parseInt(parts[2], 10);
+            if (!Number.isNaN(n)) tr.totaldays = n;
+          }
+          const gLow = evObj.g.toLowerCase();
+          if (name === gLow + "_love" && parts.length >= 3) tr.loveReq = parseInt(parts[2], 10) || 0;
+          if (name === gLow + "_lust" && parts.length >= 3) tr.lustReq = parseInt(parts[2], 10) || 0;
+          if (parts.length === 3 && parts[1] === "==" && (parts[2] === "True" || parts[2] === "False")) {
+            if (eventVarSet.has(name) && parts[2] === "True") {
+              if (!tr.eventChecks.includes(name)) tr.eventChecks.push(name);
+            } else {
+              tr.stateChecks.push(trig);
+            }
+          } else if (name === "day" && trig !== "day > 0") {
+            tr.dayRestrictions.push(trig);
+          } else if (name.includes("_love") || name.includes("_lust")) {
+            tr.statChecks.push(trig);
+          }
+        }
+      }
+      tr.dayRestrictions.sort();
+      tr.dayRestrictionText = buildDayRestrictionText(evObj, tr.dayRestrictions);
+      return { tr, reqs, prevEv };
+    }
+
+    function buildDayRestrictionText(evObj, list) {
+      if (!list || !list.length) return "";
+      let weekend = false, weekday = false, greater = false, lesser = false;
+      let minR = 0, maxR = 7;
+      const excl = [];
+      const rl = list.slice();
+      for (const el of rl) {
+        if (el.includes("!=")) excl.push(el);
+        if (el.includes(">")) {
+          if (el.includes("> 5")) weekend = true;
+          greater = true;
+          minR = (parseInt(el.slice(-1), 10) || 0) + 1;
+        }
+        if (el.includes("<")) {
+          if (el.includes("< 6")) weekday = true;
+          lesser = true;
+          maxR = parseInt(el.slice(-1), 10) || 7;
+        }
+      }
+      if (greater && lesser) { weekday = false; weekend = false; }
+      if (excl.length >= 2 && excl.includes("day != 6") && excl.includes("day != 7")) {
+        weekday = true;
+        excl.splice(excl.indexOf("day != 6"), 1);
+        excl.splice(excl.indexOf("day != 7"), 1);
+        rl.splice(rl.indexOf("day != 6"), 1);
+        rl.splice(rl.indexOf("day != 7"), 1);
+        rl.push("day < 6");
+      }
+      let txt = "";
+      if (weekend && rl.length === 1) txt = "周末";
+      else if (weekday && rl.length === 1) txt = "工作日";
+      else if (rl[0] && rl[0].includes("==")) txt = daysZh[parseInt(rl[0].slice(-1), 10)] || "";
+      else {
+        if (weekday) txt = "工作日，但不是 ";
+        else if (greater && lesser) {
+          const ds = [];
+          for (let i = minR; i < maxR; i++) if (daysZh[i]) ds.push(daysZh[i]);
+          txt = ds.join("、");
+        } else if (lesser && !greater) {
+          const p = evObj.tm === "afternoon" ? "工作日下午" : (evObj.tm === "night" ? "工作日晚间" : "工作日");
+          txt = `${p}，且早于${daysZh[maxR] || ""}`;
+        } else {
+          txt = "不是 ";
+        }
+        if (excl.length) {
+          const exDs = excl.map((x) => daysZh[parseInt(x.slice(-1), 10)] || x);
+          txt += exDs.join(" 或 ");
+        }
+      }
+      if (evObj.tp.startsWith("date_") && evObj.tp !== "date_work" && txt) {
+        const tm = evObj.tp.split("_")[1];
+        const tmZh = tm === "morning" ? "上午" : (tm === "afternoon" ? "下午" : (tm === "night" ? "晚上" : tm));
+        txt += " " + tmZh;
+      }
+      if (evObj.tp.includes("night") && !evObj.tp.startsWith("date_")) txt += "（晚上）";
+      else if (evObj.tp.includes("afternoon") && !evObj.tp.startsWith("date_")) txt += "（下午）";
+      return txt.trim();
+    }
+
+    const evDict = new Map();
+    const events = [];
+    for (const raw of D.events || []) {
+      const gObj = girlMap.get(raw.g) || mainEvObj;
+      const hgObj = raw.hg ? (girlMap.get(raw.hg) || gObj) : null;
+      const evObj = {
+        v: raw.v,
+        en: raw.en,
+        zh: raw.zh || "",
+        bid: raw.bid || "",
+        ei: typeof raw.ei === "number" ? raw.ei : -1,
+        g: raw.g,
+        girl: gObj,
+        hintGirl: hgObj,
+        ch: raw.ch,
+        tp: raw.tp,
+        tm: raw.tm || "day",
+        rqOrig: raw.rq || "",
+        rq: raw.rq || "",
+        hzh: raw.hzh || "",
+        sk: raw.sk || null,
+        mp: raw.mp || null,
+        att: raw.a || 0,
+        att2: raw.a2 || 0,
+        orEvent: false,
+        reqs1: "",
+        reqs2: "",
+        prevEv: "",
+        triggers: null,
+        evNum: gObj.eventList.length,
+        completed: false,
+        missed: false,
+        blocked: true,
+        ready: false,
+        hint: "",
+      };
+      if (evObj.tp !== "happy" && evObj.tp !== "camp" && evObj.rq.includes(" or ")) {
+        evObj.orEvent = true;
+        [evObj.reqs1, evObj.reqs2] = splitOrReqs(evObj.rq);
+        evObj.rq = evObj.reqs2;
+      }
+      if (evObj.tp === "chain") {
+        evObj.prevEv = evObj.rq;
+        evObj.rq = `${evObj.prevEv} == True and ${evObj.v} == False`;
+      }
+      const parsed = parseTriggers(evObj, evObj.rq);
+      evObj.triggers = parsed.tr;
+      evObj.rq = parsed.reqs;
+      if (parsed.prevEv) evObj.prevEv = parsed.prevEv;
+      gObj.eventList.push(evObj);
+      if (!["chain", "chain_lust_adv", "firsthall"].includes(evObj.tp)) {
+        determineList(gObj, evObj.tp).push(evObj);
+      }
+      evDict.set(evObj.v, evObj);
+      events.push(evObj);
+    }
+
+    // Compute cumulative chapter max per girl/story
+    const highestCh = 4;
+    for (const gObj of [...allGirls, mainEvObj, happyEvObj]) {
+      const cnt = [0, 0, 0, 0, 0];
+      for (const e of gObj.eventList) {
+        if (e.ch >= 1 && e.ch <= highestCh) cnt[e.ch]++;
+      }
+      gObj.max = [0, cnt[1], cnt[1] + cnt[2], cnt[1] + cnt[2] + cnt[3], cnt[1] + cnt[2] + cnt[3] + cnt[4]];
+    }
+
+    function evalExpr(expr, env, persVars) {
+      if (!expr) return false;
+      // Handle happy_tracks syntax like ev_foo.completed
+      const fixedExpr = String(expr).replace(/\bev_([A-Za-z0-9_]+)\.completed\b/g, (_, v) => {
+        const eo = evDict.get(v);
+        return eo && eo.completed ? "True" : "False";
+      });
+      if (SAVE_ENGINE) {
+        const r = SAVE_ENGINE.evalRenpyCondition(fixedExpr, env, persVars || {}, null);
+        if (r.ok) return Boolean(r.result);
+      }
+      if (Object.prototype.hasOwnProperty.call(env, fixedExpr)) return Boolean(env[fixedExpr]);
+      return false;
+    }
+
+    function girlDisplayLabel(gObj) {
+      if (gObj === mainEvObj) return mainEvObj.coloredName;
+      if (gObj === happyEvObj) return happyEvObj.coloredName;
+      return gObj.coloredName;
+    }
+
+    function formatExplanation(evObj) {
+      const expZh = D.explanations_zh || {};
+      const replaceNames = (txt) => String(txt || "").replace(/\{([A-Za-z]+)\}/g, (_, nm) => {
+        const g = girlMap.get(nm);
+        return g ? g.coloredName : nm;
+      });
+      let p1 = "", p2 = "";
+      if (evObj.att === 2) {
+        const prev = evDict.get(evObj.prevEv);
+        if (prev) {
+          if (prev.girl === mainEvObj) {
+            const base = prev.v.replace(/\d+$/, "") + "1";
+            const first = evDict.get(base) || prev;
+            const title = first.zh ? `${first.zh}（${first.en}）` : first.en;
+            p1 = `你需要在 ${mainEvObj.coloredName}「${title}」之前满足欲望值要求。`;
+          } else {
+            const title = prev.zh ? `${prev.zh}（${prev.en}）` : prev.en;
+            p1 = `你需要在 ${prev.girl.coloredName} 的事件「${title}」之前满足欲望值要求。`;
+          }
+        }
+        if (evObj.att2 && expZh[evObj.att2]) p2 = replaceNames(expZh[evObj.att2]);
+      } else if (evObj.att && expZh[evObj.att]) {
+        p1 = replaceNames(expZh[evObj.att]);
+      }
+      return [p1, p2].filter(Boolean).join(" ");
+    }
+
+    function generateReadyHint(evObj, env) {
+      const eg = evObj.hintGirl || evObj.girl;
+      const dr = evObj.triggers.dayRestrictionText;
+      if (evObj.v === "sanainvite1") {
+        if (!env.sananumber) {
+          evObj.ready = false;
+          if (env.beachfive12 && !env.sanapic1read) {
+            return "打开 Sana 的人物档案，点右侧手机图标读取消息，解锁电话号码。";
+          }
+          return "需要先解锁 Sana 的电话号码。";
+        }
+        return "晚上打开手机，在联系人里选择 Sana，再点「邀请过来」。";
+      }
+      let h = "";
+      if (evObj.tp === "firsthall") {
+        h = `在宿舍走廊与 ${eg.coloredName} 交流（${eg.hall || ""}）。`;
+      } else if (evObj.tp === "dorm") {
+        h = `前往 ${eg.coloredName} 的宿舍${dr ? `（${dr}）` : ""}。`;
+      } else if (evObj.tp === "dorm2") {
+        h = `去宿舍见 ${eg.coloredName}${dr ? `（${dr}）` : ""}。`;
+      } else if (evObj.tp === "work") {
+        h = `前往 ${eg.work || eg.work_en || "工作地点"}${dr ? `（${dr}）` : ""}。`;
+      } else if (evObj.tp === "work2") {
+        h = `前往 ${eg.work2 || eg.work2_en || "工作地点"}${dr ? `（${dr}）` : ""}。`;
+      } else if (evObj.tp === "invite") {
+        h = `邀请 ${eg.coloredName} 过来${dr ? `（${dr}）` : ""}。`;
+      } else if (evObj.tp.startsWith("date_")) {
+        if (evObj.tp === "date_work") {
+          h = `前往${eg.work || eg.work_en || "工作地点"}。`;
+        } else if (dr) {
+          h = `给 ${eg.coloredName} 打电话（${dr}）。`;
+        } else {
+          const tm = evObj.tp.split("_")[1];
+          const tmZh = tm === "morning" ? "上午" : (tm === "afternoon" ? "下午" : "晚上");
+          h = `${tmZh}给 ${eg.coloredName} 打电话。`;
+        }
+      } else if (["weekday_morning", "weekend_morning", "weekend_afternoon", "weekend_night", "saturday_morning", "saturday_afternoon", "saturday_night"].includes(evObj.tp)) {
+        const waitMap = {
+          weekday_morning: "等到下个工作日早上。",
+          weekend_morning: "等到周末早上。",
+          weekend_afternoon: "等到周末下午。",
+          weekend_night: "等到周末晚上。",
+          saturday_morning: "等到周六早上。",
+          saturday_afternoon: "等到周六下午。",
+          saturday_night: "等到周六晚上。",
+        };
+        if (dr && !["saturday_morning", "saturday_afternoon", "saturday_night"].includes(evObj.tp)) {
+          h = `等待直到${dr}。`;
+        } else {
+          h = waitMap[evObj.tp] || "再多等一段时间。";
+        }
+      }
+      if (eg !== evObj.girl && h) {
+        h = h.replace(/[。.]$/, "") + `（${eg.coloredName}）。`;
+      }
+      return h;
+    }
+
+    function evaluate(rawEnv, persVars, opts = {}) {
+      const env = Object.assign({}, rawEnv || {});
+      const showAllCh = Boolean(opts.showAllCh);
+      const showHappy = opts.showHappy !== false;
+
+      // 1. Mark completion & missed
+      for (const e of events) {
+        e.completed = Boolean(env[e.v]);
+        e.missed = false;
+        e.blocked = false;
+        e.ready = false;
+        e.hint = "";
+        if (!e.completed) {
+          if (e.sk && evalExpr(e.sk, env, persVars)) e.missed = true;
+          if (e.mp && evalExpr(e.mp, env, persVars)) e.missed = true;
+        }
+      }
+
+      // 2. Determine current chapter from chapter_finals
+      const finals = D.chapter_finals || [];
+      let curCh = 1;
+      for (let i = 0; i < finals.length; i++) {
+        if (env[finals[i]]) curCh = Math.min(finals.length, i + 2);
+      }
+
+      // 3. Activate girls (update status.rpy)
+      for (const g of allGirls) g.active = false;
+      for (const nm of D.always_active || []) {
+        const g = girlMap.get(nm);
+        if (g) g.active = true;
+      }
+      for (const ac of D.active_conds || []) {
+        if (evalExpr(ac.cond, env, persVars)) {
+          const g = girlMap.get(ac.girl);
+          if (g) g.active = true;
+        }
+      }
+
+      // 4. Girl progress & points
+      for (const g of allGirls) {
+        const low = g.name.toLowerCase();
+        g.currentLove = Number(env[low + "_love"]) || 0;
+        const lv = env[low + "_lust"];
+        g.currentLust = g.no_lust || lv === "N/A" ? null : (Number(lv) || 0);
+        const rawPt = (Number(env[low + "point"]) || 0) + (Number(env[low + "miss"]) || 0);
+        const countDone = g.eventList.filter((e) => e.completed || e.missed).length;
+        g.currentPoints = Math.max(rawPt, countDone);
+        g.currentMax = g.max[curCh] || g.eventList.length;
+        g.highestCompleted = Math.max(0, g.currentPoints - 1);
+      }
+      for (const se of [mainEvObj, happyEvObj]) {
+        se.currentMax = se.max[curCh] || se.eventList.length;
+        const prevMax = se.max[curCh - 1] || 0;
+        const inCur = se.eventList.filter((e) => e.ch === curCh && e.completed).length;
+        se.points = prevMax + inCur;
+        se.highestCompleted = Math.max(0, se.points - 1);
+      }
+
+      const totaldays = Number(env.totaldays) || 0;
+      const rows = [];
+
+      const computeHintForEvent = (e) => {
+        if (e.orEvent) {
+          const [r1, r2] = [e.reqs1, e.reqs2];
+          let c1 = false;
+          for (const t of r1.split(" and ")) {
+            const first = t.trim().split(/\s+/)[0];
+            if (fixedVarSet.has(first) && evalExpr(t.trim(), env, persVars)) c1 = true;
+          }
+          for (const t of r2.split(" and ")) {
+            const first = t.trim().split(/\s+/)[0];
+            if (fixedVarSet.has(first) && !evalExpr(t.trim(), env, persVars)) c1 = true;
+          }
+          const parsed = parseTriggers(e, c1 ? r1 : r2);
+          e.triggers = parsed.tr;
+          e.rq = parsed.reqs;
+        }
+
+        if (e.completed || e.missed) return;
+        if (!showAllCh && e.ch !== curCh && !xchapterSet.has(e.v)) return;
+
+        let failedStat = 0, failedEv = 0, skipProc = false, cont = true;
+        if (e.tp === "chain_lust_adv") {
+          cont = false; skipProc = true;
+          if (evalExpr(e.rq, env, persVars)) {
+            e.hint = "事件将会自动触发。";
+          } else {
+            let missedLust = false;
+            for (const t of e.triggers.statChecks) {
+              if (t.includes("lust") && !evalExpr(t, env, persVars)) {
+                missedLust = true;
+                const gLow = t.split(/\s+/)[0].replace(/_lust$/, "");
+                const gObj = allGirls.find((g) => g.name.toLowerCase() === gLow);
+                const reqVal = t.split(/\s+/)[2] || "";
+                if (gObj) {
+                  e.hint = `提升 ${gObj.coloredName} 的欲望值至 ${reqVal}（当前 ${gObj.currentLust ?? 0}） {color=#EF1A1A}(!){/color}`;
+                }
+              }
+            }
+            for (const evVar of e.triggers.eventChecks) {
+              const pe = evDict.get(evVar);
+              if (pe && !pe.completed) {
+                e.hint = `需要 ${pe.girl.coloredName} 的进度 {color=#EF1A1A}(!){/color}`;
+              }
+            }
+            if (!e.triggers.eventChecks.length && !missedLust) {
+              const prev = evDict.get(e.prevEv);
+              e.hint = `事件将在${prev ? `「${prev.zh || prev.en}」` : "前序事件"}中做出正确选择后触发。`;
+            }
+          }
+        } else if (e.tp === "happy") {
+          cont = false; skipProc = true;
+          const trackCond = (D.happy_tracks || {})[e.v];
+          if (trackCond && evalExpr(trackCond, env, persVars)) {
+            e.hint = e.hzh || e.rqOrig;
+          } else {
+            e.blocked = true;
+            return;
+          }
+        } else if (e.tp === "camp") {
+          cont = false; skipProc = true;
+          if (e.prevEv && evalExpr(e.prevEv, env, persVars)) {
+            e.hint = e.hzh || e.rqOrig;
+          } else {
+            e.blocked = true;
+            return;
+          }
+        } else if (e.rq === "chapter_end") {
+          cont = false; skipProc = true;
+          const cut = D.chapter_post_cutoff;
+          const missing = [];
+          if (mainEvObj.points < mainEvObj.max[curCh] - (cut.main[curCh] || 0)) missing.push(mainEvObj.coloredName);
+          if (happyEvObj.points + (Number(env.happymiss) || 0) < happyEvObj.max[curCh] - (cut.happy[curCh] || 0)) missing.push(happyEvObj.coloredName);
+          for (const g of allGirls) {
+            if (g === e.girl) continue;
+            const gCut = (cut.girls[g.name] && cut.girls[g.name][curCh]) || 0;
+            if (g.currentPoints < g.max[curCh] - gCut) missing.push(g.coloredName);
+          }
+          if (missing.length) {
+            e.hint = `需要完成：${missing.join("、")} 的章节进度。`;
+          } else {
+            e.ready = true;
+            e.hint = generateReadyHint(e, env);
+          }
+        }
+
+        if (cont) {
+          for (const st of e.triggers.stateChecks) {
+            if (!evalExpr(st, env, persVars)) {
+              if (!showAllCh) { e.blocked = true; return; }
+            }
+          }
+          for (const evVar of e.triggers.eventChecks) {
+            const pe = evDict.get(evVar);
+            if (!pe || !pe.completed) { failedEv++; break; }
+          }
+          for (const sc of e.triggers.statChecks) {
+            if (!evalExpr(sc, env, persVars)) {
+              failedStat++;
+              const tok = sc.split(/\s+/)[0];
+              const gLow = tok.replace(/_(love|lust)$/, "");
+              const gObj = allGirls.find((g) => g.name.toLowerCase() === gLow);
+              const reqV = sc.split(/\s+/).slice(-1)[0];
+              if (gObj) {
+                if (tok.endsWith("_love")) {
+                  e.hint = `提升 ${gObj.coloredName} 的好感度至 ${reqV}（当前 ${gObj.currentLove}）。`;
+                } else {
+                  e.hint = `提升 ${gObj.coloredName} 的欲望值至 ${reqV}（当前 ${gObj.currentLust ?? 0}）。`;
+                }
+              }
+              break;
+            }
+          }
+        }
+
+        if (failedEv > 0 && failedStat === 0 && !skipProc) {
+          const names = [];
+          const seen = new Set();
+          for (const evVar of e.triggers.eventChecks) {
+            const pe = evDict.get(evVar);
+            if (pe && !pe.completed && !seen.has(pe.g)) {
+              seen.add(pe.g);
+              names.push(girlDisplayLabel(pe.girl));
+            }
+          }
+          e.hint = names.length ? `需要推进：${names.join("、")} 的进度。` : "需要完成前置事件。";
+        }
+
+        if (failedEv === 0 && failedStat === 0 && !skipProc) {
+          e.ready = true;
+          if (e.girl === mainEvObj) {
+            if (e.tp === "chain") e.hint = "该事件处于自动触发的事件链中。";
+            else if (e.triggers.dayRestrictionText && e.triggers.dayRestrictions.length === 1) {
+              e.hint = e.tp === "weekend_night" ? "等到周末晚上。" : `等待直到${e.triggers.dayRestrictionText}。`;
+            } else {
+              e.hint = generateReadyHint(e, env);
+            }
+          } else {
+            e.hint = e.tp === "chain" ? "该事件处于自动触发的事件链中。" : generateReadyHint(e, env);
+          }
+        }
+
+        if (e.att && e.hint && !e.hint.includes("(!)") && !e.hint.includes("自动触发")) {
+          e.hint = e.hint.replace(/[。.]$/, "") + " {color=#EF1A1A}(!){/color}";
+        }
+
+        // Event blocking (skip when showAllCh is enabled so players can inspect ahead)
+        if (!showAllCh && e.girl !== happyEvObj) {
+          let blockedReason = "";
+          for (const evVar of e.triggers.eventChecks) {
+            const trig = evDict.get(evVar);
+            if (!trig) continue;
+            if (!trig.completed && (trig.girl === mainEvObj || trig.girl === e.girl)) {
+              blockedReason = "preq_same_or_main"; break;
+            }
+            if (!trig.completed && !trig.girl.active) {
+              blockedReason = "preq_inactive"; break;
+            }
+          }
+          if (!blockedReason && e.girl !== mainEvObj && !["firsthall", "chain", "chain_lust_adv", "camp"].includes(e.tp)) {
+            const list = determineList(e.girl, e.tp);
+            const idx = list.indexOf(e);
+            if (idx > 0 && !list[idx - 1].completed && !list[idx - 1].missed) {
+              blockedReason = "earlier_same_type";
+            }
+          }
+          if (!blockedReason && e.girl === mainEvObj && e.ready && e.tp !== "chain") {
+            const list = determineList(mainEvObj, e.tp);
+            const idx = list.indexOf(e);
+            if (idx > 0 && !list[idx - 1].completed && !list[idx - 1].missed) {
+              blockedReason = "earlier_main";
+            }
+          }
+          if (!blockedReason && (e.tp === "chain_lust" || e.tp === "chain_lust_adv")) {
+            const prev = evDict.get(e.prevEv);
+            if (prev) {
+              for (const [k, cond] of Object.entries(D.chain_lust_timing || {})) {
+                if (prev.v.includes(k) && !evalExpr(cond, env, persVars)) {
+                  blockedReason = "timing"; break;
+                }
+              }
+            }
+          }
+          if (!blockedReason && totaldays < e.triggers.totaldays) blockedReason = "days";
+          if (!blockedReason && e.ch < curCh) blockedReason = "prev_ch";
+          if (blockedReason) { e.blocked = true; e.hint = ""; }
+        }
+      };
+
+      const ordered = [mainEvObj, happyEvObj, ...allGirls.filter((g) => g.active)];
+      for (const gObj of ordered) {
+        const limit = showAllCh ? gObj.eventList.length : gObj.highestCompleted + 6;
+        for (const e of gObj.eventList) {
+          if (!showAllCh && e.evNum >= limit) continue;
+          computeHintForEvent(e);
+          if (!e.hint || e.hint === "事件将会自动触发。") continue;
+          if (gObj === happyEvObj && !showHappy) continue;
+          const isLust = e.v.includes("lust") || ["day98", "day68", "day86"].includes(e.v);
+          const isInvite = e.v.includes("invite");
+          rows.push({
+            ev: e,
+            girlName: gObj.name,
+            girlLabel: gObj === mainEvObj ? "主线事件" : (gObj === happyEvObj ? "隐藏幸福" : gObj.name),
+            girlColor: gObj.color,
+            titleColor: isLust ? "#FF85FD" : (isInvite ? "#778EFF" : "#e2e8f0"),
+            hint: e.hint,
+            hasAtt: e.hint.includes("(!)") || Boolean(e.att),
+            explain: formatExplanation(e),
+          });
+        }
+      }
+
+      return {
+        currentChapter: curCh,
+        totaldays,
+        day: Number(env.day) || 1,
+        rows,
+        girls: allGirls,
+        mainEvObj,
+        happyEvObj,
+      };
+    }
+
+    return { evaluate, allGirls, mainEvObj, happyEvObj, girlMap, evDict };
+  })();
+
+  // ==================== Unified Ren'Py Game Menu Controller ====================
+  const VN_GM_TITLES = {
+    history: "历史",
+    tracker: "事件追踪",
+    progress: "进度好感",
+    hints: "提示",
+    save: "保存",
+    load: "读取",
+    settings: "设置",
+    prefs: "对话框",
+  };
+
+  function isVnGameMenuOpen() {
+    const ov = document.getElementById("vnGameMenuOverlay");
+    return Boolean(ov && ov.classList.contains("open"));
+  }
+
+  function refreshVnHintBadge() {
+    if (!HINT_MOD_ENGINE) return;
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const eff = Object.assign({}, getEffectiveSaveStore(), vnState.env);
+    const res = HINT_MOD_ENGINE.evaluate(eff, persVars, { showHappy: vnState.gmHintShowHappy, showAllCh: false });
+    const badge = document.getElementById("vnGmHintCount");
+    if (badge) badge.textContent = String(res.rows.length);
+  }
+
+  function openVnGameMenu(tab = "hints") {
     stopVnAutoTimer();
-    const rows = vnState.history.map((h) => {
+    const ov = document.getElementById("vnGameMenuOverlay");
+    if (!ov) return;
+    const targetTab = VN_GM_TITLES[tab] ? tab : "hints";
+    vnState.gmActiveTab = targetTab;
+    ov.classList.add("open");
+
+    const hdrTitle = document.getElementById("vnGmHeaderTitle");
+    if (hdrTitle) hdrTitle.textContent = VN_GM_TITLES[targetTab];
+    const hdrSub = document.getElementById("vnGmHeaderSub");
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (hdrSub) hdrSub.textContent = ev ? `[${String(ev.idx).padStart(3, "0")}] ${ev.zh || ev.en}` : "Lessons in Love v0.61.0";
+
+    document.querySelectorAll(".vn-gm-nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.gmTab === targetTab);
+    });
+    const paneKey = (targetTab === "save" || targetTab === "load") ? "slots" : targetTab;
+    document.querySelectorAll(".vn-gm-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.dataset.gmPane === paneKey);
+    });
+
+    if (targetTab === "history") renderVnHistoryPane();
+    else if (targetTab === "tracker") renderVnTrackerPane();
+    else if (targetTab === "progress") renderVnProgressPane();
+    else if (targetTab === "hints") renderVnHintsPane();
+    else if (targetTab === "save" || targetTab === "load") {
+      vnState.slotsModalMode = targetTab;
+      if (vnState.slotsPage === "A" && targetTab === "save") vnState.slotsPage = "1";
+      renderVnSlotsModal();
+    } else if (targetTab === "settings") applyVnGamePrefsToDom();
+    else if (targetTab === "prefs") applyVnPrefsToDom();
+    refreshVnHintBadge();
+  }
+
+  function closeVnGameMenu() {
+    const ov = document.getElementById("vnGameMenuOverlay");
+    if (ov) ov.classList.remove("open");
+  }
+
+  // Backward-compatible wrappers
+  function openVnSubModal() { openVnGameMenu("history"); }
+  function closeVnSubModal() { closeVnGameMenu(); }
+
+  function renderVnHistoryPane() {
+    const body = document.getElementById("vnGmHistoryBody");
+    const cnt = document.getElementById("vnGmHistCount");
+    if (cnt) cnt.textContent = `${vnState.history.length} 句`;
+    if (!body) return;
+    body.innerHTML = vnState.history.map((h) => {
       const col = typeof readableSpeakerColor === "function" ? readableSpeakerColor(h.color, h.sp) : h.color;
       return `
-      <div class="vn-hist-row">
-        ${h.sp ? `<strong style="color:${escHtml(col)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
-        <div>${formatRenpyText(h.zh)}</div>
-        ${h.zh !== h.en ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${formatRenpyText(h.en)}</div>` : ""}
-      </div>
-    `;
+        <div class="vn-hist-row">
+          ${h.sp ? `<strong style="color:${escHtml(col)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
+          <div>${formatRenpyText(h.zh)}</div>
+          ${h.zh !== h.en ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${formatRenpyText(h.en)}</div>` : ""}
+        </div>
+      `;
     }).join("") || `<div style="color:var(--muted); padding:14px;">当前尚未开始推进台词</div>`;
-    openVnSubModal("📜 对话历史记录", rows, { scrollToBottom: true });
+    body.scrollTop = body.scrollHeight;
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
+  }
+  function showVnHistoryModal() { openVnGameMenu("history"); }
+
+  function renderVnProgressPane() {
+    const body = document.getElementById("vnGmProgressBody");
+    const titleEl = document.getElementById("vnGmProgressTitle");
+    if (!body) return;
+    const eff = Object.assign({}, getEffectiveSaveStore(), vnState.env);
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    if (HINT_MOD_ENGINE) {
+      const res = HINT_MOD_ENGINE.evaluate(eff, persVars, { showHappy: true, showAllCh: false });
+      if (titleEl) {
+        titleEl.textContent = state.loadedSave
+          ? `💗 角色好感与进度（第 ${res.currentChapter} 章 · 第 ${res.totaldays} 天）`
+          : `💗 角色好感与进度（默认变量 · 第 ${res.currentChapter} 章）`;
+      }
+      const cards = res.girls.map((g) => {
+        const pct = g.currentMax > 0 ? Math.min(100, Math.round((g.currentPoints / g.currentMax) * 100)) : 0;
+        const opacity = g.active ? "1" : "0.52";
+        const lustTxt = g.currentLust === null ? "N/A" : String(g.currentLust);
+        return `
+          <div class="vn-aff-card" data-jump-hint-girl="${escHtml(g.name)}" style="opacity:${opacity};" title="点击查看 ${escHtml(g.name)} 的事件提示">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <span style="font-weight:700; color:${escHtml(g.color)};">${escHtml(g.name)}</span>
+              <span class="mono" style="font-size:10.5px; color:var(--muted);">${g.active ? `${g.currentPoints}/${g.currentMax}` : "未解锁"}</span>
+            </div>
+            <div class="mono" style="font-size:11.5px; color:#99f6e4;">好感: ${g.currentLove} · 欲望: ${lustTxt}</div>
+            <div class="vn-aff-bar"><i style="width:${pct}%;"></i></div>
+          </div>
+        `;
+      }).join("");
+      body.innerHTML = `<div class="vn-aff-grid">${cards}</div>`;
+      body.querySelectorAll(".vn-aff-card[data-jump-hint-girl]").forEach((card) => {
+        card.addEventListener("click", () => {
+          vnState.gmHintFilterGirl = card.dataset.jumpHintGirl || "__ALL__";
+          openVnGameMenu("hints");
+        });
+      });
+    } else {
+      body.innerHTML = `<div style="color:var(--muted); padding:14px;">提示模组数据尚未加载</div>`;
+    }
+  }
+  function showVnProgressModal() { openVnGameMenu("progress"); }
+
+  function jumpToGameEventByTarget(bid, ei) {
+    if (!bid || !findBundleMeta(bid)) {
+      showToast("未找到该事件所属分册");
+      return;
+    }
+    const afterLoad = () => {
+      const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
+      const safeIdx = Math.max(0, Math.min(evs.length - 1, Number(ei) || 0));
+      selectEvent(safeIdx);
+      vnState.evKey = "";
+      state.activeNodeIdx = 0;
+      startGameModeFromCurrent(false);
+    };
+    if (bid === state.bundleId && state.bundleData) {
+      afterLoad();
+    } else {
+      const meta = findBundleMeta(bid);
+      const evListMeta = meta && meta.b && Array.isArray(meta.b.events) ? meta.b.events : [];
+      const targetEvNum = evListMeta[ei] ? evListMeta[ei].idx : null;
+      selectBundle(bid, targetEvNum, () => {
+        vnState.evKey = "";
+        state.activeNodeIdx = 0;
+        startGameModeFromCurrent(false);
+      });
+    }
   }
 
-  function showVnProgressModal() {
-    stopVnAutoTimer();
-    const eff = Object.assign({}, vnState.env, getEffectiveSaveStore());
-    const stats = SAVE_ENGINE ? SAVE_ENGINE.parseSaveFile && [] : [];
-    const known = [
-      ["maya", "Maya"], ["ami", "Ami"], ["ayane", "Ayane"], ["chika", "Chika"],
-      ["rin", "Rin"], ["futaba", "Futaba"], ["makoto", "Makoto"], ["molly", "Molly"],
-      ["miku", "Miku"], ["tsuneyo", "Tsuneyo"], ["sara", "Sara"], ["yumi", "Yumi"],
-      ["touka", "Touka"], ["yasu", "Yasu"], ["haruka", "Haruka"], ["kirin", "Kirin"],
-      ["karin", "Karin"], ["noriko", "Noriko"], ["oto", "Otoha"], ["nodoka", "Nodoka"],
-      ["io", "Io"], ["utako", "Utako"], ["wakana", "Wakana"],
-    ];
-    const cards = known.map(([k, name]) => {
-      const lv = typeof eff[k + "_love"] === "number" ? eff[k + "_love"] : 0;
-      const lu = typeof eff[k + "_lust"] === "number" ? eff[k + "_lust"] : 0;
-      const pt = typeof eff[(k === "oto" ? "otoha" : k) + "point"] === "number" ? eff[(k === "oto" ? "otoha" : k) + "point"] : 0;
+  function renderVnHintsPane() {
+    const body = document.getElementById("vnGmHintsBody");
+    const statusEl = document.getElementById("vnGmHintStatus");
+    const selGirl = document.getElementById("selGmHintGirl");
+    const chkHappy = document.getElementById("chkGmHintShowHappy");
+    const chkAll = document.getElementById("chkGmHintShowAllCh");
+    if (!body) return;
+    if (!HINT_MOD_ENGINE) {
+      body.innerHTML = `<div style="color:var(--muted); padding:14px;">提示模组数据 (hint_mod_data.js) 未加载</div>`;
+      return;
+    }
+    if (chkHappy) chkHappy.checked = vnState.gmHintShowHappy;
+    if (chkAll) chkAll.checked = vnState.gmHintShowAllCh;
+
+    const eff = Object.assign({}, getEffectiveSaveStore(), vnState.env);
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const res = HINT_MOD_ENGINE.evaluate(eff, persVars, {
+      showHappy: vnState.gmHintShowHappy,
+      showAllCh: vnState.gmHintShowAllCh,
+    });
+    const daysZh = (window.__LIL_HINT_MOD_DATA__ && window.__LIL_HINT_MOD_DATA__.days_zh) || [];
+    if (statusEl) {
+      const saveTag = state.loadedSave
+        ? `<span class="vn-hint-pill" style="background:rgba(16,185,129,0.2); border-color:rgba(16,185,129,0.45); color:#a7f3d0;">已载入存档</span>`
+        : `<span class="vn-hint-pill">初始默认变量</span>`;
+      statusEl.innerHTML = `${saveTag}<span>第 <b>${res.currentChapter}</b> 章</span><span>第 <b>${res.totaldays}</b> 天（${escHtml(daysZh[res.day] || "周一")}）</span><span>当前提示 <b>${res.rows.length}</b> 条</span>`;
+    }
+    const badge = document.getElementById("vnGmHintCount");
+    if (badge) badge.textContent = String(res.rows.length);
+
+    // Populate girl filter dropdown cleanly
+    if (selGirl) {
+      const curVal = vnState.gmHintFilterGirl || "__ALL__";
+      const opts = [
+        `<option value="__ALL__">全部角色/分类</option>`,
+        `<option value="MainEvent">主线事件</option>`,
+        `<option value="HappyEvent">隐藏幸福</option>`,
+        ...res.girls.filter((g) => g.active || vnState.gmHintShowAllCh).map((g) => `<option value="${escHtml(g.name)}">${escHtml(g.name)}</option>`),
+      ];
+      selGirl.innerHTML = opts.join("");
+      selGirl.value = [...selGirl.options].some((o) => o.value === curVal) ? curVal : "__ALL__";
+      vnState.gmHintFilterGirl = selGirl.value;
+    }
+
+    const filtered = vnState.gmHintFilterGirl === "__ALL__"
+      ? res.rows
+      : res.rows.filter((r) => r.girlName === vnState.gmHintFilterGirl);
+
+    if (!filtered.length) {
+      body.innerHTML = `<div style="color:var(--muted); padding:18px; text-align:center;">当前筛选条件下暂无待触发提示（可尝试勾选「展开本章全部未完成」或读取存档查看完整进度）。</div>`;
+      return;
+    }
+
+    body.innerHTML = filtered.map((r) => {
+      const e = r.ev;
+      const titleDisp = e.zh ? `${e.zh}` : e.en;
+      const titleSub = e.zh && e.zh !== e.en ? ` <span style="color:var(--muted); font-size:11px; font-weight:400;">${escHtml(e.en)}</span>` : "";
+      const canJump = Boolean(e.bid && e.ei >= 0);
+      const isOpenExp = vnState.gmExplainOpen.has(e.v);
+      const attBadge = (r.hasAtt && r.explain)
+        ? `<button class="vn-hint-att-btn" data-exp-ev="${escHtml(e.v)}" type="button" title="点击查看注意事项">(!)</button>`
+        : "";
+      const hintClean = r.hint.replace(/\s*\{color=#EF1A1A\}\(!\)\{\/color\}/g, "");
       return `
-        <div class="vn-aff-card">
-          <div style="font-weight:700; color:#f1f5f9; margin-bottom:4px;">${escHtml(name)}</div>
-          <div class="mono" style="font-size:11.5px; color:#99f6e4;">Love: ${lv} · Lust: ${lu}</div>
-          <div class="mono" style="font-size:11px; color:var(--muted);">Points: ${pt}</div>
+        <div class="vn-hint-row">
+          <div class="vn-hint-girl" data-filter-girl="${escHtml(r.girlName)}" style="color:${escHtml(r.girlColor)};" title="仅看 ${escHtml(r.girlLabel)}">${escHtml(r.girlLabel)}</div>
+          <div>${canJump
+            ? `<button class="vn-hint-ev-btn" data-jump-bid="${escHtml(e.bid)}" data-jump-ei="${e.ei}" type="button" style="color:${escHtml(r.titleColor)};" title="点击在游戏模式中直接跳转至此事件">${escHtml(titleDisp)}${titleSub}</button>`
+            : `<span class="vn-hint-ev-static" style="color:${escHtml(r.titleColor)};">${escHtml(titleDisp)}${titleSub}</span>`
+          }</div>
+          <div class="vn-hint-text">${formatRenpyText(hintClean)}${attBadge}</div>
+          ${(isOpenExp && r.explain) ? `<div class="vn-hint-explain-box">⚠️ ${formatRenpyText(r.explain)}</div>` : ""}
         </div>
       `;
     }).join("");
-    openVnSubModal(state.loadedSave ? `💗 角色好感与进度（存档：第 ${state.loadedSave.totaldays || "?"} 天）` : "💗 角色好感与进度（当前变量）",
-      `<div class="vn-aff-grid">${cards}</div>`
-    );
+
+    body.querySelectorAll("[data-filter-girl]").forEach((el) => {
+      el.addEventListener("click", () => {
+        vnState.gmHintFilterGirl = el.dataset.filterGirl;
+        renderVnHintsPane();
+      });
+    });
+    body.querySelectorAll("[data-exp-ev]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const key = el.dataset.expEv;
+        if (vnState.gmExplainOpen.has(key)) vnState.gmExplainOpen.delete(key);
+        else vnState.gmExplainOpen.add(key);
+        renderVnHintsPane();
+      });
+    });
+    body.querySelectorAll("[data-jump-bid]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const bid = el.dataset.jumpBid;
+        const ei = Number(el.dataset.jumpEi);
+        closeVnGameMenu();
+        jumpToGameEventByTarget(bid, ei);
+      });
+    });
+  }
+
+  function renderVnTrackerPane() {
+    const curBox = document.getElementById("vnGmTrackerCurrent");
+    const selBundle = document.getElementById("selGmTrackerBundle");
+    const inpSearch = document.getElementById("inpGmTrackerSearch");
+    const listEl = document.getElementById("vnGmTrackerList");
+    if (!listEl) return;
+
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (curBox) {
+      if (ev) {
+        const nodes = ev.nodes || [];
+        const varsHit = [];
+        for (let i = 0; i <= Math.min(vnState.ni, nodes.length - 1); i++) {
+          if (nodes[i] && nodes[i].k === "var_change" && nodes[i].vr) {
+            varsHit.push(`${nodes[i].vr} ${nodes[i].op || "="} ${nodes[i].vl ?? ""}`);
+          }
+        }
+        curBox.innerHTML = `
+          <div style="font-weight:700; color:#f9a8d4; margin-bottom:2px;">当前播放：[${String(ev.idx).padStart(3, "0")}] ${escHtml(ev.zh || ev.en)}</div>
+          <div class="mono" style="font-size:11px; color:var(--muted);">进度：${Math.max(1, vnState.ni + 1)} / ${nodes.length} · 标签：${escHtml(ev.rl || "-")} · 来源：${escHtml(ev.sf || "-")}</div>
+          ${varsHit.length ? `<div style="margin-top:4px; font-size:11.5px; color:#bfdbfe;">本事件已触发变更：${escHtml(varsHit.slice(-6).join("，"))}</div>` : `<div style="margin-top:3px; font-size:11px; color:var(--muted);">截至当前台词暂无变量变更</div>`}
+        `;
+      } else {
+        curBox.innerHTML = `<span style="color:var(--muted);">尚未载入事件</span>`;
+      }
+    }
+
+    if (selBundle && !selBundle.options.length && CAT && Array.isArray(CAT.sections)) {
+      const opts = [`<option value="__ALL__">全部分组（搜索时跨分组）</option>`];
+      for (const sec of CAT.sections) {
+        for (const b of sec.bundles || []) {
+          opts.push(`<option value="${escHtml(b.id)}">${escHtml(b.title)}</option>`);
+        }
+      }
+      selBundle.innerHTML = opts.join("");
+    }
+    if (selBundle && !vnState.gmTrackerBundleId && state.bundleId) {
+      vnState.gmTrackerBundleId = state.bundleId;
+    }
+    if (selBundle && vnState.gmTrackerBundleId) {
+      selBundle.value = vnState.gmTrackerBundleId;
+    }
+
+    const q = (inpSearch && inpSearch.value ? inpSearch.value : "").trim().toLowerCase();
+    const targetBid = q ? (selBundle && selBundle.value !== "__ALL__" ? selBundle.value : "__ALL__") : (selBundle ? selBundle.value : state.bundleId);
+    const items = [];
+    for (const sec of CAT.sections || []) {
+      for (const b of sec.bundles || []) {
+        if (targetBid && targetBid !== "__ALL__" && b.id !== targetBid) continue;
+        for (let ei = 0; ei < (b.events || []).length; ei++) {
+          const rec = b.events[ei];
+          if (q) {
+            const hay = `${rec.zh || ""} ${rec.en || ""} ${rec.rl || ""} ${b.title || ""}`.toLowerCase();
+            if (!hay.includes(q)) continue;
+          }
+          items.push({ bid: b.id, bTitle: b.title, ei, rec });
+          if (items.length >= 160) break;
+        }
+        if (items.length >= 160) break;
+      }
+      if (items.length >= 160) break;
+    }
+
+    listEl.innerHTML = items.map(({ bid, bTitle, ei, rec }) => {
+      const isCur = bid === state.bundleId && ei === state.evIdx;
+      const title = rec.zh || rec.en || rec.rl;
+      const sub = `${rec.zh && rec.zh !== rec.en ? rec.en + " · " : ""}${rec.rl || bTitle}`;
+      return `
+        <button class="vn-tr-ev-item${isCur ? " current" : ""}" data-tr-bid="${escHtml(bid)}" data-tr-ei="${ei}" type="button">
+          <div class="vn-tr-ev-title">${escHtml(title)}</div>
+          <div class="vn-tr-ev-sub mono">${escHtml(sub)}</div>
+        </button>
+      `;
+    }).join("") || `<div style="color:var(--muted); padding:14px; grid-column:1/-1;">没有找到匹配的事件</div>`;
+
+    listEl.querySelectorAll(".vn-tr-ev-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bid = btn.dataset.trBid;
+        const ei = Number(btn.dataset.trEi);
+        closeVnGameMenu();
+        jumpToGameEventByTarget(bid, ei);
+      });
+    });
   }
 
   // ==================== Multi-Slot Save/Load + Export/Import ====================
@@ -12420,26 +14148,16 @@
   }
 
   function openVnSlotsModal(mode = "save") {
-    stopVnAutoTimer();
-    vnState.slotsModalMode = mode === "load" ? "load" : "save";
-    if (vnState.slotsPage === "A" && mode === "save") vnState.slotsPage = "1";
-    renderVnSlotsModal();
-    const m = document.getElementById("vnSlotsModal");
-    if (m) m.classList.add("open");
+    openVnGameMenu(mode === "load" ? "load" : "save");
   }
   function closeVnSlotsModal() {
-    const m = document.getElementById("vnSlotsModal");
-    if (m) m.classList.remove("open");
+    closeVnGameMenu();
   }
   function openVnSettingsModal() {
-    stopVnAutoTimer();
-    applyVnGamePrefsToDom();
-    const m = document.getElementById("vnSettingsModal");
-    if (m) m.classList.add("open");
+    openVnGameMenu("settings");
   }
   function closeVnSettingsModal() {
-    const m = document.getElementById("vnSettingsModal");
-    if (m) m.classList.remove("open");
+    closeVnGameMenu();
   }
 
   function startVnButtonSkip() {
@@ -12454,13 +14172,14 @@
     }, 110);
   }
 
-  // Quick menu bindings inside Ren'Py textbox
+  // Quick menu bindings inside Ren'Py textbox -> unified Game Menu overlay
   document.querySelectorAll(".vn-quick-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       const act = btn.dataset.vnQ;
-      if (act === "history") showVnHistoryModal();
-      else if (act === "skip") {
+      if (["history", "tracker", "progress", "hints", "save", "load", "settings", "prefs"].includes(act)) {
+        openVnGameMenu(act);
+      } else if (act === "skip") {
         const was = Boolean(vnState.skipTimer);
         stopVnAutoTimer();
         if (!was) startVnButtonSkip();
@@ -12475,21 +14194,66 @@
             vnStepForward();
           }, delayMs);
         }
-      } else if (act === "tracker") {
-        switchAppMode("reader");
-        if (isMobileViewport()) setMobileReaderPane("dir");
-      } else if (act === "progress") showVnProgressModal();
-      else if (act === "save") openVnSlotsModal("save");
-      else if (act === "load") openVnSlotsModal("load");
-      else if (act === "qsave") quickSaveVnSlot();
+      } else if (act === "qsave") quickSaveVnSlot();
       else if (act === "qload") quickLoadVnSlot();
-      else if (act === "settings") openVnSettingsModal();
-      else if (act === "prefs") {
-        const d = document.getElementById("vnPrefsDrawer");
-        if (d) d.classList.toggle("open");
-      } else if (act === "hide_ui") toggleVnHideUi(true);
+      else if (act === "hide_ui") toggleVnHideUi(true);
     });
   });
+
+  // Unified Game Menu sidebar & toolbar bindings
+  document.querySelectorAll(".vn-gm-nav-btn[data-gm-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => openVnGameMenu(btn.dataset.gmTab));
+  });
+  const btnCloseGm = document.getElementById("btnCloseVnGameMenu");
+  if (btnCloseGm) btnCloseGm.addEventListener("click", closeVnGameMenu);
+  const btnGmQs = document.getElementById("btnGmQuickSave");
+  if (btnGmQs) btnGmQs.addEventListener("click", () => quickSaveVnSlot());
+  const btnGmQl = document.getElementById("btnGmQuickLoad");
+  if (btnGmQl) btnGmQl.addEventListener("click", () => { quickLoadVnSlot(); closeVnGameMenu(); });
+  const btnGmOpenReader = document.getElementById("btnGmOpenReaderMode");
+  if (btnGmOpenReader) {
+    btnGmOpenReader.addEventListener("click", () => {
+      closeVnGameMenu();
+      switchAppMode("reader");
+      if (isMobileViewport()) setMobileReaderPane("dir");
+    });
+  }
+  const btnGmSaveProg = document.getElementById("btnGmOpenSaveFromProgress");
+  if (btnGmSaveProg) btnGmSaveProg.addEventListener("click", () => openSaveUploadModal());
+  const btnGmSaveHints = document.getElementById("btnGmOpenSaveFromHints");
+  if (btnGmSaveHints) btnGmSaveHints.addEventListener("click", () => openSaveUploadModal());
+  const selGmHintGirl = document.getElementById("selGmHintGirl");
+  if (selGmHintGirl) {
+    selGmHintGirl.addEventListener("change", () => {
+      vnState.gmHintFilterGirl = selGmHintGirl.value || "__ALL__";
+      renderVnHintsPane();
+    });
+  }
+  const chkGmHappy = document.getElementById("chkGmHintShowHappy");
+  if (chkGmHappy) {
+    chkGmHappy.addEventListener("change", () => {
+      vnState.gmHintShowHappy = Boolean(chkGmHappy.checked);
+      renderVnHintsPane();
+    });
+  }
+  const chkGmAllCh = document.getElementById("chkGmHintShowAllCh");
+  if (chkGmAllCh) {
+    chkGmAllCh.addEventListener("change", () => {
+      vnState.gmHintShowAllCh = Boolean(chkGmAllCh.checked);
+      renderVnHintsPane();
+    });
+  }
+  const selGmTrB = document.getElementById("selGmTrackerBundle");
+  if (selGmTrB) {
+    selGmTrB.addEventListener("change", () => {
+      vnState.gmTrackerBundleId = selGmTrB.value;
+      renderVnTrackerPane();
+    });
+  }
+  const inpGmTrS = document.getElementById("inpGmTrackerSearch");
+  if (inpGmTrS) {
+    inpGmTrS.addEventListener("input", () => renderVnTrackerPane());
+  }
 
   function isVnMobileRotatedFs() {
     return document.body.classList.contains("vn-doc-fullscreen")
@@ -12776,22 +14540,16 @@
     window.addEventListener("touchend", endPointerOp);
   }
 
-  // Top strip + prefs drawer + slots + settings modal listeners
+  // Top strip + slots + settings listeners (inside unified Game Menu)
   const btnVnFsTop = document.getElementById("btnVnFullscreen");
   if (btnVnFsTop) btnVnFsTop.addEventListener("click", () => toggleVnFullscreen());
-  const btnCloseVnPrefs = document.getElementById("btnCloseVnPrefs");
-  if (btnCloseVnPrefs) btnCloseVnPrefs.addEventListener("click", () => document.getElementById("vnPrefsDrawer").classList.remove("open"));
   const btnVnUnhide = document.getElementById("btnVnUnhideUi");
   if (btnVnUnhide) btnVnUnhide.addEventListener("click", () => toggleVnHideUi(false));
 
   const btnSlotsSave = document.getElementById("btnSlotsTabSave");
   const btnSlotsLoad = document.getElementById("btnSlotsTabLoad");
-  if (btnSlotsSave) btnSlotsSave.addEventListener("click", () => openVnSlotsModal("save"));
-  if (btnSlotsLoad) btnSlotsLoad.addEventListener("click", () => openVnSlotsModal("load"));
-  const btnCloseSlots = document.getElementById("btnCloseVnSlotsModal");
-  if (btnCloseSlots) btnCloseSlots.addEventListener("click", closeVnSlotsModal);
-  const vnSlotsBackdrop = document.getElementById("vnSlotsModal");
-  if (vnSlotsBackdrop) vnSlotsBackdrop.addEventListener("click", (e) => { if (e.target === vnSlotsBackdrop) closeVnSlotsModal(); });
+  if (btnSlotsSave) btnSlotsSave.addEventListener("click", () => openVnGameMenu("save"));
+  if (btnSlotsLoad) btnSlotsLoad.addEventListener("click", () => openVnGameMenu("load"));
 
   const btnExportAll = document.getElementById("btnExportAllVnSaves");
   if (btnExportAll) {
@@ -12860,16 +14618,11 @@
   const btnOpenRawSave = document.getElementById("btnOpenRawSaveFromSlots");
   if (btnOpenRawSave) {
     btnOpenRawSave.addEventListener("click", () => {
-      closeVnSlotsModal();
       openSaveUploadModal();
     });
   }
 
-  // Settings Modal Bindings
-  const btnCloseVnSet = document.getElementById("btnCloseVnSettingsModal");
-  if (btnCloseVnSet) btnCloseVnSet.addEventListener("click", closeVnSettingsModal);
-  const vnSetBackdrop = document.getElementById("vnSettingsModal");
-  if (vnSetBackdrop) vnSetBackdrop.addEventListener("click", (e) => { if (e.target === vnSetBackdrop) closeVnSettingsModal(); });
+  // Settings Pane Bindings (inside unified Game Menu)
 
   const radWin = document.getElementById("radVnDispWindow");
   const radFull = document.getElementById("radVnDispFull");
@@ -13000,7 +14753,7 @@
   }
 
   function hasBlockingVnModalOpen() {
-    return ["resumeModal", "localMountModal", "saveUploadModal", "vnSubModal", "vnSlotsModal", "vnSettingsModal", "cacheManageModal"]
+    return ["resumeModal", "localMountModal", "saveUploadModal", "vnGameMenuOverlay", "cacheManageModal"]
       .some((id) => {
         const el = document.getElementById(id);
         return el && el.classList.contains("open");
