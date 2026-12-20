@@ -1000,7 +1000,7 @@
   }
   .game-workspace.ui-hidden .vn-unhide-fab { display: inline-flex; }
 
-  /* Authentic Ren'Py say screen (1920x1080 gui.rpy geometry scaled via cqw) */
+  /* Authentic Ren'Py say screen (1920x277 textbox.png scaled cleanly to 16:9 stage) */
   .vn-dialogue-window {
     --vn-tb-w: 100%;
     --vn-tb-scale: 1;
@@ -1011,8 +1011,9 @@
     bottom: 0;
     transform: translateX(-50%);
     width: var(--vn-tb-w);
-    height: calc(25.74cqw * var(--vn-tb-scale));
-    max-height: 82%;
+    height: calc(16.8cqw * var(--vn-tb-scale));
+    min-height: 112px;
+    max-height: 44%;
     z-index: 15;
     cursor: default;
     display: flex;
@@ -1063,12 +1064,12 @@
     align-self: flex-start;
     margin-left: 18.75%;
     min-width: 7%;
-    padding: 0.25cqw 1.2cqw;
+    padding: 0.15cqw 1.0cqw;
     background-image: url("./assets/gui/namebox.png");
     background-size: 100% 100%;
     font-family: "AmoreizaBold", Georgia, "Microsoft YaHei", serif;
     font-weight: 400;
-    font-size: calc(2.34cqw * var(--vn-tb-font));
+    font-size: calc(2.05cqw * var(--vn-tb-font));
     line-height: 1.2;
     letter-spacing: 0.3px;
     paint-order: stroke fill;
@@ -1090,10 +1091,10 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 0.55cqw 0.4cqw 3.2cqw;
+    padding: 0.35cqw 0.4cqw 2.4cqw;
     color: #404040;
-    font-size: calc(1.72cqw * var(--vn-tb-font));
-    line-height: 1.42;
+    font-size: calc(1.52cqw * var(--vn-tb-font));
+    line-height: 1.38;
     cursor: pointer;
   }
   .vn-dialogue-window.theme-dark .vn-say-body { color: #eef2f7; }
@@ -1174,11 +1175,12 @@
   }
   .vn-dialogue-window.mode-floating {
     position: absolute;
-    bottom: 24px;
+    bottom: 18px;
     left: 50%;
     transform: translateX(-50%);
     height: auto;
-    min-height: 120px;
+    min-height: 124px;
+    max-height: 56%;
     border-radius: 12px;
   }
   .vn-dialogue-window.mode-floating .vn-namebox {
@@ -3500,6 +3502,279 @@
     .guess-mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .guess-welcome-card { margin: 4px auto; padding: 14px 16px; }
   }
+
+  /* Mobile Game Mode Fullscreen: rotate 90deg in portrait so 16:9 CG fills the whole screen */
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs {
+    overflow: hidden !important;
+    background: #000 !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .game-workspace {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    transform-origin: center center !important;
+    background: #000 !important;
+    z-index: 400 !important;
+    overflow: hidden !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .modal-backdrop.open {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 100dvh !important;
+    height: 100vw !important;
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+    transform-origin: center center !important;
+    z-index: 520 !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .modal-backdrop.open .modal-card {
+    max-height: calc(100vw - 24px) !important;
+    max-width: min(86dvh, 720px) !important;
+    overflow-y: auto !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-top-strip {
+    position: absolute !important;
+    top: 6px !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: auto !important;
+    padding: 0 10px !important;
+    background: transparent !important;
+    border: none !important;
+    pointer-events: none !important;
+    justify-content: flex-end !important;
+    z-index: 40 !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-top-strip > div:first-child,
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #vnSaveBadge {
+    display: none !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #btnVnFullscreen {
+    pointer-events: auto !important;
+    background: rgba(15, 23, 42, 0.56) !important;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(148, 163, 184, 0.35) !important;
+    color: #f8fafc !important;
+    padding: 4px 10px !important;
+    font-size: 11.5px !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-stage-outer {
+    padding: 0 !important;
+    gap: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-stage-frame {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    aspect-ratio: auto !important;
+    border-radius: 0 !important;
+    border: none !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #vnSceneImg,
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #vnSceneVid {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 22% !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #vnShowImg,
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs #vnShowVid {
+    object-fit: contain !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom {
+    width: 90% !important;
+    max-width: 760px !important;
+    height: auto !important;
+    min-height: 82px !important;
+    max-height: 36% !important;
+    bottom: 6px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window .vn-drag-handle,
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window .vn-resize-handle {
+    display: none !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-dialogue-bg {
+    background-image: none !important;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 253, 255, var(--vn-tb-opacity)) 0%,
+      rgba(244, 239, 248, var(--vn-tb-opacity)) 100%
+    ) !important;
+    border: 1.5px solid rgba(232, 123, 194, 0.85) !important;
+    border-radius: 10px !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom .vn-namebox {
+    margin-left: 14px !important;
+    margin-top: 4px !important;
+    font-size: calc(15px * var(--vn-tb-font)) !important;
+    padding: 1px 6px !important;
+    background-image: none !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom .vn-say-body {
+    margin-left: 0 !important;
+    width: 100% !important;
+    padding: 2px 14px 28px !important;
+    font-size: calc(12.5px * var(--vn-tb-font)) !important;
+    line-height: 1.34 !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom .vn-quick-menu {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    padding: 2px 8px !important;
+    bottom: 3px !important;
+    width: 98% !important;
+    max-width: 98% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    scrollbar-width: none;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom .vn-quick-menu::-webkit-scrollbar { display: none; }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-dialogue-window.mode-bottom .vn-quick-btn {
+    font-size: 10.5px !important;
+    padding: 2px 6px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-choice-overlay {
+    padding: 12px 24px !important;
+  }
+  body.vn-doc-fullscreen.vn-mobile-rotated-fs .vn-choice-btn {
+    width: 76% !important;
+    font-size: 13px !important;
+    padding: 6px 14px !important;
+  }
+
+  /* Native Mobile Landscape Fullscreen: also fill edge-to-edge without rotating */
+  @media (max-height: 520px) and (orientation: landscape) {
+    body.vn-doc-fullscreen .vn-top-strip {
+      position: absolute !important;
+      top: 6px !important;
+      left: 0 !important;
+      right: 0 !important;
+      height: auto !important;
+      padding: 0 10px !important;
+      background: transparent !important;
+      border: none !important;
+      pointer-events: none !important;
+      justify-content: flex-end !important;
+      z-index: 40 !important;
+    }
+    body.vn-doc-fullscreen .vn-top-strip > div:first-child,
+    body.vn-doc-fullscreen #vnSaveBadge {
+      display: none !important;
+    }
+    body.vn-doc-fullscreen #btnVnFullscreen {
+      pointer-events: auto !important;
+      background: rgba(15, 23, 42, 0.56) !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(148, 163, 184, 0.35) !important;
+      color: #f8fafc !important;
+      padding: 4px 10px !important;
+      font-size: 11.5px !important;
+    }
+    body.vn-doc-fullscreen .vn-stage-outer {
+      padding: 0 !important;
+      gap: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    body.vn-doc-fullscreen .vn-stage-frame {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      aspect-ratio: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+    body.vn-doc-fullscreen #vnSceneImg,
+    body.vn-doc-fullscreen #vnSceneVid {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      object-position: center 22% !important;
+    }
+    body.vn-doc-fullscreen #vnShowImg,
+    body.vn-doc-fullscreen #vnShowVid {
+      object-fit: contain !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom {
+      width: 90% !important;
+      max-width: 760px !important;
+      height: auto !important;
+      min-height: 82px !important;
+      max-height: 36% !important;
+      bottom: 6px !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window .vn-drag-handle,
+    body.vn-doc-fullscreen .vn-dialogue-window .vn-resize-handle {
+      display: none !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom:not(.theme-dark) .vn-dialogue-bg {
+      background-image: none !important;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 253, 255, var(--vn-tb-opacity)) 0%,
+        rgba(244, 239, 248, var(--vn-tb-opacity)) 100%
+      ) !important;
+      border: 1.5px solid rgba(232, 123, 194, 0.85) !important;
+      border-radius: 10px !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom .vn-namebox {
+      margin-left: 14px !important;
+      margin-top: 4px !important;
+      font-size: calc(15px * var(--vn-tb-font)) !important;
+      padding: 1px 6px !important;
+      background-image: none !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom .vn-say-body {
+      margin-left: 0 !important;
+      width: 100% !important;
+      padding: 2px 14px 28px !important;
+      font-size: calc(12.5px * var(--vn-tb-font)) !important;
+      line-height: 1.34 !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom .vn-quick-menu {
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      padding: 2px 8px !important;
+      bottom: 3px !important;
+      width: 98% !important;
+      max-width: 98% !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    body.vn-doc-fullscreen .vn-dialogue-window.mode-bottom .vn-quick-btn {
+      font-size: 10.5px !important;
+      padding: 2px 6px !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -4501,14 +4776,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220b"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220b"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220b"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220b"></script>
-<script src="./renpy_save_engine.js?v=20261220b"></script>
+<script src="./viewer_data/catalog.js?v=20261220c"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220c"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220c"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220c"></script>
+<script src="./renpy_save_engine.js?v=20261220c"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220b";
+  const DATA_REV = "20261220c";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -6336,12 +6611,15 @@
     btn.addEventListener("click", () => setMobileMusicPane(btn.dataset.mrPane));
   });
 
-  window.addEventListener("resize", () => {
+  function handleViewportResize() {
     if (activeMobilePortal && !isMobileViewport()) closeAllMenuPopovers();
     if (state.fullscreenMode && !isMobileViewport()) toggleFullscreenMode(false);
+    if (typeof syncVnFullscreenOrientation === "function") syncVnFullscreenOrientation();
     updateLayoutVisibility();
     if (state.appMode === "game" && typeof applyVnPrefsToDom === "function") applyVnPrefsToDom();
-  });
+  }
+  window.addEventListener("resize", handleViewportResize);
+  window.addEventListener("orientationchange", () => setTimeout(handleViewportResize, 80));
 
   function setAudioBlocked(blocked) {
     state.audioBlocked = blocked;
@@ -10429,12 +10707,30 @@
         if (raw.theme === "classic" || raw.theme === "dark") vnState.prefs.theme = raw.theme;
         if (typeof raw.floatX === "number") vnState.prefs.floatX = raw.floatX;
         if (typeof raw.floatY === "number") vnState.prefs.floatY = raw.floatY;
-        if (typeof raw.customW === "number" && raw.customW >= 220) vnState.prefs.customW = raw.customW;
-        if (typeof raw.customH === "number" && raw.customH >= 100) vnState.prefs.customH = raw.customH;
+        if (typeof raw.customW === "number" && raw.customW >= 260) vnState.prefs.customW = raw.customW;
+        if (typeof raw.customH === "number" && raw.customH >= 105) vnState.prefs.customH = raw.customH;
         if (typeof raw.floatXRatio === "number") vnState.prefs.floatXRatio = Math.max(0, Math.min(1, raw.floatXRatio));
         if (typeof raw.floatYRatio === "number") vnState.prefs.floatYRatio = Math.max(0, Math.min(1, raw.floatYRatio));
-        if (typeof raw.customWRatio === "number") vnState.prefs.customWRatio = Math.max(0.2, Math.min(1, raw.customWRatio));
-        if (typeof raw.customHRatio === "number") vnState.prefs.customHRatio = Math.max(0.15, Math.min(0.9, raw.customHRatio));
+        if (typeof raw.customWRatio === "number") vnState.prefs.customWRatio = Math.max(0.32, Math.min(0.92, raw.customWRatio));
+        if (typeof raw.customHRatio === "number") vnState.prefs.customHRatio = Math.max(0.16, Math.min(0.56, raw.customHRatio));
+
+        // Auto-heal oversized legacy floating prefs (e.g. accidentally dragged/resized to cover stage)
+        const legacyOversized = raw.boxMode === "floating" && (
+          (typeof raw.customHRatio === "number" && raw.customHRatio > 0.58) ||
+          (typeof raw.customWRatio === "number" && raw.customWRatio > 0.92 && typeof raw.customHRatio === "number" && raw.customHRatio > 0.40)
+        );
+        if (legacyOversized) {
+          vnState.prefs.boxMode = "bottom";
+          vnState.prefs.floatX = null;
+          vnState.prefs.floatY = null;
+          vnState.prefs.customW = null;
+          vnState.prefs.customH = null;
+          vnState.prefs.floatXRatio = null;
+          vnState.prefs.floatYRatio = null;
+          vnState.prefs.customWRatio = null;
+          vnState.prefs.customHRatio = null;
+          saveVnPrefs();
+        }
       }
     } catch (_) {}
   }
@@ -10513,7 +10809,11 @@
     const ws = document.getElementById("gameWorkspace");
     if (!box || !frame || !outer || !ws) return;
 
-    const effectiveMode = (isMobilePortrait() && p.boxMode === "bottom") ? "below" : p.boxMode;
+    const isRotatedFs = document.body.classList.contains("vn-mobile-rotated-fs");
+    const isLandscapeFs = document.body.classList.contains("vn-doc-fullscreen") && isMobileLandscape();
+    const effectiveMode = (isRotatedFs || isLandscapeFs)
+      ? "bottom"
+      : ((isMobilePortrait() && p.boxMode === "bottom") ? "below" : p.boxMode);
 
     box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
     box.classList.add("mode-" + effectiveMode);
@@ -10538,16 +10838,16 @@
         let targetW = null;
         let targetH = null;
         if (fw > 40 && p.customWRatio !== null) {
-          targetW = Math.round(Math.max(Math.min(240, fw - 8), Math.min(fw - 8, p.customWRatio * fw)));
+          targetW = Math.round(Math.max(Math.min(260, fw - 12), Math.min(fw - 12, p.customWRatio * fw)));
         } else if (p.customW) {
-          targetW = fw > 40 ? Math.round(Math.max(Math.min(240, fw - 8), Math.min(fw - 8, p.customW))) : p.customW;
+          targetW = fw > 40 ? Math.round(Math.max(Math.min(260, fw - 12), Math.min(fw - 12, p.customW))) : p.customW;
         }
         if (fh > 40 && p.customHRatio !== null) {
-          targetH = Math.round(Math.max(Math.min(105, fh - 8), Math.min(fh - 8, p.customHRatio * fh)));
+          targetH = Math.round(Math.max(Math.min(105, fh - 12), Math.min(Math.round(fh * 0.56), p.customHRatio * fh)));
         } else if (p.customH) {
-          targetH = fh > 40 ? Math.round(Math.max(Math.min(105, fh - 8), Math.min(fh - 8, p.customH))) : p.customH;
+          targetH = fh > 40 ? Math.round(Math.max(Math.min(105, fh - 12), Math.min(Math.round(fh * 0.56), p.customH))) : p.customH;
         }
-        box.style.width = targetW ? (targetW + "px") : (Math.min(p.widthPct, 88) + "%");
+        box.style.width = targetW ? (targetW + "px") : (fw > 40 ? Math.round(fw * 0.68) + "px" : "68%");
         box.style.height = targetH ? (targetH + "px") : "";
 
         if (fw > 40 && fh > 40 && (p.floatXRatio !== null || (p.floatX !== null && p.floatY !== null))) {
@@ -11595,13 +11895,16 @@
 
   function showVnHistoryModal() {
     stopVnAutoTimer();
-    const rows = vnState.history.map((h) => `
+    const rows = vnState.history.map((h) => {
+      const col = typeof readableSpeakerColor === "function" ? readableSpeakerColor(h.color, h.sp) : h.color;
+      return `
       <div class="vn-hist-row">
-        ${h.sp ? `<strong style="color:${escHtml(h.color)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
+        ${h.sp ? `<strong style="color:${escHtml(col)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
         <div>${formatRenpyText(h.zh)}</div>
         ${h.zh !== h.en ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${formatRenpyText(h.en)}</div>` : ""}
       </div>
-    `).join("") || `<div style="color:var(--muted); padding:14px;">当前尚未开始推进台词</div>`;
+    `;
+    }).join("") || `<div style="color:var(--muted); padding:14px;">当前尚未开始推进台词</div>`;
     openVnSubModal("📜 对话历史记录", rows, { scrollToBottom: true });
   }
 
@@ -12022,6 +12325,17 @@
     });
   });
 
+  function isVnMobileRotatedFs() {
+    return document.body.classList.contains("vn-doc-fullscreen")
+      && state.appMode === "game"
+      && isMobilePortrait();
+  }
+
+  function syncVnFullscreenOrientation() {
+    const shouldRotate = isVnMobileRotatedFs();
+    document.body.classList.toggle("vn-mobile-rotated-fs", shouldRotate);
+  }
+
   function toggleVnFullscreen(forceVal = null) {
     const ws = document.getElementById("gameWorkspace");
     const docEl = document.documentElement;
@@ -12036,12 +12350,27 @@
       if (typeof req === "function" && !activeFsEl) {
         try {
           const p = req.call(docEl);
-          if (p && typeof p.catch === "function") p.catch(() => {});
+          if (p && typeof p.then === "function") {
+            p.then(() => {
+              if (isMobileViewport() && screen.orientation && typeof screen.orientation.lock === "function") {
+                screen.orientation.lock("landscape").catch(() => {});
+              }
+              syncVnFullscreenOrientation();
+              requestAnimationFrame(() => applyVnPrefsToDom());
+            }).catch(() => {});
+          }
         } catch (_) {}
+      } else if (isMobileViewport() && screen.orientation && typeof screen.orientation.lock === "function") {
+        screen.orientation.lock("landscape").catch(() => {});
       }
+      syncVnFullscreenOrientation();
     } else {
       document.body.classList.remove("vn-doc-fullscreen");
+      document.body.classList.remove("vn-mobile-rotated-fs");
       ws.classList.remove("vn-is-fullscreen");
+      if (screen.orientation && typeof screen.orientation.unlock === "function") {
+        try { screen.orientation.unlock(); } catch (_) {}
+      }
       if (activeFsEl) {
         const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
         if (typeof exitFn === "function") {
@@ -12064,10 +12393,17 @@
       const activeFsEl = document.fullscreenElement || document.webkitFullscreenElement || null;
       if (!activeFsEl && (document.body.classList.contains("vn-doc-fullscreen") || (ws && ws.classList.contains("vn-is-fullscreen")))) {
         document.body.classList.remove("vn-doc-fullscreen");
+        document.body.classList.remove("vn-mobile-rotated-fs");
         if (ws) ws.classList.remove("vn-is-fullscreen");
+        if (screen.orientation && typeof screen.orientation.unlock === "function") {
+          try { screen.orientation.unlock(); } catch (_) {}
+        }
         const fsTop = document.getElementById("btnVnFullscreen");
         if (fsTop) fsTop.innerHTML = `⛶<span class="vn-top-lbl"> 全屏</span>`;
         applyVnGamePrefsToDom();
+        requestAnimationFrame(() => applyVnPrefsToDom());
+      } else {
+        syncVnFullscreenOrientation();
         requestAnimationFrame(() => applyVnPrefsToDom());
       }
     });
@@ -12089,7 +12425,10 @@
       const rbs = vnState.gamePrefs.rollbackSide;
       if (rbs === "left" || rbs === "right") {
         const fr = vnStageFrameEl.getBoundingClientRect();
-        const relX = (e.clientX - fr.left) / Math.max(1, fr.width);
+        const isRot = document.body.classList.contains("vn-mobile-rotated-fs");
+        const relX = isRot
+          ? (e.clientY - fr.top) / Math.max(1, fr.height)
+          : (e.clientX - fr.left) / Math.max(1, fr.width);
         if ((rbs === "left" && relX <= 0.25) || (rbs === "right" && relX >= 0.75)) {
           vnRollback();
           return;
@@ -12123,19 +12462,30 @@
     });
   }
 
-  // Direct drag & resize directly on the dialogue window itself (normalized ratios)
+  // Direct drag & resize directly on the dialogue window itself (with 6px move threshold & safe bounds)
   if (vnDialogueBoxEl && vnStageFrameEl) {
     let opInfo = null;
+    const DRAG_THRESHOLD_PX = 6;
     const ensureFloatingCoords = () => {
       const fr = vnStageFrameEl.getBoundingClientRect();
       const bx = vnDialogueBoxEl.getBoundingClientRect();
-      const curLeft = Math.max(4, bx.left - fr.left);
-      const curTop = Math.max(4, bx.top - fr.top);
-      const curW = Math.max(220, bx.width);
-      const curH = Math.max(100, bx.height);
       const fw = Math.max(1, fr.width);
       const fh = Math.max(1, fr.height);
-      if (vnState.prefs.boxMode !== "floating") {
+      const maxH = Math.round(fh * 0.56);
+      const wasFloating = vnState.prefs.boxMode === "floating";
+      // When converting from authentic bottom PNG (which has ~15% transparent horizontal margins),
+      // seed a clean centered 68%-wide floating card instead of inflating to 100% width.
+      const curW = wasFloating
+        ? Math.max(260, Math.min(fw - 12, bx.width))
+        : Math.max(260, Math.min(fw - 12, Math.round(fw * 0.68)));
+      const curH = Math.max(105, Math.min(maxH, wasFloating ? bx.height : Math.min(bx.height, Math.round(fh * 0.32))));
+      const curLeft = wasFloating
+        ? Math.max(4, Math.min(fw - curW - 4, bx.left - fr.left))
+        : Math.round((fw - curW) / 2);
+      const curTop = wasFloating
+        ? Math.max(4, Math.min(fh - curH - 4, bx.top - fr.top))
+        : Math.round(Math.max(4, fh - curH - 18));
+      if (!wasFloating) {
         vnState.prefs.boxMode = "floating";
         vnState.prefs.floatX = Math.round(curLeft);
         vnState.prefs.floatY = Math.round(curTop);
@@ -12151,23 +12501,32 @@
     };
 
     const startPointerOp = (kind, dir, clientX, clientY) => {
-      if (vnDialogueBoxEl.classList.contains("mode-below")) return;
-      const snap = ensureFloatingCoords();
+      if (vnDialogueBoxEl.classList.contains("mode-below") || document.body.classList.contains("vn-mobile-rotated-fs")) return;
       opInfo = {
         kind, dir,
         startX: clientX, startY: clientY,
-        origL: snap.curLeft, origT: snap.curTop,
-        origW: snap.curW, origH: snap.curH,
+        activated: false,
+        origL: 0, origT: 0, origW: 0, origH: 0,
       };
     };
 
     const movePointerOp = (clientX, clientY) => {
       if (!opInfo) return;
+      const dx = clientX - opInfo.startX;
+      const dy = clientY - opInfo.startY;
+      if (!opInfo.activated) {
+        if (Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+        const snap = ensureFloatingCoords();
+        opInfo.origL = snap.curLeft;
+        opInfo.origT = snap.curTop;
+        opInfo.origW = snap.curW;
+        opInfo.origH = snap.curH;
+        opInfo.activated = true;
+      }
       const fr = vnStageFrameEl.getBoundingClientRect();
       const fw = Math.max(1, fr.width);
       const fh = Math.max(1, fr.height);
-      const dx = clientX - opInfo.startX;
-      const dy = clientY - opInfo.startY;
+      const maxH = Math.round(fh * 0.56);
       if (opInfo.kind === "drag") {
         const nx = Math.max(4, Math.min(fw - opInfo.origW - 4, opInfo.origL + dx));
         const ny = Math.max(4, Math.min(fh - opInfo.origH - 4, opInfo.origT + dy));
@@ -12183,15 +12542,16 @@
         let l = opInfo.origL, t = opInfo.origT, w = opInfo.origW, h = opInfo.origH;
         const d = opInfo.dir;
         if (d.includes("e")) {
-          w = Math.max(240, Math.min(fw - l - 4, opInfo.origW + dx));
+          w = Math.max(260, Math.min(fw - l - 6, opInfo.origW + dx));
         }
         if (d.includes("w")) {
-          const nextW = Math.max(240, Math.min(opInfo.origL + opInfo.origW - 4, opInfo.origW - dx));
+          const nextW = Math.max(260, Math.min(opInfo.origL + opInfo.origW - 6, opInfo.origW - dx));
           l = opInfo.origL + (opInfo.origW - nextW);
           w = nextW;
         }
         if (d.includes("n")) {
-          const nextH = Math.max(105, Math.min(opInfo.origT + opInfo.origH - 4, opInfo.origH - dy));
+          const maxAllowH = Math.min(maxH, opInfo.origT + opInfo.origH - 4);
+          const nextH = Math.max(105, Math.min(maxAllowH, opInfo.origH - dy));
           t = opInfo.origT + (opInfo.origH - nextH);
           h = nextH;
         }
@@ -12214,8 +12574,9 @@
 
     const endPointerOp = () => {
       if (opInfo) {
+        const didMove = opInfo.activated;
         opInfo = null;
-        saveVnPrefs();
+        if (didMove) saveVnPrefs();
       }
     };
 
@@ -12430,7 +12791,13 @@
   if (selVnMode) {
     selVnMode.addEventListener("change", () => {
       vnState.prefs.boxMode = selVnMode.value;
-      if (vnState.prefs.boxMode === "bottom") {
+      if (
+        vnState.prefs.boxMode === "bottom" ||
+        (vnState.prefs.boxMode === "floating" && (
+          vnState.prefs.customWRatio === null ||
+          (vnState.prefs.customHRatio !== null && vnState.prefs.customHRatio > 0.56)
+        ))
+      ) {
         vnState.prefs.floatX = null;
         vnState.prefs.floatY = null;
         vnState.prefs.customW = null;
