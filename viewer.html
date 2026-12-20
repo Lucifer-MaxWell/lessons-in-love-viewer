@@ -4794,14 +4794,15 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220d"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220d"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220d"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220d"></script>
-<script src="./renpy_save_engine.js?v=20261220d"></script>
+<script src="./viewer_data/catalog.js?v=20261220e"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220e"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220e"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220e"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261220e"></script>
+<script src="./renpy_save_engine.js?v=20261220e"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220d";
+  const DATA_REV = "20261220e";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -5816,10 +5817,156 @@
   const RENPY_ALL_TAGS = new Set([...RENPY_NOARG_TAGS, ...RENPY_ARG_TAGS]);
   const RENPY_TYPO_CLOSABLE = new Set(["i", "b", "s", "u", "size", "lore", "font", "color"]);
 
+  // Auto-annotation lookup for encrypted / obfuscated dialogue texts
+  const CIPHER_DATA = window.__LIL_CIPHER_ANNOTATIONS__ || null;
+  const CIPHER_EXACT = new Map();
+  const CIPHER_EXACT_LOWER = new Map();
+  const CIPHER_EXACT_STRIPPED = new Map();
+  const CIPHER_SUBSTR = [];
+  const stripTrailingPunct = (str) => String(str || "").replace(/[.!?。！？…~]+$/g, "").trim();
+  if (CIPHER_DATA) {
+    if (CIPHER_DATA.exact && typeof CIPHER_DATA.exact === "object") {
+      for (const [k, v] of Object.entries(CIPHER_DATA.exact)) {
+        const kk = String(k || "").trim();
+        if (!kk || !v) continue;
+        CIPHER_EXACT.set(kk, v);
+        const kl = kk.toLowerCase();
+        if (!CIPHER_EXACT_LOWER.has(kl)) CIPHER_EXACT_LOWER.set(kl, v);
+        const ks = stripTrailingPunct(kl);
+        if (ks && !CIPHER_EXACT_STRIPPED.has(ks)) CIPHER_EXACT_STRIPPED.set(ks, v);
+      }
+    }
+    if (Array.isArray(CIPHER_DATA.substr)) {
+      for (const item of CIPHER_DATA.substr) {
+        if (item && item.k && item.k.length >= 4) CIPHER_SUBSTR.push(item);
+      }
+    }
+  }
+  const CIPHER_PREFILTER_RE = /(?:[0-9a-fA-F]{2}\s+[0-9a-fA-F]{2}\s+[0-9a-fA-F]{2}|[\u0300-\u036f\u0488\u0489]|[\u0600-\u06ff]|[ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz∀ᗺƆᗡƎℲפHIſʞ˥WNOԀQɹS┴∩ΛMX⅄Z˙¿¡]|zaf uz rdazf|dolyl kpk|zv thuf|zluktlihjr|6天 61)/i;
+
+  function buildCipherTip(entry) {
+    if (!entry) return "";
+    const lines = [];
+    if (entry.t) lines.push(`【${entry.t}】`);
+    if (entry.en) lines.push(`原文：${entry.en}`);
+    if (entry.zh && entry.zh !== entry.en) lines.push(`译文：${entry.zh}`);
+    return lines.join("\n");
+  }
+
+  function lookupExactCipher(plainText) {
+    if (!plainText || !CIPHER_EXACT.size) return null;
+    const t = plainText.trim();
+    if (!t) return null;
+    if (CIPHER_EXACT.has(t)) return CIPHER_EXACT.get(t);
+    const tl = t.toLowerCase();
+    if (CIPHER_EXACT_LOWER.has(tl)) return CIPHER_EXACT_LOWER.get(tl);
+    const stripped = stripTrailingPunct(tl);
+    if (stripped && CIPHER_EXACT_STRIPPED.has(stripped)) {
+      return CIPHER_EXACT_STRIPPED.get(stripped);
+    }
+    return null;
+  }
+
+  function tryDecodeInlineHex(plainText) {
+    const m = /(?:\b[0-9a-fA-F]{2}\b[\s]+){3,}\b[0-9a-fA-F]{2}\b/.exec(plainText);
+    if (!m) return null;
+    const toks = m[0].match(/\b[0-9a-fA-F]{2}\b/g) || [];
+    if (toks.length < 4) return null;
+    let dec = "";
+    for (const h of toks) {
+      const code = parseInt(h, 16);
+      if (code < 32 || code > 126) return null;
+      dec += String.fromCharCode(code);
+    }
+    dec = dec.trim();
+    if (!dec) return null;
+    return { raw: m[0], entry: { t: "十六进制解密", en: dec, zh: "" } };
+  }
+
+  function stripZalgoMarks(str) {
+    return str.replace(/[\u0300-\u036f\u0482-\u0489\u200a-\u200d]/g, "").trim();
+  }
+
+  function injectInlineCipherHtml(html) {
+    if (!html || (!CIPHER_SUBSTR.length && !/[0-9a-fA-F]{2}\s/.test(html))) return html;
+    // Operate only on HTML text segments outside tags
+    const parts = html.split(/(<[^>]+>)/g);
+    let inLoreDepth = 0;
+    for (let idx = 0; idx < parts.length; idx++) {
+      const seg = parts[idx];
+      if (!seg) continue;
+      if (seg[0] === "<") {
+        if (/^<span\b[^>]*\brt-lore\b/i.test(seg)) inLoreDepth++;
+        else if (inLoreDepth > 0 && /^<\/span>/i.test(seg)) inLoreDepth--;
+        continue;
+      }
+      if (inLoreDepth > 0) continue;
+      let changed = false;
+      let cur = seg;
+      for (let j = 0; j < CIPHER_SUBSTR.length; j++) {
+        const it = CIPHER_SUBSTR[j];
+        const keyEsc = escHtml(it.k);
+        if (cur.includes(keyEsc)) {
+          const tip = buildCipherTip(it);
+          const wrapped = `<span class="rt-lore rt-cipher" data-lore="${escHtml(tip)}">${keyEsc}</span>`;
+          cur = cur.split(keyEsc).join(wrapped);
+          changed = true;
+        }
+      }
+      if (!changed && /(?:[0-9a-fA-F]{2}\s+){3,}[0-9a-fA-F]{2}/.test(cur)) {
+        const dyn = tryDecodeInlineHex(cur);
+        if (dyn) {
+          const tip = buildCipherTip(dyn.entry);
+          const wrapped = `<span class="rt-lore rt-cipher" data-lore="${escHtml(tip)}">${dyn.raw}</span>`;
+          cur = cur.replace(dyn.raw, wrapped);
+        }
+      }
+      parts[idx] = cur;
+    }
+    return parts.join("");
+  }
+
+  function wrapWithCipherIfNeeded(raw, renderedHtml) {
+    if (!raw || /\{lore=/i.test(raw) || renderedHtml.includes("rt-lore")) {
+      return renderedHtml;
+    }
+    const plain = raw.replace(/\{[^}]*\}/g, "").trim();
+    if (!plain) return renderedHtml;
+
+    const exactHit = lookupExactCipher(plain);
+    if (exactHit) {
+      const tip = buildCipherTip(exactHit);
+      if (tip) {
+        return `<span class="rt-lore rt-cipher" data-lore="${escHtml(tip)}">${renderedHtml}</span>`;
+      }
+    }
+
+    if (CIPHER_PREFILTER_RE.test(plain)) {
+      const inlined = injectInlineCipherHtml(renderedHtml);
+      if (inlined !== renderedHtml) return inlined;
+
+      const combCount = (plain.match(/[\u0300-\u036f\u0488\u0489]/g) || []).length;
+      if (combCount >= 6) {
+        const clean = stripZalgoMarks(plain);
+        if (clean) {
+          const tip = buildCipherTip({ t: "乱码还原", en: clean, zh: "" });
+          return `<span class="rt-lore rt-cipher" data-lore="${escHtml(tip)}">${renderedHtml}</span>`;
+        }
+      }
+
+      const dynHex = tryDecodeInlineHex(plain);
+      if (dynHex) {
+        const tip = buildCipherTip(dynHex.entry);
+        return `<span class="rt-lore rt-cipher" data-lore="${escHtml(tip)}">${renderedHtml}</span>`;
+      }
+    }
+    return renderedHtml;
+  }
+
   function formatRenpyText(raw) {
     const s = String(raw || "");
     if (!s.includes("{") && !s.includes("[[") && !s.includes("}}")) {
-      return escHtml(s);
+      return wrapWithCipherIfNeeded(s, escHtml(s));
     }
 
     const stack = [];
@@ -6002,7 +6149,7 @@
     while (stack.length > 0) {
       out += stack.pop().close;
     }
-    return out;
+    return wrapWithCipherIfNeeded(s, out);
   }
 
   function syncPillStyle(chkId, pillId) {
@@ -9564,6 +9711,7 @@
     s = s.replace(/_b\b/g, "<strong>").replace(/_\/b\b/g, "</strong>");
     s = s.replace(/_i\b/g, "<em>").replace(/_\/i\b/g, "</em>");
     s = s.replace(/_u\b/g, "<u>").replace(/_\/u\b/g, "</u>");
+    s = s.replace(/\n/g, "<br>");
     return s;
   }
   function positionLoreTooltip(el) {
