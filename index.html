@@ -737,6 +737,26 @@
     font-weight: 600;
     color: var(--accent-text);
   }
+  .sublabel-divider.jump-flash {
+    animation: sublabelJumpFlash 1.4s ease-out;
+  }
+  @keyframes sublabelJumpFlash {
+    0% {
+      background: rgba(96, 165, 250, 0.32);
+      border-left-color: #93c5fd;
+      box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.35);
+    }
+    55% {
+      background: rgba(96, 165, 250, 0.16);
+      border-left-color: var(--accent-hover);
+      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.18);
+    }
+    100% {
+      background: var(--panel-2);
+      border-left-color: var(--accent);
+      box-shadow: none;
+    }
+  }
   .jump-link {
     color: var(--accent-hover);
     text-decoration: underline;
@@ -2698,6 +2718,28 @@
     font-weight: 700;
     color: #f3f5fa;
   }
+  .modal-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .modal-header-row .modal-title {
+    margin: 0;
+  }
+  .modal-close-x {
+    min-width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    line-height: 1;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
   .resume-summary {
     background: var(--bg);
     border: 1px solid var(--border);
@@ -4207,11 +4249,14 @@
 
 <div class="modal-backdrop" id="resumeModal">
   <div class="modal-card">
-    <h3 class="modal-title">📖 检测到上次阅读进度</h3>
+    <div class="modal-header-row">
+      <h3 class="modal-title" id="resumeModalTitle">📖 检测到上次进度</h3>
+      <button class="btn modal-close-x" id="btnResumeClose" type="button" title="关闭（留在本页不跳转）" aria-label="关闭">✕</button>
+    </div>
     <div class="resume-summary" id="resumeInfo"></div>
     <div class="modal-actions">
-      <button class="btn" id="btnResumeRestart">从头开始阅读</button>
-      <button class="btn primary" id="btnResumeGo">继续上次阅读</button>
+      <button class="btn" id="btnResumeRestart" type="button">暂不跳转</button>
+      <button class="btn primary" id="btnResumeGo" type="button">继续上次进度</button>
     </div>
   </div>
 </div>
@@ -4456,14 +4501,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261218e"></script>
-<script src="./viewer_data/music_catalog.js?v=20261218e"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261218e"></script>
-<script src="./viewer_data/game_defaults.js?v=20261218e"></script>
-<script src="./renpy_save_engine.js?v=20261218e"></script>
+<script src="./viewer_data/catalog.js?v=20261220a"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220a"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220a"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220a"></script>
+<script src="./renpy_save_engine.js?v=20261220a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261218e";
+  const DATA_REV = "20261220a";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -4588,6 +4633,7 @@
     bundleLoadSeq: 0,
     pendingBundleEvent: null,
     canSaveProgress: false,
+    resumeDismissed: false,
     charGridOpen: false,
     zenMode: false,
     fullscreenMode: false,
@@ -5819,6 +5865,13 @@
     if (opts.recordHistory !== false && !state.isHistoryNav) {
       recordNavHistory(snapshotCurrentLocation());
     }
+    if (state.resumeDismissed && opts.recordHistory !== false) {
+      state.canSaveProgress = true;
+      state.resumeDismissed = false;
+    }
+    if (state.canSaveProgress && typeof scheduleSaveProgress === "function") {
+      scheduleSaveProgress();
+    }
   }
 
   document.getElementById("tabReader").addEventListener("click", () => switchAppMode("reader"));
@@ -5927,17 +5980,23 @@
     fwdBtn.title = next ? `前进：${next.title}` : "暂无下一页历史";
   }
 
-  function recordNavHistory(entry) {
+  function recordNavHistory(entry, opts = {}) {
     if (state.isHistoryNav || !entry) return;
     const cur = state.navHistory[state.navHistoryIdx];
     if (cur && cur.mode === entry.mode) {
-      if (entry.mode === "music") {
+      if (entry.mode === "music" || entry.mode === "guess") {
         updateNavHistoryButtons();
         return;
       }
       if (cur.bundleId === entry.bundleId && cur.evNum === entry.evNum) {
-        updateNavHistoryButtons();
-        return;
+        const allowSame = Boolean(opts.allowSameEvent);
+        const curNodeIdx = typeof cur.nodeIdx === "number" ? cur.nodeIdx : -1;
+        const nextNodeIdx = typeof entry.nodeIdx === "number" ? entry.nodeIdx : -1;
+        const differs = (cur.sublabel || "") !== (entry.sublabel || "") || Math.abs(curNodeIdx - nextNodeIdx) >= 2;
+        if (!allowSame || !differs) {
+          updateNavHistoryButtons();
+          return;
+        }
       }
     }
     if (state.navHistoryIdx < state.navHistory.length - 1) {
@@ -5993,7 +6052,9 @@
       switchAppMode("reader", { recordHistory: false });
     }
     if (entry.bundleId === state.bundleId && state.bundleData) {
-      selectEvent(entry.evIdx, { recordHistory: false });
+      if (entry.evIdx !== state.evIdx) {
+        selectEvent(entry.evIdx, { recordHistory: false });
+      }
       restoreReaderHistoryPosition(entry);
       state.isHistoryNav = false;
     } else if (findBundleMeta(entry.bundleId)) {
@@ -6825,7 +6886,11 @@
     if (!found || !ev) return;
 
     const nodes = ev.nodes || [];
+    const curAppMode = state.appMode || "reader";
     let ni = state.activeNodeIdx;
+    if (curAppMode === "game" && typeof vnState !== "undefined" && vnState.evKey === `${state.bundleId}:${state.evIdx}` && vnState.ni >= 0) {
+      ni = vnState.ni;
+    }
     let snippetNode = (ni >= 0 && ni < nodes.length) ? nodes[ni] : null;
     if (!snippetNode || (snippetNode.k !== "say" && snippetNode.k !== "choice")) {
       const start = Math.max(0, ni);
@@ -6842,19 +6907,26 @@
     const snippet = rawText.length > 64 ? rawText.slice(0, 64) + "…" : rawText;
 
     const payload = {
+      appMode: curAppMode,
       bundleId: state.bundleId,
       bundleTitle: found.b.title,
       evIdx: state.evIdx,
       evNum: ev.idx,
       evTitle,
       rootLabel: ev.rl,
-      nodeIdx: state.activeNodeIdx,
+      nodeIdx: ni,
       scrollTop: Math.round(scriptScroll.scrollTop || 0),
       lineNo: snippetNode ? snippetNode.ln : (ev.ln || 0),
       speaker: snippetNode && snippetNode.si ? snippetNode.sp : "",
       snippet,
       updatedAt: Date.now(),
     };
+    if (curAppMode === "game" && typeof vnState !== "undefined" && vnState.evKey === `${state.bundleId}:${state.evIdx}`) {
+      if (typeof compactSaveEnv === "function") {
+        payload.vnEnvDiff = compactSaveEnv(vnState.env);
+      }
+      payload.vnSkipStack = Array.from(vnState.skipStack || []).slice(0, 200);
+    }
     try {
       localStorage.setItem(PROGRESS_KEY, JSON.stringify(payload));
     } catch (_) {}
@@ -6890,8 +6962,17 @@
 
   function showResumeModalIfNeeded(saved) {
     const firstBundleId = CAT.sections[0] && CAT.sections[0].bundles[0] ? CAT.sections[0].bundles[0].id : "";
+    const validModes = ["reader", "game", "music", "guess"];
+    const modeLabels = {
+      reader: "📖 阅读模式",
+      game: "🎮 游戏模式",
+      music: "🎵 音乐鉴赏器",
+      guess: "🎯 猜猜看",
+    };
+    const savedMode = (saved && validModes.includes(saved.appMode)) ? saved.appMode : "reader";
     const hasMeaningful = Boolean(
       saved && (
+        savedMode !== "reader" ||
         saved.bundleId !== firstBundleId ||
         (saved.evIdx || 0) > 0 ||
         (saved.nodeIdx || 0) > 0 ||
@@ -6907,51 +6988,103 @@
     const dt = saved.updatedAt ? new Date(saved.updatedAt).toLocaleString("zh-CN", { hour12: false }) : "";
     const lineTag = saved.lineNo ? `L${saved.lineNo}` : "";
     const spTag = saved.speaker ? `<strong>${escHtml(saved.speaker)}：</strong>` : "";
+    const modeLabel = modeLabels[savedMode] || modeLabels.reader;
+    const titleEl = document.getElementById("resumeModalTitle");
+    if (titleEl) {
+      titleEl.textContent = savedMode === "reader" ? "📖 检测到上次阅读进度" : "↩️ 检测到上次使用进度";
+    }
     document.getElementById("resumeInfo").innerHTML =
+      `<div><strong>上次模式：</strong>${escHtml(modeLabel)}</div>` +
       `<div><strong>分册：</strong>${escHtml(saved.bundleTitle)}</div>` +
       `<div><strong>事件：</strong>[${String(saved.evNum).padStart(3, "0")}] ${escHtml(saved.evTitle)} <span class="mono" style="color:var(--muted)">(${escHtml(saved.rootLabel)} ${lineTag})</span></div>` +
-      (dt ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">上次阅读时间：${escHtml(dt)}</div>` : "") +
+      (dt ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">上次记录时间：${escHtml(dt)}</div>` : "") +
       (saved.snippet ? `<div class="resume-snippet">${spTag}${escHtml(saved.snippet)}</div>` : "");
+
+    const goBtn = document.getElementById("btnResumeGo");
+    if (goBtn) {
+      if (savedMode === "game") goBtn.textContent = "继续上次进度（游戏模式）";
+      else if (savedMode === "music") goBtn.textContent = "回到音乐鉴赏器";
+      else if (savedMode === "guess") goBtn.textContent = "回到猜猜看";
+      else goBtn.textContent = "继续上次阅读（阅读模式）";
+    }
 
     const modal = document.getElementById("resumeModal");
     modal.classList.add("open");
 
-    function closeAndStartFresh() {
-      modal.classList.remove("open");
-      state.canSaveProgress = true;
-    }
-
-    document.getElementById("btnResumeRestart").onclick = closeAndStartFresh;
-    document.getElementById("btnResumeGo").onclick = () => {
-      modal.classList.remove("open");
-      setCharGridOpen(false);
-      selectBundle(saved.bundleId, saved.evNum, (data) => {
-        const ev = data.events[state.evIdx];
-        if (ev && saved.nodeIdx >= 0 && saved.nodeIdx < (ev.nodes ? ev.nodes.length : 0)) {
-          expandAncestorBranchesForNode(ev, saved.nodeIdx);
-          renderCurrentEvent();
-          const row = scriptScroll.querySelector(`.node-row[data-ni="${saved.nodeIdx}"]`);
-          if (row && row.offsetParent !== null) {
-            row.scrollIntoView({ block: "center" });
-          } else if (saved.scrollTop > 0) {
-            scriptScroll.scrollTop = saved.scrollTop;
-          }
-          activateNode(saved.nodeIdx, "init");
-        } else if (saved.scrollTop > 0) {
-          scriptScroll.scrollTop = saved.scrollTop;
-        }
-        state.canSaveProgress = true;
-        scheduleSaveProgress();
-      });
-    };
-
     const onEsc = (e) => {
       if (e.key === "Escape" && modal.classList.contains("open")) {
-        document.removeEventListener("keydown", onEsc);
-        closeAndStartFresh();
+        closeWithoutJump();
       }
     };
+
+    function closeWithoutJump() {
+      modal.classList.remove("open");
+      modal.onclick = null;
+      document.removeEventListener("keydown", onEsc);
+      state.resumeDismissed = true;
+      state.canSaveProgress = false;
+    }
+
+    const closeXBtn = document.getElementById("btnResumeClose");
+    if (closeXBtn) closeXBtn.onclick = closeWithoutJump;
+    document.getElementById("btnResumeRestart").onclick = closeWithoutJump;
+    modal.onclick = (e) => {
+      if (e.target === modal) closeWithoutJump();
+    };
     document.addEventListener("keydown", onEsc);
+
+    if (goBtn) {
+      goBtn.onclick = () => {
+        modal.classList.remove("open");
+        modal.onclick = null;
+        document.removeEventListener("keydown", onEsc);
+        setCharGridOpen(false);
+        selectBundle(saved.bundleId, saved.evNum, (data) => {
+          const ev = data.events[state.evIdx];
+          if (savedMode === "game") {
+            const targetNi = (typeof saved.nodeIdx === "number" && saved.nodeIdx >= 0) ? saved.nodeIdx : 0;
+            state.activeNodeIdx = targetNi;
+            switchAppMode("game", { recordHistory: false });
+            if (typeof vnState !== "undefined" && ev) {
+              if (saved.vnEnvDiff && typeof expandSaveEnv === "function") {
+                vnState.env = expandSaveEnv(saved.vnEnvDiff);
+              }
+              if (Array.isArray(saved.vnSkipStack)) {
+                vnState.skipStack = new Set(saved.vnSkipStack);
+              }
+              const restoredNi = (vnState.ni >= 0) ? vnState.ni : targetNi;
+              if (restoredNi >= 0 && restoredNi < (ev.nodes ? ev.nodes.length : 0)) {
+                vnRenderNode(restoredNi, { instant: true });
+              }
+            }
+          } else if (savedMode === "music" || savedMode === "guess") {
+            if (ev && saved.nodeIdx >= 0 && saved.nodeIdx < (ev.nodes ? ev.nodes.length : 0)) {
+              state.activeNodeIdx = saved.nodeIdx;
+            }
+            switchAppMode(savedMode, { recordHistory: false });
+          } else {
+            if (state.appMode !== "reader") {
+              switchAppMode("reader", { recordHistory: false });
+            }
+            if (ev && saved.nodeIdx >= 0 && saved.nodeIdx < (ev.nodes ? ev.nodes.length : 0)) {
+              expandAncestorBranchesForNode(ev, saved.nodeIdx);
+              renderCurrentEvent();
+              const row = scriptScroll.querySelector(`.node-row[data-ni="${saved.nodeIdx}"]`);
+              if (row && row.offsetParent !== null) {
+                scrollRowToAnchor(row, false);
+              } else if (saved.scrollTop > 0) {
+                scriptScroll.scrollTop = saved.scrollTop;
+              }
+              activateNode(saved.nodeIdx, "init");
+            } else if (saved.scrollTop > 0) {
+              scriptScroll.scrollTop = saved.scrollTop;
+            }
+          }
+          state.canSaveProgress = true;
+          scheduleSaveProgress();
+        });
+      };
+    }
   }
 
   // Populate section selector
@@ -7167,6 +7300,10 @@
     applyMediaUpTo(-1, "init");
     updateInspector(-1);
     updateBookmarkUi();
+    if (state.resumeDismissed && opts.recordHistory !== false && !state.isHistoryNav) {
+      state.canSaveProgress = true;
+      state.resumeDismissed = false;
+    }
     scheduleSaveProgress();
     if (opts.recordHistory !== false && !state.isHistoryNav && state.appMode === "reader") {
       recordNavHistory(snapshotCurrentLocation());
@@ -7229,7 +7366,7 @@
 
   function renderSingleNodeHtml(n, ni, childCount = 0) {
     if (n.k === "sublabel") {
-      return `<div class="sublabel-divider">↳ 子标签 <span class="mono">${escHtml(n.lb)}</span> (L${n.ln})</div>`;
+      return `<div class="sublabel-divider" data-ni="${ni}" data-sublabel="${escHtml(n.lb)}">↳ 子标签 <span class="mono">${escHtml(n.lb)}</span> (L${n.ln})</div>`;
     }
 
     const indentPx = Math.min(n.dp || 0, 8) * 18;
@@ -7332,7 +7469,8 @@
         return `<div class="node-row logic-flow${guideCls}" data-ni="${ni}" style="margin-left:${indentPx}px">` +
           `${lineBadge}<span class="badge b-flow">↩️ RETURN</span></div>`;
       }
-      const canJump = Boolean(CAT.label_index[n.tg]);
+      const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      const canJump = Boolean((n.tg && CAT.label_index[n.tg]) || (curEv && n.tg && findLabelInEvent(curEv, n.tg)));
       const link = canJump
         ? `<span class="jump-link mono" data-jump="${escHtml(n.tg)}">${escHtml(n.tg)}</span>`
         : `<code class="mono">${escHtml(n.tg)}</code>`;
@@ -7466,13 +7604,168 @@
     });
   }
 
-  function jumpToLabel(labelName) {
+  function findLabelInEvent(ev, labelName) {
+    if (!ev || !Array.isArray(ev.nodes) || !labelName) return null;
+    for (let i = 0; i < ev.nodes.length; i++) {
+      const nd = ev.nodes[i];
+      if (nd && nd.k === "sublabel" && nd.lb === labelName) {
+        return { kind: "sublabel", idx: i };
+      }
+    }
+    if (ev.rl === labelName) {
+      return { kind: "root", idx: 0 };
+    }
+    return null;
+  }
+
+  function expandAncestorsOfNode(ev, targetIdx) {
+    if (!ev || !Array.isArray(ev.nodes) || targetIdx <= 0) return false;
+    let changed = false;
+    let needDp = ev.nodes[targetIdx] ? (ev.nodes[targetIdx].dp || 0) : 0;
+    for (let i = targetIdx - 1; i >= 0 && needDp > 0; i--) {
+      const nd = ev.nodes[i];
+      if (!nd) continue;
+      if (nd.k === "sublabel") break;
+      const d = nd.dp || 0;
+      if ((nd.k === "branch_open" || nd.k === "choice") && d < needDp) {
+        if (!state.expandedBranches.has(i)) {
+          state.expandedBranches.add(i);
+          changed = true;
+        }
+        needDp = d;
+      }
+    }
+    return changed;
+  }
+
+  function scrollToLabelInCurrentEvent(labelName, opts = {}) {
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const target = findLabelInEvent(ev, labelName);
+    if (!target) return false;
+    if (opts.recordHistory !== false && !state.isHistoryNav) {
+      syncCurrentHistoryPosition();
+    }
+
+    const baseSnap = snapshotCurrentLocation();
+    const useSmooth = opts.smooth !== false;
+
+    if (target.kind === "root") {
+      cancelSuppressScrollSync();
+      suppressScrollSync = true;
+      if (suppressScrollTimer) clearTimeout(suppressScrollTimer);
+      suppressScrollTimer = setTimeout(() => {
+        suppressScrollSync = false;
+        suppressScrollTimer = null;
+      }, useSmooth ? 420 : 80);
+      scriptScroll.scrollTo({ top: 0, behavior: useSmooth ? "smooth" : "auto" });
+      const firstRow = scriptScroll.querySelector(".node-row[data-ni]");
+      const actIdx = firstRow ? Number(firstRow.dataset.ni) : 0;
+      activateNode(actIdx, "click");
+      if (opts.recordHistory !== false && !state.isHistoryNav && baseSnap) {
+        recordNavHistory(Object.assign({}, baseSnap, {
+          nodeIdx: actIdx,
+          scrollTop: 0,
+          sublabel: labelName,
+          title: `${baseSnap.title} › ${labelName}`,
+        }), { allowSameEvent: true });
+      }
+      if (opts.silentToast !== true) {
+        showToast(`↪️ 已跳转至事件开头：${labelName}`);
+      }
+      return true;
+    }
+
+    if (expandAncestorsOfNode(ev, target.idx)) {
+      renderCurrentEvent();
+    }
+    const escLb = (typeof CSS !== "undefined" && typeof CSS.escape === "function")
+      ? CSS.escape(labelName)
+      : String(labelName).replace(/"/g, '\\"');
+    const el = scriptScroll.querySelector(`.sublabel-divider[data-ni="${target.idx}"]`)
+      || scriptScroll.querySelector(`.sublabel-divider[data-sublabel="${escLb}"]`);
+
+    activateNode(target.idx, "click");
+    let targetTop = Math.round(scriptScroll.scrollTop || 0);
+    if (el) {
+      targetTop = scrollRowToAnchor(el, useSmooth);
+      el.classList.remove("jump-flash");
+      void el.offsetWidth;
+      el.classList.add("jump-flash");
+      setTimeout(() => el.classList.remove("jump-flash"), 1500);
+    }
+    if (opts.recordHistory !== false && !state.isHistoryNav && baseSnap) {
+      recordNavHistory(Object.assign({}, baseSnap, {
+        nodeIdx: target.idx,
+        scrollTop: targetTop,
+        sublabel: labelName,
+        title: `${baseSnap.title} › ${labelName}`,
+      }), { allowSameEvent: true });
+    }
+    if (opts.silentToast !== true) {
+      const lnNum = ev.nodes[target.idx] ? ev.nodes[target.idx].ln : "";
+      showToast(`↪️ 已跳转至子标签：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
+    }
+    return true;
+  }
+
+  function jumpToLabel(labelName, opts = {}) {
+    if (!labelName) return false;
+    const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (curEv && findLabelInEvent(curEv, labelName)) {
+      if (state.appMode === "game" && !opts.forceReader) {
+        return vnJumpToLabelInCurrentEvent(labelName);
+      }
+      return scrollToLabelInCurrentEvent(labelName, opts);
+    }
+
     const loc = CAT.label_index[labelName];
     if (!loc) {
-      alert("未在已提取目录中找到标签: " + labelName);
-      return;
+      showToast("未在已提取目录中找到标签: " + labelName);
+      return false;
     }
-    selectBundle(loc[0], loc[1]);
+
+    const onTargetEventReady = (ev) => {
+      if (state.appMode === "game" && !opts.forceReader) {
+        startGameModeAtLabel(labelName, { carryEnv: opts.carryVnEnv, envOverride: opts.vnEnv });
+        return;
+      }
+      const inTarget = findLabelInEvent(ev, labelName);
+      if (inTarget && inTarget.kind === "sublabel") {
+        scrollToLabelInCurrentEvent(labelName, { smooth: false, recordHistory: false, silentToast: true });
+        const curHist = state.navHistory[state.navHistoryIdx];
+        if (curHist && curHist.mode === "reader" && curHist.bundleId === state.bundleId && curHist.evIdx === state.evIdx) {
+          curHist.nodeIdx = inTarget.idx;
+          curHist.scrollTop = Math.round(scriptScroll.scrollTop || 0);
+          curHist.sublabel = labelName;
+          const dispTitle = ev.zh && ev.zh !== (ev.en || ev.rl) ? ev.zh : (ev.en || ev.rl);
+          curHist.title = `[${String(ev.idx).padStart(3, "0")}] ${dispTitle} › ${labelName}`;
+          updateNavHistoryButtons();
+        }
+        const lnNum = ev.nodes[inTarget.idx] ? ev.nodes[inTarget.idx].ln : "";
+        showToast(`↪️ 已跳转至子标签：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
+      }
+    };
+
+    if (loc[0] === state.bundleId && state.bundleData && Array.isArray(state.bundleData.events)) {
+      const arrIdx = state.bundleData.events.findIndex((e) => e.idx === loc[1]);
+      if (arrIdx === state.evIdx) {
+        if (state.appMode === "game" && !opts.forceReader) {
+          return vnJumpToLabelInCurrentEvent(labelName);
+        }
+        return scrollToLabelInCurrentEvent(labelName, opts);
+      }
+      if (arrIdx >= 0) {
+        selectEvent(arrIdx, opts);
+        onTargetEventReady(state.bundleData.events[state.evIdx]);
+        return true;
+      }
+    }
+
+    selectBundle(loc[0], loc[1], (data) => {
+      const targetEv = data && data.events ? data.events[state.evIdx] : null;
+      onTargetEventReady(targetEv);
+    }, opts);
+    return true;
   }
 
   function pickVisualCandidates(node, variantIdx = 0) {
@@ -8408,6 +8701,10 @@
 
   function activateNode(nodeIdx, triggerMode = "click") {
     state.activeNodeIdx = nodeIdx;
+    if (state.resumeDismissed && (triggerMode === "click" || triggerMode === "key" || triggerMode === "scroll")) {
+      state.canSaveProgress = true;
+      state.resumeDismissed = false;
+    }
     scriptScroll.querySelectorAll(".node-row.active-row").forEach((el) => el.classList.remove("active-row"));
     const target = scriptScroll.querySelector(`.node-row[data-ni="${nodeIdx}"]`);
     if (target) target.classList.add("active-row");
@@ -9033,7 +9330,7 @@
   });
 
   function scrollRowToAnchor(el, useSmooth = true) {
-    if (!el || !scriptScroll) return;
+    if (!el || !scriptScroll) return Math.round(scriptScroll ? (scriptScroll.scrollTop || 0) : 0);
     const scRect = scriptScroll.getBoundingClientRect();
     const elRect = el.getBoundingClientRect();
     const maxTop = Math.max(0, scriptScroll.scrollHeight - scriptScroll.clientHeight);
@@ -9047,8 +9344,9 @@
     suppressScrollTimer = setTimeout(() => {
       suppressScrollSync = false;
       suppressScrollTimer = null;
-    }, useSmooth ? 420 : 80);
+    }, useSmooth ? 550 : 80);
     scriptScroll.scrollTo({ top: clampedTop, behavior: useSmooth ? "smooth" : "auto" });
+    return clampedTop;
   }
 
   function findStepTarget(rows, dir) {
@@ -10077,6 +10375,7 @@
     history: [],
     rollbackStack: [],
     skipStack: new Set(),
+    callStack: [],
     autoTimer: null,
     skipTimer: null,
     ctrlSkipTimer: null,
@@ -10555,12 +10854,207 @@
   function findBlockEnd(nodes, headerIdx) {
     const baseDp = nodes[headerIdx].dp || 0;
     let j = headerIdx + 1;
-    while (j < nodes.length && (nodes[j].dp || 0) > baseDp) j++;
+    while (j < nodes.length && nodes[j].k !== "sublabel" && (nodes[j].dp || 0) > baseDp) j++;
     return j;
   }
 
   function markRangeSkipped(fromIdx, toIdx) {
     for (let k = fromIdx; k < toIdx; k++) vnState.skipStack.add(k);
+  }
+
+  function clearSkipStackFrom(minIdx) {
+    for (const k of Array.from(vnState.skipStack)) {
+      if (k >= minIdx) vnState.skipStack.delete(k);
+    }
+  }
+
+  function cloneCallStack(stack) {
+    if (!Array.isArray(stack)) return [];
+    return stack.map((f) => ({
+      returnIdx: f.returnIdx,
+      skipped: new Set(f.skipped ? Array.from(f.skipped) : []),
+    }));
+  }
+
+  function isDailyHubBundle(bundleId) {
+    return bundleId === "04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"
+      || bundleId === "04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics";
+  }
+
+  function seedSkipStackForEntry(ev, entryNi) {
+    if (!ev || !Array.isArray(ev.nodes) || entryNi <= 0) return;
+    const nodes = ev.nodes;
+    let curDp = nodes[entryNi] ? (nodes[entryNi].dp || 0) : 0;
+    let childStart = entryNi;
+    for (let i = entryNi - 1; i >= 0 && curDp > 0; i--) {
+      const nd = nodes[i];
+      if (!nd) continue;
+      if (nd.k === "sublabel") break;
+      const d = nd.dp || 0;
+      if (nd.k === "choice" && d < curDp) {
+        // Locate enclosing menu_open and skip sibling choices
+        let menuIdx = -1;
+        for (let m = i - 1; m >= 0; m--) {
+          const mn = nodes[m];
+          if (!mn) continue;
+          if (mn.k === "sublabel") break;
+          if (mn.k === "menu_open" && (mn.dp || 0) === d - 1) {
+            menuIdx = m;
+            break;
+          }
+          if ((mn.dp || 0) < d - 1) break;
+        }
+        if (menuIdx >= 0) {
+          const menuEnd = findBlockEnd(nodes, menuIdx);
+          let c = menuIdx + 1;
+          while (c < menuEnd) {
+            const ch = nodes[c];
+            if (ch && ch.k === "choice" && (ch.dp || 0) === d) {
+              const chEnd = findBlockEnd(nodes, c);
+              if (c !== i) markRangeSkipped(c, chEnd);
+              c = chEnd;
+            } else {
+              c++;
+            }
+          }
+        }
+        curDp = d;
+        childStart = i;
+      } else if (nd.k === "branch_open" && d < curDp) {
+        // Walk back to the opening `if` of this chain
+        let chainStart = i;
+        let scan = i;
+        while (scan >= 0) {
+          const sn = nodes[scan];
+          if (sn && sn.k === "branch_open" && (sn.dp || 0) === d) {
+            chainStart = scan;
+            if ((sn.bw || "").toLowerCase() === "if") break;
+          } else if (sn && (sn.k === "sublabel" || (sn.dp || 0) < d)) {
+            break;
+          }
+          scan--;
+        }
+        // Walk forward from chainStart to collect all sibling branches
+        let cursor = chainStart;
+        const chain = [];
+        while (cursor < nodes.length) {
+          const cur = nodes[cursor];
+          if (!cur || cur.k !== "branch_open" || (cur.dp || 0) !== d) break;
+          if (chain.length > 0 && (cur.bw || "").toLowerCase() === "if") break;
+          const endIdx = findBlockEnd(nodes, cursor);
+          chain.push({ idx: cursor, endIdx });
+          cursor = endIdx;
+          if ((cur.bw || "").toLowerCase() === "else") break;
+        }
+        for (const br of chain) {
+          if (br.idx !== i) markRangeSkipped(br.idx, br.endIdx);
+        }
+        curDp = d;
+        childStart = chainStart;
+      } else if (d < curDp) {
+        curDp = d;
+        childStart = i;
+      }
+    }
+    void childStart;
+  }
+
+  function showVnEventEndPrompt(ev, extraOpts = {}) {
+    stopVnAutoTimer();
+    stopVnSkipMode("");
+    const nb = document.getElementById("vnNamebox");
+    const sb = document.getElementById("vnSayBody");
+    if (nb) nb.classList.add("hidden");
+    const headline = extraOpts.headline || "✨ 本事件剧情已结束";
+    const subline = extraOpts.subline || "点击选择「下一事件」或回到目录继续浏览";
+    if (sb) {
+      sb.innerHTML = `<div style="font-weight:700;">${escHtml(headline)}</div><div class="vn-say-en">${escHtml(subline)}</div>`;
+    }
+    const items = [];
+    if (extraOpts.jumpTarget && extraOpts.jumpTarget.label) {
+      const jt = extraOpts.jumpTarget;
+      items.push({
+        label: `↪️ 跟随脚本跳转至：${jt.label}`,
+        act: "jump",
+        jt,
+        cls: "cond-hit",
+      });
+    }
+    if (state.bundleData && state.evIdx + 1 < state.bundleData.events.length) {
+      const nxt = state.bundleData.events[state.evIdx + 1];
+      const nxtTitle = nxt.zh && nxt.zh !== nxt.en ? `${nxt.zh} / ${nxt.en}` : nxt.en;
+      items.push({
+        label: `▶ 继续下一事件：[${String(nxt.idx).padStart(3, "0")}] ${nxtTitle}`,
+        act: "next",
+        cls: extraOpts.jumpTarget ? "" : "cond-hit",
+      });
+    }
+    items.push({ label: "↺ 重播本事件", act: "replay", cls: "" });
+    items.push({ label: "📖 切回阅读模式", act: "reader", cls: "" });
+    showVnChoicePrompt(extraOpts.promptHint || "🎉 本事件已播放完毕", items, (picked) => {
+      if (picked.act === "jump" && picked.jt) {
+        jumpToLabel(picked.jt.label, {
+          carryVnEnv: true,
+          vnEnv: Object.assign({}, vnState.env),
+          recordHistory: false,
+        });
+      } else if (picked.act === "next") {
+        selectEvent(state.evIdx + 1, { switchMobileToScript: false });
+        startGameModeFromCurrent(false);
+      } else if (picked.act === "replay") {
+        startGameModeFromCurrent(false);
+      } else {
+        switchAppMode("reader");
+      }
+    });
+  }
+
+  function vnJumpToLabelInCurrentEvent(labelName) {
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const localTarget = findLabelInEvent(ev, labelName);
+    if (!localTarget) return false;
+    stopVnAllPlayback();
+    const overlay = document.getElementById("vnChoiceOverlay");
+    if (overlay) overlay.classList.remove("show");
+    const snapshot = (vnState.ni >= 0 && ev.nodes[vnState.ni] && ev.nodes[vnState.ni].k === "say")
+      ? {
+          ni: vnState.ni,
+          env: Object.assign({}, vnState.env),
+          skipped: new Set(vnState.skipStack),
+          callStack: cloneCallStack(vnState.callStack),
+        }
+      : null;
+    clearSkipStackFrom(localTarget.idx);
+    vnState.ni = localTarget.kind === "sublabel" ? localTarget.idx : -1;
+    vnStepForward({ rollbackSnapshot: snapshot });
+    return true;
+  }
+
+  function startGameModeAtLabel(labelName, opts = {}) {
+    stopVnAllPlayback();
+    loadVnPrefs();
+    loadVnGamePrefs();
+    applyVnPrefsToDom();
+    applyVnGamePrefsToDom();
+    toggleVnHideUi(false);
+    updateSaveUi();
+
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev) return false;
+    vnState.evKey = `${state.bundleId}:${state.evIdx}`;
+    vnState.env = (opts.carryEnv && opts.envOverride)
+      ? Object.assign({}, opts.envOverride)
+      : getEffectiveSaveStore();
+    vnState.history = [];
+    vnState.rollbackStack = [];
+    vnState.skipStack = new Set();
+    vnState.callStack = [];
+
+    const target = findLabelInEvent(ev, labelName);
+    vnState.ni = (target && target.kind === "sublabel") ? target.idx : -1;
+    vnStepForward();
+    autoSaveVnSlot();
+    return true;
   }
 
   function showVnChoicePrompt(hintText, items, onPick) {
@@ -10703,7 +11197,19 @@
 
     const isSkipping = Boolean(stepOpts.isSkipping || vnState.skipTimer || vnState.ctrlSkipping);
     const nodes = ev.nodes;
+    const originSnapshot = stepOpts.rollbackSnapshot || (
+      vnState.ni >= 0 && nodes[vnState.ni] && nodes[vnState.ni].k === "say"
+        ? {
+            ni: vnState.ni,
+            env: Object.assign({}, vnState.env),
+            skipped: new Set(vnState.skipStack),
+            callStack: cloneCallStack(vnState.callStack),
+          }
+        : null
+    );
     let i = vnState.ni + 1;
+    let jumpHops = 0;
+    const MAX_JUMP_HOPS = 64;
     const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
     const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels) ? new Set(state.loadedPersistent.seenLabels) : null;
 
@@ -10711,10 +11217,82 @@
       if (vnState.skipStack.has(i)) { i++; continue; }
       const n = nodes[i];
 
+      if (n.k === "sublabel") {
+        i++;
+        continue;
+      }
+
       if (n.k === "var_change" && SAVE_ENGINE) {
         SAVE_ENGINE.applyVarMutation(n, vnState.env, persVars, seenSet);
         i++;
         continue;
+      }
+
+      if (n.k === "jump") {
+        const tgt = String(n.tg || "").trim();
+        const localTarget = findLabelInEvent(ev, tgt);
+        if (localTarget) {
+          jumpHops++;
+          if (jumpHops > MAX_JUMP_HOPS) {
+            stopVnAllPlayback();
+            showToast("⚠️ 检测到连续无对话循环跳转，已暂停执行");
+            return;
+          }
+          clearSkipStackFrom(localTarget.idx);
+          i = localTarget.kind === "sublabel" ? (localTarget.idx + 1) : 0;
+          continue;
+        }
+        const loc = CAT.label_index && tgt ? CAT.label_index[tgt] : null;
+        if (loc) {
+          if (isDailyHubBundle(loc[0]) && !isDailyHubBundle(state.bundleId)) {
+            showVnEventEndPrompt(ev, { jumpTarget: { label: tgt, bundleId: loc[0], evNum: loc[1] } });
+            return;
+          }
+          stopVnAllPlayback();
+          const carryEnv = Object.assign({}, vnState.env);
+          showToast(`↪️ 剧情跳转至：${tgt}`);
+          jumpToLabel(tgt, { carryVnEnv: true, vnEnv: carryEnv, recordHistory: false });
+          return;
+        }
+        showVnEventEndPrompt(ev, {
+          promptHint: "↪️ 到达外链标签",
+          headline: `↪️ 脚本跳转至「${tgt || "未知标签"}」`,
+          subline: "该标签属于地图/系统分支，未单独收录在剧情事件包中",
+        });
+        return;
+      }
+
+      if (n.k === "call") {
+        const tgt = String(n.tg || "").trim();
+        const localTarget = findLabelInEvent(ev, tgt);
+        if (localTarget) {
+          jumpHops++;
+          if (jumpHops > MAX_JUMP_HOPS) {
+            stopVnAllPlayback();
+            showToast("⚠️ 检测到连续无对话循环调用，已暂停执行");
+            return;
+          }
+          vnState.callStack.push({
+            returnIdx: i + 1,
+            skipped: new Set(vnState.skipStack),
+          });
+          clearSkipStackFrom(localTarget.idx);
+          i = localTarget.kind === "sublabel" ? (localTarget.idx + 1) : 0;
+          continue;
+        }
+        i++;
+        continue;
+      }
+
+      if (n.k === "return") {
+        if (vnState.callStack.length > 0) {
+          const frame = vnState.callStack.pop();
+          vnState.skipStack = frame.skipped;
+          i = frame.returnIdx;
+          continue;
+        }
+        showVnEventEndPrompt(ev);
+        return;
       }
 
       if (n.k === "branch_open") {
@@ -10764,6 +11342,9 @@
 
         const wasBtnSkipping = Boolean(vnState.skipTimer);
         stopVnAutoTimer();
+        if (wasBtnSkipping && !vnState.gamePrefs.skipAfterChoices) {
+          stopVnSkipMode("");
+        }
         const branchChoices = chain.map((br) => ({
           label: `${(br.node.bw || "if").toUpperCase()}: ${br.node.c || "else"} (${br.endIdx - br.idx - 1} 行)`,
           br,
@@ -10775,7 +11356,7 @@
             if (br !== picked.br) markRangeSkipped(br.idx, br.endIdx);
           }
           vnState.ni = picked.br ? picked.br.idx : chainEnd - 1;
-          vnStepForward();
+          vnStepForward({ rollbackSnapshot: originSnapshot });
           if (wasBtnSkipping && vnState.gamePrefs.skipAfterChoices) {
             startVnButtonSkip();
           }
@@ -10812,13 +11393,15 @@
         if (choiceItems.length) {
           const wasBtnSkipping = Boolean(vnState.skipTimer);
           stopVnAutoTimer();
+          if (wasBtnSkipping && !vnState.gamePrefs.skipAfterChoices) {
+            stopVnSkipMode("");
+          }
           showVnChoicePrompt("请选择对话分支：", choiceItems, (picked) => {
             for (const item of choiceItems) {
               if (item !== picked) markRangeSkipped(item.idx, item.endIdx);
             }
-            vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
             vnState.ni = picked.idx;
-            vnStepForward();
+            vnStepForward({ rollbackSnapshot: originSnapshot });
             if (wasBtnSkipping && vnState.gamePrefs.skipAfterChoices) {
               startVnButtonSkip();
             }
@@ -10829,8 +11412,10 @@
 
       if (n.k === "say") {
         const seen = isVnNodeSeen(ev, i);
-        vnState.rollbackStack.push({ ni: vnState.ni, env: Object.assign({}, vnState.env), skipped: new Set(vnState.skipStack) });
-        if (vnState.rollbackStack.length > 150) vnState.rollbackStack.shift();
+        if (originSnapshot) {
+          vnState.rollbackStack.push(originSnapshot);
+          if (vnState.rollbackStack.length > 150) vnState.rollbackStack.shift();
+        }
         vnRenderNode(i, { instant: isSkipping });
         if (isSkipping && !vnState.gamePrefs.skipUnseen && !seen) {
           stopVnSkipMode("已到达未读剧情，自动停止跳过");
@@ -10842,31 +11427,22 @@
     }
 
     // Reached end of event!
-    stopVnAutoTimer();
-    const nb = document.getElementById("vnNamebox");
-    const sb = document.getElementById("vnSayBody");
-    if (nb) nb.classList.add("hidden");
-    if (sb) {
-      sb.innerHTML = `<div style="font-weight:700;">✨ 本事件剧情已结束</div><div class="vn-say-en">点击选择「下一事件」或回到目录继续浏览</div>`;
+    showVnEventEndPrompt(ev);
+  }
+
+  function findPrevReachableSayIdx(ev, curNi) {
+    if (!ev || !Array.isArray(ev.nodes) || curNi <= 0) return -1;
+    const path = getEffectiveExecutionIndices(ev, curNi);
+    for (let k = path.length - 1; k >= 0; k--) {
+      const idx = path[k];
+      if (idx < curNi && ev.nodes[idx] && ev.nodes[idx].k === "say") {
+        return idx;
+      }
     }
-    if (state.evIdx + 1 < state.bundleData.events.length) {
-      const nxt = state.bundleData.events[state.evIdx + 1];
-      const nxtTitle = nxt.zh && nxt.zh !== nxt.en ? `${nxt.zh} / ${nxt.en}` : nxt.en;
-      showVnChoicePrompt("🎉 本事件已播放完毕", [
-        { label: `▶ 继续下一事件：[${String(nxt.idx).padStart(3, "0")}] ${nxtTitle}`, act: "next", cls: "cond-hit" },
-        { label: "↺ 重播本事件", act: "replay", cls: "" },
-        { label: "📖 切回阅读模式", act: "reader", cls: "" },
-      ], (picked) => {
-        if (picked.act === "next") {
-          selectEvent(state.evIdx + 1, { switchMobileToScript: false });
-          startGameModeFromCurrent(false);
-        } else if (picked.act === "replay") {
-          startGameModeFromCurrent(false);
-        } else {
-          switchAppMode("reader");
-        }
-      });
+    for (let idx = curNi - 1; idx >= 0; idx--) {
+      if (ev.nodes[idx] && ev.nodes[idx].k === "say") return idx;
     }
+    return -1;
   }
 
   function vnRollback() {
@@ -10878,13 +11454,25 @@
       overlay.classList.remove("show");
     }
     const prev = vnState.rollbackStack.pop();
-    if (!prev || prev.ni < 0) {
-      showToast("已经回到本事件开头");
+    if (prev && prev.ni >= 0) {
+      vnState.env = prev.env;
+      vnState.skipStack = prev.skipped;
+      vnState.callStack = cloneCallStack(prev.callStack || []);
+      vnRenderNode(prev.ni, { instant: true });
       return;
     }
-    vnState.env = prev.env;
-    vnState.skipStack = prev.skipped;
-    vnRenderNode(prev.ni, { instant: true });
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const fallbackNi = findPrevReachableSayIdx(ev, vnState.ni);
+    if (fallbackNi >= 0) {
+      vnState.env = getEffectiveSaveStore();
+      replaySafeEnvUpTo(ev, fallbackNi, vnState.env);
+      vnState.skipStack = new Set();
+      seedSkipStackForEntry(ev, fallbackNi);
+      vnState.callStack = [];
+      vnRenderNode(fallbackNi, { instant: true });
+      return;
+    }
+    showToast("已经回到本事件开头");
   }
 
   function findNearestSayNodeIdx(ev, targetIdx) {
@@ -10965,9 +11553,11 @@
     vnState.history = [];
     vnState.rollbackStack = [];
     vnState.skipStack = new Set();
+    vnState.callStack = [];
 
     if (targetSay >= 0 && state.activeNodeIdx > 0) {
       replaySafeEnvUpTo(ev, targetSay, vnState.env);
+      seedSkipStackForEntry(ev, targetSay);
       vnRenderNode(targetSay, { instant: false });
       if (isNewEvEntry) autoSaveVnSlot();
       return;
@@ -11098,6 +11688,10 @@
       sceneNode: sceneLight,
       envDiff: compactSaveEnv(vnState.env),
       skipStack: Array.from(vnState.skipStack).slice(0, 200),
+      callStack: vnState.callStack.slice(-20).map((f) => ({
+        returnIdx: f.returnIdx,
+        skipped: Array.from(f.skipped || []).slice(0, 200),
+      })),
       history: vnState.history.slice(-30),
     };
   }
@@ -11121,6 +11715,12 @@
       vnState.evKey = `${sl.bundleId}:${targetEvIdx}`;
       vnState.env = expandSaveEnv(sl.envDiff);
       vnState.skipStack = new Set(Array.isArray(sl.skipStack) ? sl.skipStack : []);
+      vnState.callStack = Array.isArray(sl.callStack)
+        ? sl.callStack.map((f) => ({
+            returnIdx: typeof f.returnIdx === "number" ? f.returnIdx : 0,
+            skipped: new Set(Array.isArray(f.skipped) ? f.skipped : []),
+          }))
+        : [];
       vnState.history = Array.isArray(sl.history) ? sl.history.slice() : [];
       vnState.rollbackStack = [];
       vnState.ni = typeof sl.ni === "number" ? sl.ni : 0;
