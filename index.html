@@ -4501,14 +4501,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220a"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220a"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220a"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220a"></script>
-<script src="./renpy_save_engine.js?v=20261220a"></script>
+<script src="./viewer_data/catalog.js?v=20261220b"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220b"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220b"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220b"></script>
+<script src="./renpy_save_engine.js?v=20261220b"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220a";
+  const DATA_REV = "20261220b";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -11566,13 +11566,23 @@
     if (isNewEvEntry) autoSaveVnSlot();
   }
 
-  function openVnSubModal(title, html) {
+  function openVnSubModal(title, html, opts = {}) {
     const m = document.getElementById("vnSubModal");
     const t = document.getElementById("vnSubModalTitle");
     const b = document.getElementById("vnSubModalBody");
     if (t) t.textContent = title;
     if (b) b.innerHTML = html;
     if (m) m.classList.add("open");
+    if (b) {
+      if (opts && opts.scrollToBottom) {
+        b.scrollTop = b.scrollHeight;
+        requestAnimationFrame(() => {
+          b.scrollTop = b.scrollHeight;
+        });
+      } else {
+        b.scrollTop = 0;
+      }
+    }
   }
   function closeVnSubModal() {
     const m = document.getElementById("vnSubModal");
@@ -11585,14 +11595,14 @@
 
   function showVnHistoryModal() {
     stopVnAutoTimer();
-    const rows = vnState.history.slice().reverse().map((h) => `
+    const rows = vnState.history.map((h) => `
       <div class="vn-hist-row">
         ${h.sp ? `<strong style="color:${escHtml(h.color)}; margin-right:8px;">${escHtml(h.sp)}</strong>` : ""}
         <div>${formatRenpyText(h.zh)}</div>
         ${h.zh !== h.en ? `<div style="color:var(--muted); font-size:11.5px; margin-top:2px;">${formatRenpyText(h.en)}</div>` : ""}
       </div>
     `).join("") || `<div style="color:var(--muted); padding:14px;">当前尚未开始推进台词</div>`;
-    openVnSubModal("📜 对话历史记录", rows);
+    openVnSubModal("📜 对话历史记录", rows, { scrollToBottom: true });
   }
 
   function showVnProgressModal() {
