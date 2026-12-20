@@ -77,11 +77,12 @@
     min-width: 0;
   }
   .topbar-center {
-    flex: 1;
-    max-width: 440px;
-    min-width: 160px;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
     display: flex;
     justify-content: center;
+    align-items: center;
   }
   .top-search-wrap {
     width: 100%;
@@ -150,22 +151,31 @@
     padding: 3px;
     gap: 3px;
   }
+  .topbar .mode-tabs {
+    background: rgba(8, 12, 20, 0.92);
+    border: 1px solid rgba(91, 141, 239, 0.34);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
   .mode-tab {
-    padding: 4px 12px;
-    border-radius: 6px;
+    padding: 6px 14px;
+    border-radius: 7px;
     border: none;
     background: transparent;
-    color: var(--muted);
-    font-size: 12.5px;
+    color: #cbd5e1;
+    font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
     transition: 0.15s;
   }
-  .mode-tab:hover { color: var(--text); background: var(--panel-2); }
+  .mode-tab:hover { color: #f8fafc; background: rgba(59, 130, 246, 0.12); }
   .mode-tab.active {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-    box-shadow: inset 0 0 0 1px rgba(91, 141, 239, 0.55);
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.30), rgba(99, 102, 241, 0.24));
+    color: #f8fafc;
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.68), 0 2px 10px rgba(59, 130, 246, 0.22);
   }
   .nav-hist-btn {
     padding: 4px 10px;
@@ -181,7 +191,7 @@
   .nav-hist-btn:hover:not(:disabled) { background: var(--panel-2); color: #fff; }
   .nav-hist-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  /* Collapsible Categorized Submenu Bar (Secondary Tier) */
+  /* Collapsible Categorized Submenu Bar (Secondary Tier - Reader Tools) */
   .submenu-bar {
     flex-shrink: 0;
     min-height: 38px;
@@ -189,12 +199,20 @@
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 10px;
     padding: 4px 12px;
     position: relative;
     z-index: 250;
     overflow: visible;
+  }
+  @media (max-width: 1180px) and (min-width: 861px) {
+    .topbar { gap: 8px; padding: 0 10px; }
+    .topbar-left, .topbar-right { gap: 6px; }
+    .brand { font-size: 14px; }
+    .brand-pill-ver { display: none; }
+    .mode-tab { padding: 5px 10px; font-size: 12px; }
+    .topbar-right .btn { padding: 4px 8px; font-size: 11.5px; }
   }
   .submenu-bar.hidden { display: none; }
   .submenu-left, .submenu-right {
@@ -2946,7 +2964,7 @@
     .brand-full { display: none; }
     .brand-short { display: inline; font-size: 14px; }
     .brand-short small { color: var(--accent); font-weight: 600; font-size: 10.5px; }
-    .mode-tabs { display: none; }
+    .topbar-center, .mode-tabs { display: none; }
     #btnToggleSide, #btnToggleMenuBar { display: none !important; }
     #btnLocalMount {
       padding: 4px 8px;
@@ -3370,7 +3388,7 @@
     .topbar { height: 34px; padding: 0 8px; }
     .brand-full { font-size: 13px; }
     .desktop-only-stage-size, .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
-    .mode-tabs { display: none; }
+    .topbar-center, .mode-tabs { display: none; }
     .submenu-left { display: none; }
     .submenu-right { display: flex !important; width: 100%; justify-content: space-between; gap: 6px; }
     .submenu-right .menu-dropdown[data-menu="keys"] { display: none !important; }
@@ -3788,6 +3806,15 @@
     </div>
   </div>
 
+  <div class="topbar-center">
+    <nav class="mode-tabs" aria-label="主模式切换">
+      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 阅读模式</button>
+      <button class="mode-tab" id="tabGame" data-mode="game">🎮 游戏模式</button>
+      <button class="mode-tab" id="tabGuess" data-mode="guess">🎯 猜猜看</button>
+      <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
+    </nav>
+  </div>
+
   <div class="topbar-right">
     <button class="btn btn-save-pill" id="btnSaveModal" type="button" title="读取原版 Ren'Py 存档文件 (.save / persistent)，按游戏实际变量自动判定分支与解锁状态">💾 存档文件</button>
     <button class="btn" id="btnLocalMount" title="挂载本地游戏目录，直接从本地硬盘 0 延迟加载图片与音乐">📂 资源</button>
@@ -3812,15 +3839,6 @@
 </div>
 
 <div class="submenu-bar" id="readerMenuBar">
-  <div class="submenu-left">
-    <nav class="mode-tabs" aria-label="主模式切换">
-      <button class="mode-tab active" id="tabReader" data-mode="reader">📖 阅读模式</button>
-      <button class="mode-tab" id="tabGame" data-mode="game">🎮 游戏模式</button>
-      <button class="mode-tab" id="tabGuess" data-mode="guess">🎯 猜猜看</button>
-      <button class="mode-tab" id="tabMusic" data-mode="music">🎵 音乐鉴赏器</button>
-    </nav>
-  </div>
-
   <div class="submenu-right" style="gap:7px;">
     <span id="shortcutHintText" style="display:none;"></span>
 
@@ -4776,14 +4794,14 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220c"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220c"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220c"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220c"></script>
-<script src="./renpy_save_engine.js?v=20261220c"></script>
+<script src="./viewer_data/catalog.js?v=20261220d"></script>
+<script src="./viewer_data/music_catalog.js?v=20261220d"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261220d"></script>
+<script src="./viewer_data/game_defaults.js?v=20261220d"></script>
+<script src="./renpy_save_engine.js?v=20261220d"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220c";
+  const DATA_REV = "20261220d";
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -6359,7 +6377,7 @@
     const toggleZenBtn = document.getElementById("btnToggleZen");
     const rbbEl = document.getElementById("readerBottomBar");
 
-    if (menuBar) menuBar.classList.toggle("hidden", (isReader && ((isMobileViewport() && state.menuBarCollapsed) || isZen)) || (!isReader && isMobileViewport()));
+    if (menuBar) menuBar.classList.toggle("hidden", !isReader || isZen || (isMobileViewport() && state.menuBarCollapsed));
     document.body.classList.toggle("mobile-menubar-open", Boolean(isReader && !state.menuBarCollapsed && !isZen && isMobileViewport()));
     if (rbbEl) rbbEl.classList.toggle("hidden", !isReader || isZen);
     if (toggleBtn) {
