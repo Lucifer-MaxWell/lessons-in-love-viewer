@@ -340,6 +340,65 @@
   }
   .ctl-select.dimmed { opacity: 0.45; }
   .ctl-select:focus, input:focus { outline: none; border-color: var(--accent); }
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search-clear-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
+  .search-clear-wrap > input {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding-right: 28px !important;
+    box-sizing: border-box;
+  }
+  .search-clear-btn {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 18px;
+    height: 18px;
+    border: none;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+    font-size: 12px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.14s ease, color 0.14s ease;
+    z-index: 2;
+  }
+  .search-clear-btn:hover {
+    background: rgba(148, 163, 184, 0.42);
+    color: #fff;
+  }
+  .search-clear-wrap.has-value .search-clear-btn {
+    display: inline-flex;
+  }
+  .mr-search-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+  .guess-search-wrap {
+    width: 190px;
+  }
+  .bm-search-wrap {
+    width: 100%;
+    margin-bottom: 8px;
+  }
+  .bm-search-wrap > .bm-search {
+    margin-bottom: 0;
+  }
   .btn {
     background: var(--panel-2);
     border: 1px solid var(--border);
@@ -3506,6 +3565,29 @@
   }
   .mr-track-name { font-weight: 700; font-size: 13.5px; color: #f1f4fa; }
   .mr-track-sub { font-size: 12px; color: var(--accent-hover); }
+  .mr-track-unofficial {
+    font-size: 11.5px;
+    color: #e5c07b;
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+  .mr-title-unofficial {
+    font-size: 12px;
+    color: #e5c07b;
+    line-height: 1.45;
+    margin-top: 3px;
+  }
+  .mr-unofficial-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 0 5px;
+    margin-right: 5px;
+    border-radius: 4px;
+    background: rgba(229, 192, 123, 0.14);
+    border: 1px solid rgba(229, 192, 123, 0.36);
+    color: #f3d59b;
+    vertical-align: 1px;
+  }
   .mr-track-foot {
     display: flex;
     justify-content: space-between;
@@ -4279,7 +4361,7 @@
     body.mobile-mr-player .music-right { display: none !important; }
     body.mobile-mr-player .music-left { display: flex !important; overflow-y: auto; padding: 10px; }
     .mr-filter-bar { padding: 9px 10px; }
-    .mr-search-row input { min-width: 0; width: 100%; flex-basis: 100%; }
+    .mr-search-row input, .mr-search-wrap { min-width: 0; width: 100%; flex-basis: 100%; }
     .mr-tracklist { padding: 8px 10px 24px; }
     .mr-transport { gap: 5px; flex-wrap: nowrap; }
     .mr-transport .btn { padding: 6px 6px; font-size: 11.5px; white-space: nowrap; flex: 1; text-align: center; }
@@ -4402,7 +4484,7 @@
     .guess-char-grid.no-avatars .guess-char-name { font-size: 12px; }
     .guess-char-card { padding: 5px; }
     .guess-char-name { font-size: 11px; }
-    .guess-search-inp { width: 100%; }
+    .guess-search-inp, .guess-search-wrap { width: 100%; }
     .guess-res-quote { max-width: 170px; }
     .mb-nav-btn.active {
       color: var(--accent-text);
@@ -5159,42 +5241,12 @@
 
     <div class="insp-panel-shell" id="cardInspectorShell">
       <div class="insp-tabs">
-        <button class="insp-tab-btn active" data-insp-tab="logic" type="button">分支与变量</button>
+        <button class="insp-tab-btn active" data-insp-tab="audio" type="button">音频设置</button>
+        <button class="insp-tab-btn" data-insp-tab="logic" type="button">分支与变量</button>
         <button class="insp-tab-btn" data-insp-tab="save" type="button">存档状态</button>
-        <button class="insp-tab-btn" data-insp-tab="audio" type="button">音频细节</button>
       </div>
 
-      <div class="insp-panel" id="cardInspector" data-insp-panel="logic">
-        <div class="card-title" style="margin-bottom:6px;">
-          <span>🧠 分支上下文与变量</span>
-          <span id="inspLineInfo" class="mono" style="font-size:11px; color:var(--muted);"></span>
-        </div>
-        <div style="margin-bottom:8px;">
-          <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">当前激活分支条件：</div>
-          <div class="ctx-chain mono" id="ctxBranch">（顶层主干，无条件限制）</div>
-        </div>
-        <div>
-          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">截至当前行的变量变化：</div>
-          <div style="max-height: 220px; overflow-y: auto;">
-            <table class="var-table">
-              <thead><tr><th>变量名</th><th>操作</th><th>值 / 表达式</th><th>次数</th></tr></thead>
-              <tbody id="varTableBody"><tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <div class="insp-panel hidden" id="cardSaveStatusPanel" data-insp-panel="save">
-        <div class="card-title" style="margin-bottom:6px;">
-          <span>💾 当前存档联动</span>
-          <button class="btn" id="btnOpenSaveFromTab" type="button" style="padding:2px 8px; font-size:11px;">上传/管理</button>
-        </div>
-        <div id="inspSaveSummary" style="font-size:12px; color:var(--muted); line-height:1.55;">
-          尚未上传存档；上传 `.save` 后可在这里看到角色好感与当前事件真实分支命中情况。
-        </div>
-      </div>
-
-      <div class="insp-panel hidden" id="cardAudio" data-insp-panel="audio">
+      <div class="insp-panel" id="cardAudio" data-insp-panel="audio">
         <div class="card-title" style="margin-bottom:6px;">
           <span>🎵 音频播放器 (BGM / SFX)</span>
           <span id="audioTrackName" class="mono" style="color:var(--accent-hover); font-size:11px;">无 BGM</span>
@@ -5229,6 +5281,36 @@
           </div>
           <audio id="bgmPlayer" loop preload="auto"></audio>
           <audio id="sfxPlayer" preload="auto"></audio>
+        </div>
+      </div>
+
+      <div class="insp-panel hidden" id="cardInspector" data-insp-panel="logic">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>🧠 分支上下文与变量</span>
+          <span id="inspLineInfo" class="mono" style="font-size:11px; color:var(--muted);"></span>
+        </div>
+        <div style="margin-bottom:8px;">
+          <div style="font-size:11px; color:var(--muted); margin-bottom:3px;">当前激活分支条件：</div>
+          <div class="ctx-chain mono" id="ctxBranch">（顶层主干，无条件限制）</div>
+        </div>
+        <div>
+          <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">截至当前行的变量变化：</div>
+          <div style="max-height: 220px; overflow-y: auto;">
+            <table class="var-table">
+              <thead><tr><th>变量名</th><th>操作</th><th>值 / 表达式</th><th>次数</th></tr></thead>
+              <tbody id="varTableBody"><tr><td colspan="4" style="color:var(--muted)">暂无变量变更</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="insp-panel hidden" id="cardSaveStatusPanel" data-insp-panel="save">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>💾 当前存档联动</span>
+          <button class="btn" id="btnOpenSaveFromTab" type="button" style="padding:2px 8px; font-size:11px;">上传/管理</button>
+        </div>
+        <div id="inspSaveSummary" style="font-size:12px; color:var(--muted); line-height:1.55;">
+          尚未上传存档；上传 `.save` 后可在这里看到角色好感与当前事件真实分支命中情况。
         </div>
       </div>
     </div>
@@ -5574,6 +5656,7 @@
           <button class="btn" id="mrLikeBtn" title="收藏/取消收藏">♡ 收藏</button>
         </div>
         <div class="mr-title-sub" id="mrTrackSub"></div>
+        <div class="mr-title-unofficial" id="mrTrackUnofficial" style="display:none;"></div>
         <div class="mr-meta-row">
           <span id="mrTrackArtist">作曲/演出：-</span>
           <span class="mono" id="mrTrackFile">-</span>
@@ -5651,6 +5734,7 @@
         <button class="cat-chip active" data-cat="all">全部</button>
         <button class="cat-chip" data-cat="liked">♥ 我的收藏</button>
         <button class="cat-chip" data-cat="in_mr">🎼 音乐房收录</button>
+        <button class="cat-chip" data-cat="author_rec">⭐ 作者推荐</button>
         <button class="cat-chip" data-cat="vocal_char">🎤 角色与演唱</button>
         <button class="cat-chip" data-cat="scene_daily">🏙️ 场景与日常</button>
         <button class="cat-chip" data-cat="variation">🔁 变奏与倒放</button>
@@ -5993,7 +6077,7 @@
 <script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221c";
+  const DATA_REV = "20261221d";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -11281,6 +11365,51 @@
       return MCAT.tracks.find((t) => t.id === mrState.currentId) || null;
     }
 
+    const MR_AUTHOR_REC_FILES = new Set([
+      "aloelite.mp3",
+      "break.mp3",
+      "bubbly.mp3",
+      "faster.mp3",
+      "firstratetown.mp3",
+      "littlebunny.mp3",
+      "papercity.mp3",
+      "pox.mp3",
+      "witches.mp3",
+      "strawberry.mp3",
+      "happyhappysmile.mp3",
+      "smellsofsummer.mp3",
+      "ichiyarakka.mp3",
+    ]);
+
+    const MR_UNOFFICIAL_CHAR_NOTES = {
+      "blueair.mp3": "Yumi 为主（街头/冲突场景，兼多人日常）",
+      "breeze.mp3": "Molly（D&D 跑团主题曲 /《托姆的遗产》系列）",
+      "christmasyay.mp3": "群像 / 圣诞节主线（Maya・Ayane 等多人活动）",
+      "citylife.mp3": "Makoto・Maki（成人商店主题曲）",
+      "gentle.mp3": "群像温情曲（Rin・Chika・Chinami・Futaba 等告白/抒情场景）",
+      "rapid.mp3": "群像激战曲（Molly・Ayane・Tsuneyo・Wakana 等宿舍大战/乱斗）",
+      "recognize.mp3": "Ayane vs Uta（宿舍大战说唱对决专属曲）",
+      "sakuya4.mp3": "Ayane・Osako（跆拳道馆主题曲）",
+      "sweetvermouth.mp3": "宿舍全员通用（Maya・Rin・Molly・Makoto 等宿舍日常）",
+      "newhope.mp3": "Yasu 为主（新希望大教堂主题曲）",
+      "phantomthief.mp3": "Sensei 办公室全员（Wakana・Imani・Makoto・Futaba 等）",
+      "maidcafe.mp3": "Uta 为主（女仆咖啡厅主题曲，兼 Ami・Rin 等）",
+      "kashiwagi.mp3": "Tsuneyo 为主（东条拉面店，兼 Nao・Yuki）",
+      "calmbar.mp3": "Sana・Sara（酒吧主题曲）",
+      "mall.mp3": "Chika 为主（商场主题曲，兼 Chinami）",
+      "itsingsinitssleep.mp3": "核心主线悬疑曲（Nodoka・Futaba・Ami 等世界观异象事件）",
+      "hammockofpeace.mp3": "Maya（神社专属主题曲）",
+      "cafe.mp3": "Rin・Haruka・Molly（锦鲤咖啡馆主题曲）",
+      "tsukiokamanor.mp3": "Tsubasa・Touka・Tsukasa（月冈庄园主题曲）",
+      "gentletheme.mp3": "未在 0.61 正篇直接调用（Gentle Theme 备用版）",
+      "happytheme3.mp3": "Sekai・Tsuneyo（番外/万圣节特别曲）",
+    };
+
+    function getMrUnofficialNote(t) {
+      if (!t || !t.file) return "";
+      return MR_UNOFFICIAL_CHAR_NOTES[String(t.file).toLowerCase()] || "";
+    }
+
     function renderNowPlaying(t) {
       if (!t) return;
       document.getElementById("mrTrackTitle").textContent = t.name;
@@ -11288,6 +11417,17 @@
       if (t.tzh && t.tzh !== t.name) subs.push(t.tzh);
       if (t.ten && t.ten !== t.name && t.ten !== t.tzh) subs.push(t.ten);
       document.getElementById("mrTrackSub").textContent = subs.join("  ·  ");
+      const unoffEl = document.getElementById("mrTrackUnofficial");
+      if (unoffEl) {
+        const unoff = getMrUnofficialNote(t);
+        if (unoff) {
+          unoffEl.innerHTML = `<span class="mr-unofficial-tag">非官方备注</span>${escHtml(unoff)}`;
+          unoffEl.style.display = "block";
+        } else {
+          unoffEl.innerHTML = "";
+          unoffEl.style.display = "none";
+        }
+      }
       document.getElementById("mrTrackArtist").textContent = `作曲/来源：${t.artist}`;
       document.getElementById("mrTrackFile").textContent = t.file;
       document.getElementById("mrTrackUsed").textContent = `剧情登场 ${t.used} 次`;
@@ -11434,11 +11574,12 @@
       let list = MCAT.tracks.filter((t) => {
         if (mrState.cat === "liked" && !likedSet.has(t.id)) return false;
         if (mrState.cat === "in_mr" && !t.mr) return false;
+        if (mrState.cat === "author_rec" && !MR_AUTHOR_REC_FILES.has(String(t.file || "").toLowerCase())) return false;
         if (mrState.cat === "good_kid" && String(t.artist || "").toLowerCase() !== "good kid") return false;
         if (["vocal_char", "scene_daily", "variation", "asobeat"].includes(mrState.cat) && t.cat !== mrState.cat) return false;
         if (mrState.artist !== "all" && t.artist !== mrState.artist) return false;
         if (q) {
-          const hay = `${t.name} ${t.ten} ${t.tzh} ${t.artist} ${t.file}`.toLowerCase();
+          const hay = `${t.name} ${t.ten} ${t.tzh} ${getMrUnofficialNote(t)} ${t.artist} ${t.file}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -11463,10 +11604,12 @@
         const isPlaying = t.id === mrState.currentId;
         const liked = likedSet.has(t.id);
         const sub = t.tzh || t.ten || "";
+        const unoff = getMrUnofficialNote(t);
         return `<div class="mr-track${isPlaying ? " playing" : ""}" data-tid="${escHtml(t.id)}">` +
           `<div class="mr-track-top">` +
           `<div><div class="mr-track-name">${isPlaying ? "▶ " : ""}${escHtml(t.name)}</div>` +
           (sub && sub !== t.name ? `<div class="mr-track-sub">${escHtml(sub)}</div>` : "") +
+          (unoff ? `<div class="mr-track-unofficial"><span class="mr-unofficial-tag">非官方</span>${escHtml(unoff)}</div>` : "") +
           `</div>` +
           `<button class="like-btn${liked ? " liked" : ""}" data-like="${escHtml(t.id)}" title="收藏">${liked ? "♥" : "♡"}</button>` +
           `</div>` +
@@ -16582,7 +16725,13 @@
   if (btnRunRS) btnRunRS.addEventListener("click", () => runReaderFullSearch());
   if (btnClearRS) {
     btnClearRS.addEventListener("click", () => {
-      if (inpRS) { inpRS.value = ""; inpRS.focus(); }
+      if (inpRS) {
+        inpRS.value = "";
+        if (typeof syncClearableSearchInput === "function") syncClearableSearchInput(inpRS);
+        inpRS.focus();
+      }
+      const spEl = document.getElementById("inpSearchSpeaker");
+      if (spEl && typeof syncClearableSearchInput === "function") syncClearableSearchInput(spEl);
     });
   }
   if (inpRS) {
@@ -17508,8 +17657,67 @@
   initLocalMountPersistence();
   registerServiceWorker();
   populateBundles(0, null, null, false, { switchMobileToScript: false });
+  function syncClearableSearchInput(inp) {
+    if (!inp) return;
+    const wrap = inp.closest(".search-clear-wrap");
+    if (wrap) wrap.classList.toggle("has-value", Boolean(inp.value));
+  }
+
+  function enhanceClearableSearchInput(inp, extraWrapClass = "", wrapStyle = "") {
+    if (!inp || inp.dataset.clearEnhanced === "1") return;
+    inp.dataset.clearEnhanced = "1";
+    const wrap = document.createElement("span");
+    wrap.className = "search-clear-wrap" + (extraWrapClass ? " " + extraWrapClass : "");
+    if (wrapStyle) wrap.setAttribute("style", wrapStyle);
+    const parent = inp.parentNode;
+    if (!parent) return;
+    parent.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "search-clear-btn";
+    btn.tabIndex = -1;
+    btn.setAttribute("aria-label", "清空输入");
+    btn.title = "清空";
+    btn.textContent = "×";
+    wrap.appendChild(btn);
+
+    const sync = () => wrap.classList.toggle("has-value", Boolean(inp.value));
+    inp.addEventListener("input", sync);
+    inp.addEventListener("change", sync);
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!inp.value) return;
+      inp.value = "";
+      sync();
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.focus();
+    });
+    sync();
+  }
+
+  function initClearableSearchInputs() {
+    enhanceClearableSearchInput(document.getElementById("inpBookmarkSearch"), "bm-search-wrap");
+    const tr = document.getElementById("inpGmTrackerSearch");
+    if (tr) {
+      tr.style.flex = "";
+      tr.style.minWidth = "";
+      enhanceClearableSearchInput(tr, "", "flex:1; min-width:160px;");
+    }
+    enhanceClearableSearchInput(document.getElementById("mrSearch"), "mr-search-wrap");
+    enhanceClearableSearchInput(document.getElementById("inpGuessSearch"), "guess-search-wrap");
+    enhanceClearableSearchInput(document.getElementById("inpReaderSearch"), "", "flex:1; min-width:0;");
+    const sp = document.getElementById("inpSearchSpeaker");
+    if (sp) {
+      sp.style.maxWidth = "";
+      enhanceClearableSearchInput(sp, "", "flex:0 1 185px; max-width:185px;");
+    }
+  }
+
   initMusicRoom();
   initGuessMode();
+  initClearableSearchInputs();
   showResumeModalIfNeeded(savedProgress);
 })();
 </script>
