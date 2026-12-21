@@ -6134,7 +6134,7 @@
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221i";
+  const DATA_REV = "20261221j";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -9579,6 +9579,7 @@
         carryEnv: opts.carryVnEnv,
         envOverride: opts.vnEnv,
         carrySceneNode: opts.carrySceneNode || null,
+        preserveRollback: opts.preserveRollback !== false,
       });
       return;
     }
@@ -9598,6 +9599,10 @@
         showToast(`↪️ 已跳转至子标签：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
       }
     };
+
+    if (state.appMode === "game" && !opts.forceReader && opts.preserveRollback === undefined) {
+      pushVnRollbackSnapshot(captureVnRollbackSnapshot());
+    }
 
     if (loc[0] === state.bundleId && state.bundleData && Array.isArray(state.bundleData.events)) {
       const arrIdx = state.bundleData.events.findIndex((e) => e.idx === loc[1]);
@@ -12931,6 +12936,7 @@
     env: {},
     history: [],
     rollbackStack: [],
+    rollbackBusy: false,
     skipStack: new Set(),
     callStack: [],
     autoTimer: null,
@@ -13859,20 +13865,57 @@
     items.push({ label: "📖 切回阅读模式", act: "reader", cls: "" });
     showVnChoicePrompt(extraOpts.promptHint || "🎉 本事件已播放完毕", items, (picked) => {
       if (picked.act === "jump" && picked.jt) {
+        pushVnRollbackSnapshot(captureVnRollbackSnapshot());
         jumpToLabel(picked.jt.label, {
           carryVnEnv: true,
           vnEnv: Object.assign({}, vnState.env),
           recordHistory: false,
+          preserveRollback: true,
         });
       } else if (picked.act === "next") {
-        selectEvent(state.evIdx + 1, { switchMobileToScript: false });
-        startGameModeFromCurrent(false);
+        pushVnRollbackSnapshot(captureVnRollbackSnapshot());
+        selectEvent(state.evIdx + 1, { switchMobileToScript: false, recordHistory: false });
+        startGameModeFromCurrent(false, { preserveRollback: true });
       } else if (picked.act === "replay") {
-        startGameModeFromCurrent(false);
+        pushVnRollbackSnapshot(captureVnRollbackSnapshot());
+        startGameModeFromCurrent(false, { preserveRollback: true });
       } else {
         switchAppMode("reader");
       }
     });
+  }
+
+  function captureVnRollbackSnapshot() {
+    const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (!ev || !Array.isArray(ev.nodes) || vnState.ni < 0) return null;
+    const node = ev.nodes[vnState.ni];
+    if (!node || node.k !== "say") return null;
+    return {
+      bundleId: state.bundleId,
+      evIdx: state.evIdx,
+      evNum: ev.idx,
+      ni: vnState.ni,
+      env: Object.assign({}, vnState.env),
+      skipped: new Set(vnState.skipStack),
+      callStack: cloneCallStack(vnState.callStack),
+      carriedSceneNode: vnState.carriedSceneNode || null,
+      entryMinNodeIdx: vnState.entryMinNodeIdx || 0,
+      historyLen: vnState.history.length,
+    };
+  }
+
+  function pushVnRollbackSnapshot(snap) {
+    if (!snap || typeof snap.ni !== "number" || snap.ni < 0) return;
+    const stack = vnState.rollbackStack;
+    if (stack.length > 0) {
+      const top = stack[stack.length - 1];
+      if (top && top.bundleId === snap.bundleId && top.evIdx === snap.evIdx && top.ni === snap.ni) {
+        stack[stack.length - 1] = snap;
+        return;
+      }
+    }
+    stack.push(snap);
+    if (stack.length > 250) stack.shift();
   }
 
   function vnJumpToLabelInCurrentEvent(labelName) {
@@ -13882,14 +13925,7 @@
     stopVnAllPlayback();
     const overlay = document.getElementById("vnChoiceOverlay");
     if (overlay) overlay.classList.remove("show");
-    const snapshot = (vnState.ni >= 0 && ev.nodes[vnState.ni] && ev.nodes[vnState.ni].k === "say")
-      ? {
-          ni: vnState.ni,
-          env: Object.assign({}, vnState.env),
-          skipped: new Set(vnState.skipStack),
-          callStack: cloneCallStack(vnState.callStack),
-        }
-      : null;
+    const snapshot = captureVnRollbackSnapshot();
     clearSkipStackFrom(localTarget.idx);
     if (localTarget.kind === "menu") {
       vnState.ni = localTarget.idx - 1;
@@ -13917,8 +13953,10 @@
     vnState.env = (opts.carryEnv && opts.envOverride)
       ? Object.assign({}, opts.envOverride)
       : getEffectiveSaveStore();
-    vnState.history = [];
-    vnState.rollbackStack = [];
+    if (!opts.preserveRollback) {
+      vnState.history = [];
+      vnState.rollbackStack = [];
+    }
     vnState.skipStack = new Set();
     vnState.callStack = [];
     vnState.carriedSceneNode = null;
@@ -13939,7 +13977,7 @@
       vnState.entryMinNodeIdx = 0;
       vnState.ni = -1;
     }
-    vnStepForward();
+    vnStepForward({ suppressOriginSnapshot: true });
     autoSaveVnSlot();
     return true;
   }
@@ -14076,13 +14114,14 @@
     // Cross-event named menu jump (asmenu, satmorningmenu, ch4nightmenu, mondaymenu, etc.)
     const menuLoc = HUB_DATA && HUB_DATA.namedMenus ? HUB_DATA.namedMenus[resolved] : null;
     if (menuLoc && findBundleMeta(menuLoc[0])) {
+      if (!opts.skipRollbackCapture) pushVnRollbackSnapshot(captureVnRollbackSnapshot());
       const [bid, evNum, nodeIdx] = menuLoc;
       const carryEnv = Object.assign({}, env);
       const goMenu = () => {
         const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
         const arrIdx = evs.findIndex((e) => e.idx === evNum);
         if (arrIdx >= 0) selectEvent(arrIdx, { recordHistory: false });
-        startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene });
+        startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene, preserveRollback: true });
       };
       if (bid === state.bundleId && state.bundleData) goMenu();
       else selectBundle(bid, evNum, goMenu, { recordHistory: false });
@@ -14090,8 +14129,9 @@
     }
 
     if (CAT.label_index && CAT.label_index[resolved]) {
+      if (!opts.skipRollbackCapture) pushVnRollbackSnapshot(captureVnRollbackSnapshot());
       const carryEnv = Object.assign({}, env);
-      jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false });
+      jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false, preserveRollback: true });
       return true;
     }
     showToast(`⚠️ 未找到跳转目标：${resolved}`);
@@ -14483,8 +14523,8 @@
 
       // Record history if new
       const lastH = vnState.history[vnState.history.length - 1];
-      if (!lastH || lastH.ni !== ni) {
-        vnState.history.push({ ni, sp: sp.name, color: sp.color, zh, en });
+      if (!lastH || lastH.ni !== ni || lastH.evKey !== vnState.evKey) {
+        vnState.history.push({ evKey: vnState.evKey, ni, sp: sp.name, color: sp.color, zh, en });
         if (vnState.history.length > 250) vnState.history.shift();
       }
     }
@@ -14498,7 +14538,7 @@
     const ev = state.bundleData && state.bundleData.events[state.evIdx];
     if (!ev || !ev.nodes || !ev.nodes.length) return;
     if (ev.xr) {
-      jumpToLabel(ev.rl);
+      jumpToLabel(ev.rl, { preserveRollback: true });
       return;
     }
     const overlay = document.getElementById("vnChoiceOverlay");
@@ -14506,16 +14546,9 @@
 
     const isSkipping = Boolean(stepOpts.isSkipping || vnState.skipTimer || vnState.ctrlSkipping);
     const nodes = ev.nodes;
-    const originSnapshot = stepOpts.rollbackSnapshot || (
-      vnState.ni >= 0 && nodes[vnState.ni] && nodes[vnState.ni].k === "say"
-        ? {
-            ni: vnState.ni,
-            env: Object.assign({}, vnState.env),
-            skipped: new Set(vnState.skipStack),
-            callStack: cloneCallStack(vnState.callStack),
-          }
-        : null
-    );
+    const originSnapshot = stepOpts.suppressOriginSnapshot
+      ? null
+      : (stepOpts.rollbackSnapshot || captureVnRollbackSnapshot());
     let i = vnState.ni + 1;
     let jumpHops = 0;
     const MAX_JUMP_HOPS = 64;
@@ -14578,13 +14611,14 @@
         const menuLoc = HUB_DATA && HUB_DATA.namedMenus ? HUB_DATA.namedMenus[resolved] : null;
         if (menuLoc && findBundleMeta(menuLoc[0])) {
           stopVnAllPlayback();
+          if (originSnapshot) pushVnRollbackSnapshot(originSnapshot);
           const carryEnv = Object.assign({}, vnState.env);
           const [bid, evNum, nodeIdx] = menuLoc;
           const goMenu = () => {
             const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
             const arrIdx = evs.findIndex((e) => e.idx === evNum);
             if (arrIdx >= 0) selectEvent(arrIdx, { recordHistory: false });
-            startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene });
+            startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene, preserveRollback: true });
           };
           if (bid === state.bundleId && state.bundleData) goMenu();
           else selectBundle(bid, evNum, goMenu, { recordHistory: false });
@@ -14598,9 +14632,10 @@
             return;
           }
           stopVnAllPlayback();
+          if (originSnapshot) pushVnRollbackSnapshot(originSnapshot);
           const carryEnv = Object.assign({}, vnState.env);
           showToast(`↪️ 剧情跳转至：${resolved}`);
-          jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false });
+          jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false, preserveRollback: true });
           return;
         }
         showVnEventEndPrompt(ev, {
@@ -14786,8 +14821,7 @@
       if (n.k === "say") {
         const seen = isVnNodeSeen(ev, i);
         if (originSnapshot) {
-          vnState.rollbackStack.push(originSnapshot);
-          if (vnState.rollbackStack.length > 150) vnState.rollbackStack.shift();
+          pushVnRollbackSnapshot(originSnapshot);
         }
         vnRenderNode(i, { instant: isSkipping });
         if (isSkipping && !vnState.gamePrefs.skipUnseen && !seen) {
@@ -14818,7 +14852,25 @@
     return -1;
   }
 
+  function findPrevPlayableEventInList(events, startIdx) {
+    if (!Array.isArray(events)) return null;
+    for (let idx = startIdx; idx >= 0; idx--) {
+      const e = events[idx];
+      if (!e || e.xr || !Array.isArray(e.nodes) || !e.nodes.length) continue;
+      const lastNi = findPrevReachableSayIdx(e, e.nodes.length);
+      if (lastNi >= 0) return { arrIdx: idx, lastNi };
+    }
+    return null;
+  }
+
+  function formatVnEventShortTitle(ev) {
+    if (!ev) return "";
+    const disp = ev.zh && ev.zh !== ev.en ? ev.zh : (ev.en || ev.rl || "");
+    return `[${String(ev.idx).padStart(3, "0")}] ${disp}`;
+  }
+
   function vnRollback() {
+    if (vnState.rollbackBusy) return;
     hideLoreTooltip();
     stopVnAutoTimer();
     stopVnTypewriter(false);
@@ -14826,14 +14878,97 @@
     if (overlay && overlay.classList.contains("show")) {
       overlay.classList.remove("show");
     }
-    const prev = vnState.rollbackStack.pop();
-    if (prev && prev.ni >= 0) {
-      vnState.env = prev.env;
-      vnState.skipStack = prev.skipped;
-      vnState.callStack = cloneCallStack(prev.callStack || []);
-      vnRenderNode(prev.ni, { instant: true });
-      return;
+
+    const applyRollbackSnapshot = (snap, crossedEvent) => {
+      const targetEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      if (!targetEv || !Array.isArray(targetEv.nodes) || snap.ni < 0 || snap.ni >= targetEv.nodes.length) return false;
+      vnState.evKey = `${state.bundleId}:${state.evIdx}`;
+      vnState.env = snap.env;
+      vnState.skipStack = snap.skipped;
+      vnState.callStack = cloneCallStack(snap.callStack || []);
+      vnState.carriedSceneNode = snap.carriedSceneNode || null;
+      vnState.entryMinNodeIdx = snap.entryMinNodeIdx || 0;
+      vnState.lastRenderedSceneNode = null;
+      if (typeof snap.historyLen === "number" && snap.historyLen >= 0 && vnState.history.length > snap.historyLen) {
+        vnState.history.length = snap.historyLen;
+      }
+      vnRenderNode(snap.ni, { instant: true });
+      if (crossedEvent) {
+        showToast(`⏮ 已回退至上一事件：${formatVnEventShortTitle(targetEv)}`);
+      }
+      return true;
+    };
+
+    const enterEventAtLastSay = (arrIdx, lastNi) => {
+      selectEvent(arrIdx, { switchMobileToScript: false, recordHistory: false });
+      const targetEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      if (!targetEv) return;
+      vnState.evKey = `${state.bundleId}:${state.evIdx}`;
+      vnState.env = getEffectiveSaveStore();
+      replaySafeEnvUpTo(targetEv, lastNi, vnState.env);
+      vnState.skipStack = new Set();
+      seedSkipStackForEntry(targetEv, lastNi);
+      vnState.callStack = [];
+      vnState.carriedSceneNode = null;
+      vnState.entryMinNodeIdx = 0;
+      vnState.lastRenderedSceneNode = null;
+      vnRenderNode(lastNi, { instant: true });
+      showToast(`⏮ 已回退至上一事件：${formatVnEventShortTitle(targetEv)}`);
+    };
+
+    // Tier 1: Exact rollback snapshot stack (supports in-event, cross-event, cross-bundle)
+    while (vnState.rollbackStack.length > 0) {
+      const prev = vnState.rollbackStack.pop();
+      if (!prev || typeof prev.ni !== "number" || prev.ni < 0) continue;
+
+      const sameBundle = !prev.bundleId || prev.bundleId === state.bundleId;
+      const sameEvent = sameBundle && (prev.evIdx === undefined || prev.evIdx === state.evIdx);
+      if (sameEvent) {
+        if (applyRollbackSnapshot(prev, false)) return;
+        continue;
+      }
+      if (sameBundle && state.bundleData && Array.isArray(state.bundleData.events)) {
+        const evs = state.bundleData.events;
+        let arrIdx = -1;
+        if (typeof prev.evIdx === "number" && prev.evIdx >= 0 && prev.evIdx < evs.length && (prev.evNum == null || evs[prev.evIdx].idx === prev.evNum)) {
+          arrIdx = prev.evIdx;
+        } else if (prev.evNum != null) {
+          arrIdx = evs.findIndex((e) => e.idx === prev.evNum);
+        }
+        if (arrIdx >= 0) {
+          selectEvent(arrIdx, { switchMobileToScript: false, recordHistory: false });
+          if (applyRollbackSnapshot(prev, true)) return;
+        }
+        continue;
+      }
+      if (prev.bundleId && prev.bundleId !== state.bundleId && findBundleMeta(prev.bundleId)) {
+        vnState.rollbackBusy = true;
+        selectBundle(prev.bundleId, prev.evNum, (data) => {
+          vnState.rollbackBusy = false;
+          if (state.appMode !== "game" || !data || !Array.isArray(data.events)) return;
+          let arrIdx = state.evIdx;
+          if (prev.evNum != null) {
+            const f = data.events.findIndex((e) => e.idx === prev.evNum);
+            if (f >= 0) arrIdx = f;
+          } else if (typeof prev.evIdx === "number" && prev.evIdx >= 0 && prev.evIdx < data.events.length) {
+            arrIdx = prev.evIdx;
+          }
+          if (arrIdx !== state.evIdx) {
+            selectEvent(arrIdx, { switchMobileToScript: false, recordHistory: false });
+          }
+          applyRollbackSnapshot(prev, true);
+        }, {
+          switchMobileToScript: false,
+          recordHistory: false,
+          onSettled: (ok) => {
+            if (!ok) vnState.rollbackBusy = false;
+          },
+        });
+        return;
+      }
     }
+
+    // Tier 2: In-event fallback when rollback stack is empty
     const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
     const fallbackNi = findPrevReachableSayIdx(ev, vnState.ni);
     if (fallbackNi >= 0) {
@@ -14845,7 +14980,41 @@
       vnRenderNode(fallbackNi, { instant: true });
       return;
     }
-    showToast("已经回到本事件开头");
+
+    // Tier 3: Cross-event fallback to previous playable event's last reachable say node
+    if (state.bundleData && Array.isArray(state.bundleData.events) && state.evIdx > 0) {
+      const hit = findPrevPlayableEventInList(state.bundleData.events, state.evIdx - 1);
+      if (hit) {
+        enterEventAtLastSay(hit.arrIdx, hit.lastNi);
+        return;
+      }
+    }
+
+    // Cross-chapter fallback inside 01_Main_Story (e.g. Ch2 Ev1 -> Ch1 last event)
+    const curMeta = findBundleMeta(state.bundleId);
+    if (curMeta && curMeta.sec && curMeta.sec.id === "01_Main_Story" && Array.isArray(curMeta.sec.bundles)) {
+      const bPos = curMeta.sec.bundles.findIndex((b) => b.id === state.bundleId);
+      if (bPos > 0) {
+        const prevBundle = curMeta.sec.bundles[bPos - 1];
+        vnState.rollbackBusy = true;
+        selectBundle(prevBundle.id, null, (data) => {
+          vnState.rollbackBusy = false;
+          if (state.appMode !== "game" || !data || !Array.isArray(data.events)) return;
+          const hit = findPrevPlayableEventInList(data.events, data.events.length - 1);
+          if (hit) enterEventAtLastSay(hit.arrIdx, hit.lastNi);
+          else showToast("已到达当前章节/路线第一个事件开头");
+        }, {
+          switchMobileToScript: false,
+          recordHistory: false,
+          onSettled: (ok) => {
+            if (!ok) vnState.rollbackBusy = false;
+          },
+        });
+        return;
+      }
+    }
+
+    showToast("已到达当前章节/路线第一个事件开头");
   }
 
   function findNearestSayNodeIdx(ev, targetIdx) {
@@ -14896,7 +15065,7 @@
     }
   }
 
-  function startGameModeFromCurrent(keepPosition = false) {
+  function startGameModeFromCurrent(keepPosition = false, opts = {}) {
     stopVnAllPlayback();
     loadVnPrefs();
     loadVnGamePrefs();
@@ -14923,8 +15092,10 @@
     vnState.evKey = evKey;
     vnState.ni = -1;
     vnState.env = getEffectiveSaveStore();
-    vnState.history = [];
-    vnState.rollbackStack = [];
+    if (!opts.preserveRollback) {
+      vnState.history = [];
+      vnState.rollbackStack = [];
+    }
     vnState.skipStack = new Set();
     vnState.callStack = [];
     vnState.carriedSceneNode = null;
@@ -14938,7 +15109,7 @@
       if (isNewEvEntry) autoSaveVnSlot();
       return;
     }
-    vnStepForward();
+    vnStepForward({ suppressOriginSnapshot: true });
     if (isNewEvEntry) autoSaveVnSlot();
   }
 
@@ -15765,13 +15936,14 @@
       showToast("未找到该事件所属分册");
       return;
     }
+    pushVnRollbackSnapshot(captureVnRollbackSnapshot());
     const afterLoad = () => {
       const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
       const safeIdx = Math.max(0, Math.min(evs.length - 1, Number(ei) || 0));
-      selectEvent(safeIdx);
+      selectEvent(safeIdx, { switchMobileToScript: false, recordHistory: false });
       vnState.evKey = "";
       state.activeNodeIdx = 0;
-      startGameModeFromCurrent(false);
+      startGameModeFromCurrent(false, { preserveRollback: true });
     };
     if (bid === state.bundleId && state.bundleData) {
       afterLoad();
@@ -15782,8 +15954,8 @@
       selectBundle(bid, targetEvNum, () => {
         vnState.evKey = "";
         state.activeNodeIdx = 0;
-        startGameModeFromCurrent(false);
-      });
+        startGameModeFromCurrent(false, { preserveRollback: true });
+      }, { switchMobileToScript: false, recordHistory: false });
     }
   }
 
