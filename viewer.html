@@ -3513,6 +3513,26 @@
     transition: 0.12s;
   }
   .mr-ev-chip:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .mr-ev-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+  .mr-ev-src {
+    display: inline-flex;
+    align-self: flex-start;
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: rgba(91, 141, 239, 0.14);
+    border: 1px solid rgba(91, 141, 239, 0.34);
+    color: var(--accent-text);
+    white-space: nowrap;
+  }
 
   .music-right {
     flex: 1;
@@ -6097,7 +6117,7 @@
 <script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221g";
+  const DATA_REV = "20261221h";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -11451,6 +11471,38 @@
       return MR_UNOFFICIAL_CHAR_NOTES[String(t.file).toLowerCase()] || "";
     }
 
+    function formatMrAppearanceSource(bid) {
+      const meta = (typeof findBundleMeta === "function") ? findBundleMeta(bid) : null;
+      const sid = meta && meta.s ? String(meta.s.id || "") : "";
+      const bTitle = meta && meta.b ? String(meta.b.title || "") : "";
+      if (sid === "01_Main_Story" || String(bid || "").startsWith("01_Main_Story__")) {
+        const mc = /第([一二三四五六七八九十\d]+)章/.exec(bTitle);
+        if (mc) return `主线·第${mc[1]}章`;
+        const mn = /Chapter[_\s]*(\d+)/i.exec(String(bid || ""));
+        if (mn) return `主线·第${mn[1]}章`;
+        return "主线剧情";
+      }
+      if (sid === "02_Secret_Happy_Events" || String(bid || "").startsWith("02_Secret_Happy_Events__")) {
+        return "隐藏 / Happy";
+      }
+      if (sid === "03_Character_Routes" || String(bid || "").startsWith("03_Character_Routes__")) {
+        if (bTitle) return bTitle.replace(/\s*\([^)]*\)\s*/g, "").trim();
+        const mc = /__\d+_([A-Za-z]+)$/.exec(String(bid || ""));
+        return mc ? `${mc[1]} 个人线` : "角色个人线";
+      }
+      if (sid === "04_Daily_Hubs_and_Generics" || String(bid || "").startsWith("04_Daily_Hubs_and_Generics__")) {
+        return "日常 / 通用";
+      }
+      if (sid === "05_Minigames_and_Side_Modes" || String(bid || "").startsWith("05_Minigames_and_Side_Modes__")) {
+        return "小游戏 / 支线";
+      }
+      if (sid === "06_Bonus_Subscribestar_and_Extras" || String(bid || "").startsWith("06_Bonus_Subscribestar_and_Extras__")) {
+        const cleaned = bTitle.replace(/\s*\([^)]*\)\s*/g, "").trim();
+        return cleaned || "赞助者 / 番外";
+      }
+      return bTitle || (meta && meta.s && meta.s.title) || String(bid || "");
+    }
+
     function renderNowPlaying(t) {
       if (!t) return;
       document.getElementById("mrTrackTitle").textContent = t.name;
@@ -11493,12 +11545,16 @@
 
       const appBox = document.getElementById("mrAppearances");
       if (t.evs && t.evs.length) {
-        appBox.innerHTML = t.evs.map((ev) =>
-          `<div class="mr-ev-chip" data-bid="${escHtml(ev[0])}" data-eidx="${ev[1]}">` +
-          `<span>${escHtml(ev[3])}</span>` +
-          `<span class="mono" style="color:var(--accent-hover); font-size:11px;">${escHtml(ev[2])} →</span>` +
-          `</div>`
-        ).join("");
+        appBox.innerHTML = t.evs.map((ev) => {
+          const srcTag = formatMrAppearanceSource(ev[0]);
+          return `<div class="mr-ev-chip" data-bid="${escHtml(ev[0])}" data-eidx="${ev[1]}">` +
+            `<div class="mr-ev-info">` +
+            (srcTag ? `<span class="mr-ev-src">${escHtml(srcTag)}</span>` : "") +
+            `<span>${escHtml(ev[3])}</span>` +
+            `</div>` +
+            `<span class="mono" style="color:var(--accent-hover); font-size:11px; flex-shrink:0; white-space:nowrap;">${escHtml(ev[2])} →</span>` +
+            `</div>`;
+        }).join("");
         appBox.querySelectorAll(".mr-ev-chip").forEach((el) => {
           el.addEventListener("click", () => {
             const bid = el.dataset.bid;
