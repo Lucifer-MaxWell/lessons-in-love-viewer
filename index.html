@@ -3612,17 +3612,6 @@
     line-height: 1.45;
     margin-top: 3px;
   }
-  .mr-unofficial-tag {
-    display: inline-block;
-    font-size: 10px;
-    padding: 0 5px;
-    margin-right: 5px;
-    border-radius: 4px;
-    background: rgba(229, 192, 123, 0.14);
-    border: 1px solid rgba(229, 192, 123, 0.36);
-    color: #f3d59b;
-    vertical-align: 1px;
-  }
   .mr-track-foot {
     display: flex;
     justify-content: space-between;
@@ -5770,8 +5759,8 @@
         <button class="cat-chip" data-cat="liked">♥ 我的收藏</button>
         <button class="cat-chip" data-cat="in_mr">🎼 音乐房收录</button>
         <button class="cat-chip" data-cat="author_rec">⭐ 作者推荐</button>
-        <button class="cat-chip" data-cat="vocal_char">🎤 角色与演唱</button>
-        <button class="cat-chip" data-cat="scene_daily">🏙️ 场景与日常</button>
+        <button class="cat-chip" data-cat="char_theme">👤 角色曲</button>
+        <button class="cat-chip" data-cat="vocal_song">🎤 演唱</button>
         <button class="cat-chip" data-cat="variation">🔁 变奏与倒放</button>
         <button class="cat-chip" data-cat="asobeat">🎹 ASOBEAT 钢琴</button>
         <button class="cat-chip" data-cat="good_kid">🎸 Good Kid</button>
@@ -6108,7 +6097,7 @@
 <script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221e";
+  const DATA_REV = "20261221f";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -11412,6 +11401,26 @@
       "ichiyarakka.mp3",
     ]);
 
+    const MR_CHAR_THEME_FILES = new Set([
+      "amiamiami.mp3", "highspeedprinter.mp3", "marshmallow.mp3", "icantseeher.mp3",
+      "morningmoon.mp3", "molly.mp3", "breeze.mp3", "brighterdays.mp3",
+      "remember.mp3", "yumiska.mp3", "blueair.mp3", "stopwind.mp3",
+      "newhope.mp3", "io.mp3", "noriko.mp3", "glasswalker.mp3",
+      "sidecharacter.mp3", "calmbar.mp3", "mall.mp3", "sakuya4.mp3",
+      "citylife.mp3", "cafe.mp3", "hammockofpeace.mp3", "shrinemaiden.mp3",
+      "encounter.mp3", "kashiwagi.mp3", "maidcafe.mp3", "tsukiokamanor.mp3",
+      "unmatchingeyes.mp3", "sensei.mp3", "darkbedroomwaltz.mp3", "happytheme3.mp3",
+    ]);
+
+    const MR_VOCAL_SONG_FILES = new Set([
+      "shiningstarvocals.mp3", "tokimekilabyrinth.mp3", "ihaveto.mp3", "yasusings.mp3",
+      "utasings.mp3", "amisings.mp3", "smellsofsummer.mp3", "stpartynight.mp3",
+      "aloelite.mp3", "break.mp3", "bubbly.mp3", "faster.mp3",
+      "firstratetown.mp3", "pox.mp3", "witches.mp3", "allthatsleftarestars.mp3",
+      "gradient.mp3", "hallelujah.mp3", "isingforyou.mp3", "happyhappysmile.mp3",
+      "lessons.mp3",
+    ]);
+
     const MR_UNOFFICIAL_CHAR_NOTES = {
       "blueair.mp3": "Yumi 为主（街头/冲突场景，兼多人日常）",
       "breeze.mp3": "Molly（D&D 跑团主题曲 /《托姆的遗产》系列）",
@@ -11432,6 +11441,7 @@
       "hammockofpeace.mp3": "Maya（神社专属主题曲）",
       "cafe.mp3": "Rin・Haruka・Molly（锦鲤咖啡馆主题曲）",
       "tsukiokamanor.mp3": "Tsubasa・Touka・Tsukasa（月冈庄园主题曲）",
+      "sensei.mp3": "Sensei 主题曲",
       "gentletheme.mp3": "未在 0.61 正篇直接调用（Gentle Theme 备用版）",
       "happytheme3.mp3": "Sekai・Tsuneyo（番外/万圣节特别曲）",
     };
@@ -11452,10 +11462,10 @@
       if (unoffEl) {
         const unoff = getMrUnofficialNote(t);
         if (unoff) {
-          unoffEl.innerHTML = `<span class="mr-unofficial-tag">非官方备注</span>${escHtml(unoff)}`;
+          unoffEl.textContent = unoff;
           unoffEl.style.display = "block";
         } else {
-          unoffEl.innerHTML = "";
+          unoffEl.textContent = "";
           unoffEl.style.display = "none";
         }
       }
@@ -11606,8 +11616,10 @@
         if (mrState.cat === "liked" && !likedSet.has(t.id)) return false;
         if (mrState.cat === "in_mr" && !t.mr) return false;
         if (mrState.cat === "author_rec" && !MR_AUTHOR_REC_FILES.has(String(t.file || "").toLowerCase())) return false;
+        if (mrState.cat === "char_theme" && !MR_CHAR_THEME_FILES.has(String(t.file || "").toLowerCase())) return false;
+        if (mrState.cat === "vocal_song" && !MR_VOCAL_SONG_FILES.has(String(t.file || "").toLowerCase())) return false;
         if (mrState.cat === "good_kid" && String(t.artist || "").toLowerCase() !== "good kid") return false;
-        if (["vocal_char", "scene_daily", "variation", "asobeat"].includes(mrState.cat) && t.cat !== mrState.cat) return false;
+        if (["variation", "asobeat"].includes(mrState.cat) && t.cat !== mrState.cat) return false;
         if (mrState.artist !== "all" && t.artist !== mrState.artist) return false;
         if (q) {
           const hay = `${t.name} ${t.ten} ${t.tzh} ${getMrUnofficialNote(t)} ${t.artist} ${t.file}`.toLowerCase();
@@ -11640,7 +11652,7 @@
           `<div class="mr-track-top">` +
           `<div><div class="mr-track-name">${isPlaying ? "▶ " : ""}${escHtml(t.name)}</div>` +
           (sub && sub !== t.name ? `<div class="mr-track-sub">${escHtml(sub)}</div>` : "") +
-          (unoff ? `<div class="mr-track-unofficial"><span class="mr-unofficial-tag">非官方</span>${escHtml(unoff)}</div>` : "") +
+          (unoff ? `<div class="mr-track-unofficial">${escHtml(unoff)}</div>` : "") +
           `</div>` +
           `<button class="like-btn${liked ? " liked" : ""}" data-like="${escHtml(t.id)}" title="收藏">${liked ? "♥" : "♡"}</button>` +
           `</div>` +
