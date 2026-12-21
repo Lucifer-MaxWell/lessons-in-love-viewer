@@ -1008,21 +1008,302 @@
   .vn-stage-frame.vn-shake-hpunch { animation: vnHpunch 0.34s ease-out; }
   .vn-stage-frame.vn-shake-vpunch { animation: vnVpunch 0.34s ease-out; }
 
+  /* Mode Switch & Menu Smooth Animations */
+  @keyframes appModeEnter {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .mode-entering {
+    animation: appModeEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes vnPaneFadeIn {
+    0% { opacity: 0; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Authentic Phone UI Overlay (game/Phone.rpy) */
+  .vn-phone-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 8, 15, 0.56);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    padding: 12px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  .vn-phone-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .vn-phone-device {
+    width: min(360px, 100%);
+    height: min(600px, 100%);
+    max-height: calc(100% - 8px);
+    border-radius: 26px;
+    border: 4px solid #1e293b;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #0f172a;
+    color: #f1f5f9;
+    transform: translateY(28px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vn-phone-overlay.open .vn-phone-device {
+    transform: translateY(0) scale(1);
+  }
+  .vn-phone-device.theme-light {
+    background: #f8fafc;
+    color: #0f172a;
+    border-color: #334155;
+  }
+  .vn-phone-notch {
+    height: 16px;
+    background: #0b1120;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .vn-phone-notch::after {
+    content: "";
+    width: 66px;
+    height: 5px;
+    border-radius: 99px;
+    background: #334155;
+  }
+  .vn-phone-header {
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(15, 23, 42, 0.94);
+    flex-shrink: 0;
+  }
+  .vn-phone-device.theme-light .vn-phone-header {
+    background: #e2e8f0;
+    border-bottom-color: #cbd5e1;
+  }
+  .vn-phone-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .vn-phone-badge {
+    font-size: 10.5px;
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: rgba(236, 72, 153, 0.24);
+    color: #fbcfe8;
+    font-weight: 600;
+  }
+  .vn-phone-device.theme-light .vn-phone-badge {
+    background: #db2777;
+    color: #fff;
+  }
+  .vn-phone-body {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .vn-phone-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(30, 41, 59, 0.72);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, transform 0.1s;
+    width: 100%;
+  }
+  .vn-phone-device.theme-light .vn-phone-contact-row {
+    background: #ffffff;
+    border-color: #e2e8f0;
+  }
+  .vn-phone-contact-row:hover {
+    border-color: #ec4899;
+    background: rgba(51, 65, 85, 0.85);
+    transform: translateY(-1px);
+  }
+  .vn-phone-device.theme-light .vn-phone-contact-row:hover {
+    background: #fdf2f8;
+    border-color: #ec4899;
+  }
+  .vn-phone-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid #ec4899;
+    background: #1e293b;
+  }
+  .vn-phone-avatar-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 16px;
+    color: #fff;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+  }
+  .vn-phone-detail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 12px 10px;
+    text-align: center;
+  }
+  .vn-phone-detail-ring {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .vn-phone-detail-ring img,
+  .vn-phone-detail-ring .vn-phone-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: none;
+    font-size: 38px;
+  }
+  .vn-phone-detail-name {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .vn-phone-detail-stats {
+    display: flex;
+    gap: 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+  .vn-phone-stat-pill {
+    padding: 3px 10px;
+    border-radius: 99px;
+    background: rgba(148, 163, 184, 0.16);
+  }
+  .vn-phone-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+  .vn-phone-act-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(244, 114, 182, 0.45);
+    background: linear-gradient(135deg, rgba(204, 0, 102, 0.3), rgba(236, 72, 153, 0.18));
+    color: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.14s, transform 0.1s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .vn-phone-device.theme-light .vn-phone-act-btn {
+    background: linear-gradient(135deg, #fce7f3, #fdf2f8);
+    color: #9d174d;
+    border-color: #f472b6;
+  }
+  .vn-phone-act-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+  .vn-phone-act-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: rgba(100, 116, 139, 0.18);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: #94a3b8;
+  }
+  .vn-phone-act-sub {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .vn-phone-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(11, 17, 32, 0.96);
+    flex-shrink: 0;
+  }
+  .vn-phone-device.theme-light .vn-phone-bar {
+    background: #e2e8f0;
+    border-top-color: #cbd5e1;
+  }
+  .vn-phone-bar-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    padding: 10px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .vn-phone-bar-btn:hover { background: rgba(244, 114, 182, 0.14); }
+  .vn-phone-bar-btn + .vn-phone-bar-btn { border-left: 1px solid rgba(148, 163, 184, 0.2); }
+
   /* Unified Ren'Py Game Menu Overlay (Left Sidebar + Right Panel) */
   .vn-gm-overlay {
     position: absolute;
     inset: 0;
     z-index: 65;
-    display: none;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
     background: rgba(6, 10, 18, 0.86);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--text);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
   }
   .vn-gm-overlay.open {
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
   .vn-gm-shell {
     display: flex;
@@ -1031,6 +1312,11 @@
     min-width: 0;
     min-height: 0;
     background: linear-gradient(135deg, rgba(16, 22, 36, 0.96) 0%, rgba(11, 15, 25, 0.98) 65%, rgba(28, 12, 26, 0.94) 100%);
+    transform: scale(0.975) translateY(8px);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .vn-gm-overlay.open .vn-gm-shell {
+    transform: none;
   }
   .vn-gm-sidebar {
     width: 210px;
@@ -1154,6 +1440,7 @@
   }
   .vn-gm-pane.active {
     display: flex;
+    animation: vnPaneFadeIn 0.18s ease-out both;
   }
   .vn-gm-pane-hdr {
     display: flex;
@@ -1551,16 +1838,39 @@
     min-height: 0;
     overflow-y: auto;
     padding: 0.35cqw 0.4cqw 2.4cqw;
-    color: #404040;
+    color: #111827;
     font-size: calc(1.52cqw * var(--vn-tb-font));
     line-height: 1.38;
     cursor: pointer;
   }
+  .vn-dialogue-window:not(.theme-dark) .vn-say-body,
+  .vn-dialogue-window:not(.theme-dark) .vn-say-body .rt-b {
+    color: #111827;
+  }
+  .vn-dialogue-window:not(.theme-dark) .vn-say-en {
+    color: #1f2937;
+    opacity: 0.92;
+  }
   .vn-dialogue-window.theme-dark .vn-say-body { color: #eef2f7; }
+  .vn-dialogue-window.theme-dark .vn-say-body .rt-b { color: #ffffff; }
+  .vn-dialogue-window.theme-dark .vn-say-en { color: #cbd5e1; opacity: 0.88; }
+  /* User-selectable text color override */
+  .vn-dialogue-window[data-text-color="black"] .vn-say-body,
+  .vn-dialogue-window[data-text-color="black"] .vn-say-body .rt-b { color: #111827 !important; text-shadow: none !important; }
+  .vn-dialogue-window[data-text-color="black"] .vn-say-en { color: #1f2937 !important; }
+  .vn-dialogue-window[data-text-color="white"] .vn-say-body,
+  .vn-dialogue-window[data-text-color="white"] .vn-say-body .rt-b { color: #f8fafc !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important; }
+  .vn-dialogue-window[data-text-color="white"] .vn-say-en { color: #e2e8f0 !important; }
+  .vn-dialogue-window[data-text-color="cream"] .vn-say-body,
+  .vn-dialogue-window[data-text-color="cream"] .vn-say-body .rt-b { color: #fef3c7 !important; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important; }
+  .vn-dialogue-window[data-text-color="cream"] .vn-say-en { color: #fde68a !important; }
+  .vn-dialogue-window[data-text-color="slate"] .vn-say-body,
+  .vn-dialogue-window[data-text-color="slate"] .vn-say-body .rt-b { color: #334155 !important; text-shadow: none !important; }
+  .vn-dialogue-window[data-text-color="slate"] .vn-say-en { color: #475569 !important; }
   .vn-say-en {
     margin-top: 0.35cqw;
     font-size: 0.86em;
-    opacity: 0.82;
+    opacity: 0.88;
   }
 
   /* Direct Drag Strip & 5-Edge Resize Handles */
@@ -4887,6 +5197,25 @@
       </div>
     </div>
 
+    <!-- Authentic Phone Contacts Overlay (game/Phone.rpy) -->
+    <div class="vn-phone-overlay" id="vnPhoneOverlay" role="dialog" aria-modal="true" aria-label="手机联系人">
+      <div class="vn-phone-device" id="vnPhoneDevice">
+        <div class="vn-phone-notch"></div>
+        <div class="vn-phone-header">
+          <div class="vn-phone-title">
+            <span id="vnPhoneTitle">📞 联系人</span>
+            <span class="vn-phone-badge" id="vnPhoneTimeBadge">晚上</span>
+          </div>
+          <span class="mono" style="font-size:11px; opacity:0.75;" id="vnPhoneCount"></span>
+        </div>
+        <div class="vn-phone-body" id="vnPhoneBody"></div>
+        <div class="vn-phone-bar">
+          <button class="vn-phone-bar-btn" id="btnVnPhoneBack" type="button">← 返回</button>
+          <button class="vn-phone-bar-btn" id="btnVnPhoneClose" type="button">✕ 放下手机</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Unified Ren'Py Game Menu Overlay (Left Sidebar + Switchable Content Panes) -->
     <div class="vn-gm-overlay" id="vnGameMenuOverlay" role="dialog" aria-modal="true" aria-label="游戏菜单">
       <div class="vn-gm-shell">
@@ -5062,7 +5391,6 @@
                   <span style="color:var(--muted);">显示形态</span>
                   <select class="ctl-select" id="selVnBoxMode" style="max-width:210px;">
                     <option value="bottom" selected>原版贴底还原</option>
-                    <option value="below">画面外独立底栏</option>
                     <option value="floating">自由小窗口</option>
                   </select>
                 </div>
@@ -5073,14 +5401,24 @@
                 </div>
                 <div class="vn-prefs-row">
                   <span style="color:var(--muted);">背景透明</span>
-                  <input type="range" id="rngVnOpacity" min="20" max="100" step="2" value="96" />
-                  <span class="mono" id="lblVnOpacity" style="min-width:42px; text-align:right;">96%</span>
+                  <input type="range" id="rngVnOpacity" min="20" max="100" step="2" value="80" />
+                  <span class="mono" id="lblVnOpacity" style="min-width:42px; text-align:right;">80%</span>
                 </div>
                 <div class="vn-prefs-row">
                   <span style="color:var(--muted);">配色主题</span>
                   <select class="ctl-select" id="selVnTheme" style="max-width:210px;">
-                    <option value="classic" selected>原版白底粉边</option>
-                    <option value="dark">夜间柔和渐变毛玻璃</option>
+                    <option value="classic">原版白底粉边</option>
+                    <option value="dark" selected>夜间柔和渐变毛玻璃</option>
+                  </select>
+                </div>
+                <div class="vn-prefs-row">
+                  <span style="color:var(--muted);">文字颜色</span>
+                  <select class="ctl-select" id="selVnTextColor" style="max-width:210px;">
+                    <option value="auto" selected>随主题自动</option>
+                    <option value="black">纯黑字体</option>
+                    <option value="white">纯白字体</option>
+                    <option value="cream">暖米白字体</option>
+                    <option value="slate">深灰字体</option>
                   </select>
                 </div>
                 <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:6px;">
@@ -5523,17 +5861,19 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261220g"></script>
-<script src="./viewer_data/music_catalog.js?v=20261220g"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261220g"></script>
-<script src="./viewer_data/game_defaults.js?v=20261220g"></script>
-<script src="./viewer_data/cipher_annotations.js?v=20261220g"></script>
-<script src="./viewer_data/hint_mod_data.js?v=20261220g"></script>
-<script src="./viewer_data/scene_transitions.js?v=20261220g"></script>
-<script src="./renpy_save_engine.js?v=20261220g"></script>
+<script src="./viewer_data/catalog.js?v=20261221a"></script>
+<script src="./viewer_data/music_catalog.js?v=20261221a"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261221a"></script>
+<script src="./viewer_data/game_defaults.js?v=20261221a"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261221a"></script>
+<script src="./viewer_data/hint_mod_data.js?v=20261221a"></script>
+<script src="./viewer_data/scene_transitions.js?v=20261221a"></script>
+<script src="./viewer_data/hub_dispatchers.js?v=20261221a"></script>
+<script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261220g";
+  const DATA_REV = "20261221a";
+  const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
   const CAT = window.__LIL_CATALOG__;
@@ -6983,6 +7323,14 @@
     const guessWs = document.getElementById("guessWorkspace");
     if (guessWs) guessWs.classList.toggle("hidden", mode !== "guess");
     document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
+    const activeWs = mode === "reader" ? document.getElementById("readerWorkspace")
+      : (mode === "game" ? gameWs : (mode === "guess" ? guessWs : document.getElementById("musicWorkspace")));
+    if (activeWs) {
+      activeWs.classList.remove("mode-entering");
+      void activeWs.offsetWidth;
+      activeWs.classList.add("mode-entering");
+      setTimeout(() => activeWs.classList.remove("mode-entering"), 260);
+    }
     updateLayoutVisibility();
 
     if (mode !== "game" && typeof vnState !== "undefined" && vnState.wantFullscreen && typeof toggleVnFullscreen === "function") {
@@ -8788,6 +9136,12 @@
       if (nd && nd.k === "sublabel" && nd.lb === labelName) {
         return { kind: "sublabel", idx: i };
       }
+      if (nd && nd.k === "menu_open" && nd.c) {
+        const mm = /^menu\s+([A-Za-z0-9_]+)\s*:/.exec(String(nd.c).trim());
+        if (mm && mm[1] === labelName) {
+          return { kind: "menu", idx: i };
+        }
+      }
     }
     if (ev.rl === labelName) {
       return { kind: "root", idx: 0 };
@@ -8903,9 +9257,13 @@
 
     const onTargetEventReady = (ev) => {
       if (state.appMode === "game" && !opts.forceReader) {
-        startGameModeAtLabel(labelName, { carryEnv: opts.carryVnEnv, envOverride: opts.vnEnv });
-        return;
-      }
+      startGameModeAtLabel(labelName, {
+        carryEnv: opts.carryVnEnv,
+        envOverride: opts.vnEnv,
+        carrySceneNode: opts.carrySceneNode || null,
+      });
+      return;
+    }
       const inTarget = findLabelInEvent(ev, labelName);
       if (inTarget && inTarget.kind === "sublabel") {
         scrollToLabelInCurrentEvent(labelName, { smooth: false, recordHistory: false, silentToast: true });
@@ -9505,7 +9863,7 @@
     return { isImmediateStop: false, stopIdx: -1, fadeMs: 0 };
   }
 
-  function resolveMediaStateAt(evIdx, nodeIdx) {
+  function resolveMediaStateAt(evIdx, nodeIdx, opts = {}) {
     if (!state.bundleData || !state.bundleData.events || !state.bundleData.events[evIdx]) return null;
     const ev = state.bundleData.events[evIdx];
     if (!ev || !ev.nodes) return null;
@@ -9527,7 +9885,17 @@
     let sfxState = null; // { active: true, idx, src, file } | { active: false, stopIdx, fadeMs }
     let lastSeenSfx = null;
 
-    const effectiveIndices = getEffectiveExecutionIndices(ev, limit);
+    let effectiveIndices;
+    if (opts && opts.skipSet) {
+      const minI = Math.max(0, opts.minIdx || 0);
+      effectiveIndices = [];
+      for (let i = minI; i <= Math.min(limit, ev.nodes.length - 1); i++) {
+        if (opts.skipSet.has(i)) continue;
+        effectiveIndices.push(i);
+      }
+    } else {
+      effectiveIndices = getEffectiveExecutionIndices(ev, limit);
+    }
     for (const i of effectiveIndices) {
       const n = ev.nodes[i];
       if (n.k === "scene") {
@@ -9550,6 +9918,9 @@
           }
         }
       }
+    }
+    if (!sceneNode && opts && opts.fallbackSceneNode) {
+      sceneNode = opts.fallbackSceneNode;
     }
 
     if (bgmState === null) {
@@ -9658,8 +10029,8 @@
     }
   });
 
-  function applyMediaUpTo(nodeIdx, triggerMode = "scroll") {
-    const res = resolveMediaStateAt(state.evIdx, nodeIdx);
+  function applyMediaUpTo(nodeIdx, triggerMode = "scroll", resolveOpts = null) {
+    const res = resolveMediaStateAt(state.evIdx, nodeIdx, resolveOpts || {});
     if (!res) return;
     const { sceneNode, showNode, bgmState, sfxState, lastSeenSfx, limit } = res;
     const ev = state.bundleData.events[state.evIdx];
@@ -10573,6 +10944,8 @@
         closeReaderSearchModal();
       } else if (cmm && cmm.classList.contains("open")) {
         closeCacheManageModal();
+      } else if (typeof vnPhoneState !== "undefined" && vnPhoneState.open) {
+        closeVnPhoneOverlay(true);
       } else if (typeof isVnGameMenuOpen === "function" && isVnGameMenuOpen()) {
         closeVnGameMenu();
       } else if (svm && svm.classList.contains("open")) {
@@ -11218,7 +11591,7 @@
   // ==================== Save Upload Engine & Reader Integration ====================
   const SAVE_STORAGE_KEY = "lil_loaded_save_v1";
   const PERS_STORAGE_KEY = "lil_loaded_persistent_v1";
-  const VN_PREFS_STORAGE_KEY = "lil_vn_prefs_v1";
+  const VN_PREFS_STORAGE_KEY = "lil_vn_prefs_v2";
   state.loadedSave = null;
   state.loadedPersistent = null;
   state.saveHighlight = true;
@@ -11226,7 +11599,21 @@
   state.currentEvEval = null;
 
   function getEffectiveSaveStore() {
-    const base = Object.assign({}, (GAME_DEFAULTS && GAME_DEFAULTS.vars) || {});
+    const base = Object.assign(
+      {},
+      (HUB_DATA && HUB_DATA.defaultVars) || {},
+      (GAME_DEFAULTS && GAME_DEFAULTS.vars) || {}
+    );
+    if (HUB_DATA && Array.isArray(HUB_DATA.phoneContacts)) {
+      for (const c of HUB_DATA.phoneContacts) {
+        if (c.love && /^[A-Za-z_][A-Za-z0-9_]*$/.test(c.love) && !Object.prototype.hasOwnProperty.call(base, c.love)) {
+          base[c.love] = 0;
+        }
+        if (c.lust && /^[A-Za-z_][A-Za-z0-9_]*$/.test(c.lust) && !Object.prototype.hasOwnProperty.call(base, c.lust)) {
+          base[c.lust] = 0;
+        }
+      }
+    }
     if (state.loadedSave && state.loadedSave.storeVars) {
       Object.assign(base, state.loadedSave.storeVars);
     }
@@ -11575,6 +11962,9 @@
     seenSaveTimer: null,
     lastSceneKey: "",
     lastShowKey: "",
+    carriedSceneNode: null,
+    entryMinNodeIdx: 0,
+    lastRenderedSceneNode: null,
     transTimers: [],
     gmActiveTab: "hints",
     gmHintFilterGirl: "__ALL__",
@@ -11598,12 +11988,13 @@
       muteAll: false,
     },
     prefs: {
-      boxMode: "bottom", // "bottom" | "below" | "floating"
+      boxMode: "bottom", // "bottom" | "floating"
       widthPct: 100,
       heightScale: 100,
       fontPct: 100,
-      opacityPct: 96,
-      theme: "classic", // "classic" | "dark"
+      opacityPct: 80,
+      theme: "dark", // "classic" | "dark"
+      textColor: "auto", // "auto" | "black" | "white" | "cream" | "slate"
       floatX: null,
       floatY: null,
       customW: null,
@@ -11619,12 +12010,14 @@
     try {
       const raw = JSON.parse(localStorage.getItem(VN_PREFS_STORAGE_KEY) || "null");
       if (raw && typeof raw === "object") {
-        if (["bottom", "below", "floating"].includes(raw.boxMode)) vnState.prefs.boxMode = raw.boxMode;
+        if (["bottom", "floating"].includes(raw.boxMode)) vnState.prefs.boxMode = raw.boxMode;
+        else if (raw.boxMode === "below") vnState.prefs.boxMode = "bottom";
         if (typeof raw.widthPct === "number") vnState.prefs.widthPct = Math.max(45, Math.min(100, raw.widthPct));
         if (typeof raw.heightScale === "number") vnState.prefs.heightScale = Math.max(75, Math.min(135, raw.heightScale));
         if (typeof raw.fontPct === "number") vnState.prefs.fontPct = Math.max(75, Math.min(145, raw.fontPct));
         if (typeof raw.opacityPct === "number") vnState.prefs.opacityPct = Math.max(20, Math.min(100, raw.opacityPct));
         if (raw.theme === "classic" || raw.theme === "dark") vnState.prefs.theme = raw.theme;
+        if (["auto", "black", "white", "cream", "slate"].includes(raw.textColor)) vnState.prefs.textColor = raw.textColor;
         if (typeof raw.floatX === "number") vnState.prefs.floatX = raw.floatX;
         if (typeof raw.floatY === "number") vnState.prefs.floatY = raw.floatY;
         if (typeof raw.customW === "number" && raw.customW >= 260) vnState.prefs.customW = raw.customW;
@@ -11738,6 +12131,7 @@
     box.classList.remove("mode-bottom", "mode-below", "mode-floating", "theme-dark");
     box.classList.add("mode-" + effectiveMode);
     if (p.theme === "dark") box.classList.add("theme-dark");
+    box.dataset.textColor = p.textColor || "auto";
     ws.classList.toggle("vn-layout-below", effectiveMode === "below");
 
     if (effectiveMode === "below") {
@@ -11806,10 +12200,12 @@
     const rngF = document.getElementById("rngVnFont");
     const rngO = document.getElementById("rngVnOpacity");
     const selT = document.getElementById("selVnTheme");
+    const selTC = document.getElementById("selVnTextColor");
     if (selMode) selMode.value = p.boxMode;
     if (rngF) { rngF.value = p.fontPct; document.getElementById("lblVnFont").textContent = p.fontPct + "%"; }
     if (rngO) { rngO.value = p.opacityPct; document.getElementById("lblVnOpacity").textContent = p.opacityPct + "%"; }
     if (selT) selT.value = p.theme;
+    if (selTC) selTC.value = p.textColor || "auto";
 
     if (state.appMode === "game" && typeof applyVnSpeakerNameStyle === "function") {
       const ev = state.bundleData && state.bundleData.events[state.evIdx];
@@ -12508,7 +12904,13 @@
         }
       : null;
     clearSkipStackFrom(localTarget.idx);
-    vnState.ni = localTarget.kind === "sublabel" ? localTarget.idx : -1;
+    if (localTarget.kind === "menu") {
+      vnState.ni = localTarget.idx - 1;
+    } else if (localTarget.kind === "sublabel") {
+      vnState.ni = localTarget.idx;
+    } else {
+      vnState.ni = -1;
+    }
     vnStepForward({ rollbackSnapshot: snapshot });
     return true;
   }
@@ -12532,13 +12934,438 @@
     vnState.rollbackStack = [];
     vnState.skipStack = new Set();
     vnState.callStack = [];
+    vnState.carriedSceneNode = null;
+    vnState.entryMinNodeIdx = 0;
+    vnState.lastRenderedSceneNode = null;
 
     const target = findLabelInEvent(ev, labelName);
-    vnState.ni = (target && target.kind === "sublabel") ? target.idx : -1;
+    if (target && (target.kind === "menu" || target.kind === "sublabel")) {
+      vnState.carriedSceneNode = opts.carrySceneNode || null;
+      vnState.entryMinNodeIdx = target.idx;
+      vnState.ni = target.kind === "menu" ? (target.idx - 1) : target.idx;
+    } else if (typeof opts.targetNodeIdx === "number" && opts.targetNodeIdx >= 0) {
+      vnState.carriedSceneNode = opts.carrySceneNode || null;
+      vnState.entryMinNodeIdx = opts.targetNodeIdx;
+      vnState.ni = opts.targetNodeIdx - 1;
+    } else {
+      vnState.carriedSceneNode = opts.carrySceneNode || null;
+      vnState.entryMinNodeIdx = 0;
+      vnState.ni = -1;
+    }
     vnStepForward();
     autoSaveVnSlot();
     return true;
   }
+
+  // ==================== Ren'Py Var Interpolation, Hub Dispatcher & Phone UI ====================
+  function interpolateRenpyVars(text, env) {
+    if (!text || !String(text).includes("[")) return text;
+    const store = env || {};
+    return String(text).replace(/\[([A-Za-z_][A-Za-z0-9_]*)\]/g, (match, name) => {
+      if (Object.prototype.hasOwnProperty.call(store, name)) {
+        const val = store[name];
+        if (val === null || val === undefined) return "";
+        if (typeof val === "boolean") return val ? "True" : "False";
+        return String(val);
+      }
+      if (/_(love|lust)$/.test(name) || /(point|miss)$/.test(name)) {
+        return "0";
+      }
+      return match;
+    });
+  }
+
+  function applySimpleDispatcherSet(stmt, env, persVars, seenSet) {
+    if (!stmt) return;
+    if (SAVE_ENGINE && typeof SAVE_ENGINE.applyVarMutation === "function") {
+      const m = /^([A-Za-z_][A-Za-z0-9_]*)\s*(\+=|-=|=)\s*(.+)$/.exec(stmt.trim());
+      if (m) {
+        SAVE_ENGINE.applyVarMutation({ vr: m[1], op: m[2], ex: m[3] }, env, persVars, seenSet);
+      }
+    }
+  }
+
+  function evalDispatcherTree(nodes, env, persVars, seenSet) {
+    let i = 0;
+    while (i < nodes.length) {
+      const nd = nodes[i];
+      if (nd.t === "jp") return nd.tg;
+      if (nd.t === "set") {
+        applySimpleDispatcherSet(nd.s, env, persVars, seenSet);
+        i++;
+        continue;
+      }
+      if (nd.t === "if") {
+        // Consume full if / elif / else chain
+        let matched = false;
+        let j = i;
+        while (j < nodes.length) {
+          const br = nodes[j];
+          if (br.t === "if" && j > i) break;
+          if (br.t !== "if" && br.t !== "elif" && br.t !== "else") break;
+          if (!matched) {
+            let condOk = true;
+            if (br.t !== "else") {
+              const r = SAVE_ENGINE ? SAVE_ENGINE.evalRenpyCondition(br.cd, env, persVars, seenSet) : { ok: false, result: false };
+              condOk = Boolean(r.ok && r.result);
+            }
+            if (condOk) {
+              matched = true;
+              const hit = evalDispatcherTree(br.b || [], env, persVars, seenSet);
+              if (hit) return hit;
+            }
+          }
+          j++;
+        }
+        i = j;
+        continue;
+      }
+      i++;
+    }
+    return null;
+  }
+
+  function resolveHubDispatcher(labelName, env, persVars, seenSet) {
+    const disps = (HUB_DATA && HUB_DATA.dispatchers) || {};
+    let cur = String(labelName || "").trim();
+    const seen = new Set();
+    for (let step = 0; step < 16; step++) {
+      if (!cur || !disps[cur] || seen.has(cur)) break;
+      seen.add(cur);
+      const next = evalDispatcherTree(disps[cur], env, persVars, seenSet);
+      if (!next) break;
+      cur = next;
+    }
+    return cur;
+  }
+
+  const PHONE_LABEL_TIMES = {
+    phone_morning: "morning",
+    callmorning: "morning",
+    phone_afternoon: "afternoon",
+    callafternoon: "afternoon",
+    phone_night: "night",
+    callnight: "night",
+  };
+  const END_OF_DAY_LABELS = new Set(["endofweekday", "endofsat", "endofweekdaych4", "endofsatch4"]);
+
+  function inferPhoneReturnMenu(ev, env) {
+    if (ev && ev.rl) {
+      if (ev.rl === "saturdaymorning") return "satmorningmenu";
+      if (ev.rl === "saturdayafternoon") return "satafternoonmenu";
+      if (ev.rl === "saturdaynight") return "satnightmenu";
+      if (ev.rl === "morningch4") return "ch4morningmenu";
+      if (ev.rl === "noonch4") return "ch4noonmenu";
+      if (ev.rl === "nightch4") return "ch4nightmenu";
+    }
+    return (env && env.chap4active) ? "ch4nightmenu" : ((env && Number(env.day) >= 6) ? "satnightmenu" : "asmenu");
+  }
+
+  function jumpToNamedMenuOrLabel(targetLabel, opts = {}) {
+    if (!targetLabel) return false;
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels) ? new Set(state.loadedPersistent.seenLabels) : null;
+    const env = opts.vnEnv || vnState.env;
+
+    if (PHONE_LABEL_TIMES[targetLabel]) {
+      const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      openVnPhoneOverlay(PHONE_LABEL_TIMES[targetLabel], inferPhoneReturnMenu(curEv, env));
+      return true;
+    }
+
+    const resolved = resolveHubDispatcher(targetLabel, env, persVars, seenSet);
+    if (PHONE_LABEL_TIMES[resolved]) {
+      const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+      openVnPhoneOverlay(PHONE_LABEL_TIMES[resolved], inferPhoneReturnMenu(curEv, env));
+      return true;
+    }
+
+    const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    if (curEv && findLabelInEvent(curEv, resolved)) {
+      return vnJumpToLabelInCurrentEvent(resolved);
+    }
+
+    const carryScene = opts.carrySceneNode !== undefined ? opts.carrySceneNode : (vnState.lastRenderedSceneNode || null);
+    // Cross-event named menu jump (asmenu, satmorningmenu, ch4nightmenu, mondaymenu, etc.)
+    const menuLoc = HUB_DATA && HUB_DATA.namedMenus ? HUB_DATA.namedMenus[resolved] : null;
+    if (menuLoc && findBundleMeta(menuLoc[0])) {
+      const [bid, evNum, nodeIdx] = menuLoc;
+      const carryEnv = Object.assign({}, env);
+      const goMenu = () => {
+        const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
+        const arrIdx = evs.findIndex((e) => e.idx === evNum);
+        if (arrIdx >= 0) selectEvent(arrIdx, { recordHistory: false });
+        startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene });
+      };
+      if (bid === state.bundleId && state.bundleData) goMenu();
+      else selectBundle(bid, evNum, goMenu, { recordHistory: false });
+      return true;
+    }
+
+    if (CAT.label_index && CAT.label_index[resolved]) {
+      const carryEnv = Object.assign({}, env);
+      jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false });
+      return true;
+    }
+    showToast(`⚠️ 未找到跳转目标：${resolved}`);
+    return false;
+  }
+
+  // Phone UI Overlay Controller (1:1 game/Phone.rpy)
+  const vnPhoneState = {
+    open: false,
+    timeOfDay: "night",
+    returnMenu: "asmenu",
+    selectedContact: null,
+  };
+
+  function makePhoneAvatarEl(contact, isLarge) {
+    const fallback = document.createElement("div");
+    fallback.className = "vn-phone-avatar-fallback";
+    fallback.style.background = contact.color || "#64748b";
+    fallback.textContent = (contact.first || contact.tag || "?").replace(/\{[^}]*\}/g, "").slice(0, 1).toUpperCase();
+    if (!contact.img) return fallback;
+
+    const img = document.createElement("img");
+    img.className = isLarge ? "" : "vn-phone-avatar";
+    img.style.borderColor = contact.color || "#ec4899";
+    img.alt = contact.first || contact.tag;
+    const cand = pickVisualCandidates({ src: contact.img }, 0);
+    if (!cand || !cand.primary) return fallback;
+    resolveMediaUrlAsync(cand.primary).then((u) => {
+      img.src = u;
+    }).catch(() => {
+      if (cand.fallback) {
+        resolveMediaUrlAsync(cand.fallback).then((u) => { img.src = u; }).catch(() => {
+          img.replaceWith(fallback);
+        });
+      } else {
+        img.replaceWith(fallback);
+      }
+    });
+    img.onerror = () => {
+      if (cand.fallback && !img.dataset.triedFallback) {
+        img.dataset.triedFallback = "1";
+        resolveMediaUrlAsync(cand.fallback).then((u) => { img.src = u; }).catch(() => img.replaceWith(fallback));
+      } else {
+        img.replaceWith(fallback);
+      }
+    };
+    return img;
+  }
+
+  function renderVnPhoneOverlay() {
+    const ov = document.getElementById("vnPhoneOverlay");
+    const dev = document.getElementById("vnPhoneDevice");
+    const titleEl = document.getElementById("vnPhoneTitle");
+    const badgeEl = document.getElementById("vnPhoneTimeBadge");
+    const countEl = document.getElementById("vnPhoneCount");
+    const bodyEl = document.getElementById("vnPhoneBody");
+    const backBtn = document.getElementById("btnVnPhoneBack");
+    if (!ov || !dev || !bodyEl) return;
+
+    const tod = vnPhoneState.timeOfDay || "night";
+    const todZh = tod === "morning" ? "上午" : (tod === "afternoon" ? "下午" : "晚上");
+    dev.classList.toggle("theme-light", tod !== "night");
+    if (badgeEl) badgeEl.textContent = todZh;
+
+    const env = Object.assign({}, getEffectiveSaveStore(), vnState.env, { timeofday: tod });
+    const persVars = (state.loadedPersistent && state.loadedPersistent.persistentVars) || {};
+    const seenSet = state.loadedPersistent && Array.isArray(state.loadedPersistent.seenLabels) ? new Set(state.loadedPersistent.seenLabels) : null;
+    const evalCond = (expr) => {
+      if (!expr) return false;
+      if (expr === "True") return true;
+      if (expr === "False") return false;
+      if (!SAVE_ENGINE) return false;
+      const r = SAVE_ENGINE.evalRenpyCondition(expr, env, persVars, seenSet);
+      return Boolean(r.ok && r.result);
+    };
+
+    const allContacts = (HUB_DATA && HUB_DATA.phoneContacts) || [];
+    const unlocked = allContacts.filter((c) => evalCond(c.have));
+    bodyEl.innerHTML = "";
+
+    if (vnPhoneState.selectedContact) {
+      const c = vnPhoneState.selectedContact;
+      if (titleEl) titleEl.textContent = "👤 联系人详情";
+      if (countEl) countEl.textContent = "";
+      if (backBtn) backBtn.style.visibility = "visible";
+
+      const wrap = document.createElement("div");
+      wrap.className = "vn-phone-detail";
+      const ring = document.createElement("div");
+      ring.className = "vn-phone-detail-ring";
+      ring.style.background = c.color || "#ec4899";
+      ring.appendChild(makePhoneAvatarEl(c, true));
+      wrap.appendChild(ring);
+
+      const cleanFirst = stripRenpyTagsForSearch(c.first || "");
+      const cleanLast = stripRenpyTagsForSearch(c.last || "");
+      const nm = document.createElement("div");
+      nm.className = "vn-phone-detail-name";
+      nm.textContent = `${cleanFirst}${cleanLast ? " " + cleanLast : ""}`;
+      wrap.appendChild(nm);
+
+      const statsRow = document.createElement("div");
+      statsRow.className = "vn-phone-detail-stats";
+      const loveVal = Number(env[c.love] ?? c.love) || 0;
+      const lovePill = document.createElement("span");
+      lovePill.className = "vn-phone-stat-pill";
+      lovePill.textContent = `💗 好感 ${loveVal}`;
+      statsRow.appendChild(lovePill);
+      if (c.lust) {
+        const lustVal = Number(env[c.lust] ?? 0) || 0;
+        const lustPill = document.createElement("span");
+        lustPill.className = "vn-phone-stat-pill";
+        lustPill.textContent = `🔥 欲望 ${lustVal}`;
+        statsRow.appendChild(lustPill);
+      }
+      wrap.appendChild(statsRow);
+
+      const acts = document.createElement("div");
+      acts.className = "vn-phone-actions";
+      if (c.tag === "happy_totl") {
+        const spBtn = document.createElement("button");
+        spBtn.type = "button";
+        spBtn.className = "vn-phone-act-btn";
+        spBtn.innerHTML = `<span>There is something buried underneath your feet</span>`;
+        spBtn.addEventListener("click", () => {
+          closeVnPhoneOverlay(false);
+          jumpToNamedMenuOrLabel("specialclassroom");
+        });
+        acts.appendChild(spBtn);
+      } else {
+        const callBtn = document.createElement("button");
+        callBtn.type = "button";
+        callBtn.className = "vn-phone-act-btn";
+        callBtn.innerHTML = `<span>📞 打电话</span><span class="vn-phone-act-sub">${todZh}拨通给 ${escHtml(cleanFirst)}</span>`;
+        callBtn.addEventListener("click", () => {
+          closeVnPhoneOverlay(false);
+          jumpToNamedMenuOrLabel(`call${c.tag}${tod}`);
+        });
+        acts.appendChild(callBtn);
+
+        const canInv = tod === "night" && evalCond(c.inv) && !env.senseisad;
+        const invBtn = document.createElement("button");
+        invBtn.type = "button";
+        invBtn.className = "vn-phone-act-btn";
+        invBtn.disabled = !canInv;
+        const invReason = tod !== "night"
+          ? "仅限晚上时段可邀请过来"
+          : (env.senseisad ? "当前剧情状态暂无法邀请" : (canInv ? "邀请她来家里过夜" : "尚未解锁邀请权限（需推进对应剧情）"));
+        invBtn.innerHTML = `<span>🏠 邀请过来</span><span class="vn-phone-act-sub">${escHtml(invReason)}</span>`;
+        invBtn.addEventListener("click", () => {
+          if (!canInv) return;
+          closeVnPhoneOverlay(false);
+          jumpToNamedMenuOrLabel(`${c.tag}invite`);
+        });
+        acts.appendChild(invBtn);
+      }
+      wrap.appendChild(acts);
+      bodyEl.appendChild(wrap);
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = "📞 联系人";
+    if (countEl) countEl.textContent = `${unlocked.length} 人`;
+    if (backBtn) backBtn.style.visibility = "hidden";
+
+    if (!unlocked.length) {
+      bodyEl.innerHTML = `<div style="text-align:center; padding:32px 12px; opacity:0.7; font-size:12.5px;">暂无已解锁的联系人号码</div>`;
+      return;
+    }
+    for (const c of unlocked) {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "vn-phone-contact-row";
+      row.appendChild(makePhoneAvatarEl(c, false));
+
+      const info = document.createElement("div");
+      info.style.cssText = "flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;";
+      const nameEl = document.createElement("div");
+      nameEl.style.cssText = "font-size:14px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;";
+      nameEl.textContent = stripRenpyTagsForSearch(c.first || c.tag);
+      nameEl.style.color = tod === "night" ? readableSpeakerColor(c.color, c.first) : (c.color || "#0f172a");
+      info.appendChild(nameEl);
+
+      const sub = document.createElement("div");
+      sub.style.cssText = "font-size:11px; opacity:0.72; display:flex; gap:8px;";
+      const lv = Number(env[c.love] ?? 0) || 0;
+      const canInvNow = tod === "night" && evalCond(c.inv) && !env.senseisad;
+      sub.textContent = `好感 ${lv}${c.lust ? ` · 欲望 ${Number(env[c.lust] ?? 0) || 0}` : ""}${canInvNow ? " · 可邀请" : ""}`;
+      info.appendChild(sub);
+      row.appendChild(info);
+
+      const arrow = document.createElement("span");
+      arrow.style.cssText = "opacity:0.5; font-size:16px;";
+      arrow.textContent = "›";
+      row.appendChild(arrow);
+
+      row.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (c.tag === "happy_trinity3") {
+          closeVnPhoneOverlay(false);
+          jumpToNamedMenuOrLabel("trinity3");
+          return;
+        }
+        vnPhoneState.selectedContact = c;
+        renderVnPhoneOverlay();
+      });
+      bodyEl.appendChild(row);
+    }
+  }
+
+  function openVnPhoneOverlay(timeOfDay = "night", returnMenu = "asmenu") {
+    stopVnAutoTimer();
+    const chOverlay = document.getElementById("vnChoiceOverlay");
+    if (chOverlay) chOverlay.classList.remove("show");
+    vnPhoneState.open = true;
+    vnPhoneState.timeOfDay = ["morning", "afternoon", "night"].includes(timeOfDay) ? timeOfDay : "night";
+    vnPhoneState.returnMenu = returnMenu || "asmenu";
+    vnPhoneState.selectedContact = null;
+    renderVnPhoneOverlay();
+    const ov = document.getElementById("vnPhoneOverlay");
+    if (ov) ov.classList.add("open");
+  }
+
+  function closeVnPhoneOverlay(returnToMenu = true) {
+    vnPhoneState.open = false;
+    vnPhoneState.selectedContact = null;
+    const ov = document.getElementById("vnPhoneOverlay");
+    if (ov) ov.classList.remove("open");
+    if (returnToMenu && vnPhoneState.returnMenu) {
+      jumpToNamedMenuOrLabel(vnPhoneState.returnMenu);
+    }
+  }
+
+  const vnPhoneOverlayEl = document.getElementById("vnPhoneOverlay");
+  if (vnPhoneOverlayEl) {
+    vnPhoneOverlayEl.addEventListener("click", (e) => { e.stopPropagation(); });
+    vnPhoneOverlayEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (vnPhoneState.selectedContact) {
+        vnPhoneState.selectedContact = null;
+        renderVnPhoneOverlay();
+      } else {
+        closeVnPhoneOverlay(true);
+      }
+    });
+  }
+  const btnVnPhoneBack = document.getElementById("btnVnPhoneBack");
+  if (btnVnPhoneBack) {
+    btnVnPhoneBack.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (vnPhoneState.selectedContact) {
+        vnPhoneState.selectedContact = null;
+        renderVnPhoneOverlay();
+      } else {
+        closeVnPhoneOverlay(true);
+      }
+    });
+  }
+  const btnVnPhoneClose = document.getElementById("btnVnPhoneClose");
+  if (btnVnPhoneClose) btnVnPhoneClose.addEventListener("click", (e) => { e.stopPropagation(); closeVnPhoneOverlay(true); });
 
   function showVnChoicePrompt(hintText, items, onPick) {
     stopVnAutoTimer();
@@ -12630,15 +13457,21 @@
     const progEl = document.getElementById("vnNodeProgress");
     if (progEl) progEl.textContent = `${ni + 1} / ${ev.nodes.length}`;
 
-    // Resolve media state up to ni cleanly & trigger authentic Ren'Py transition
-    const media = resolveMediaStateAt(state.evIdx, ni);
-    const transCode = lookupSceneTransition(ev, media.sceneNode) || lookupSceneTransition(ev, media.showNode) || null;
-    renderVnStageVisual(media.sceneNode, media.showNode, {
+    // Resolve media state up to ni strictly following Game Mode skipStack & carried dorm scene
+    const resolveOpts = {
+      skipSet: vnState.skipStack,
+      minIdx: vnState.entryMinNodeIdx || 0,
+      fallbackSceneNode: vnState.carriedSceneNode || null,
+    };
+    const media = resolveMediaStateAt(state.evIdx, ni, resolveOpts);
+    if (media && media.sceneNode) vnState.lastRenderedSceneNode = media.sceneNode;
+    const transCode = lookupSceneTransition(ev, media && media.sceneNode) || lookupSceneTransition(ev, media && media.showNode) || null;
+    renderVnStageVisual(media && media.sceneNode, media && media.showNode, {
       code: transCode,
       instant: Boolean(opts.instant),
     });
     // Drive audio using the shared reader audio handler
-    applyMediaUpTo(ni, "click");
+    applyMediaUpTo(ni, "click", resolveOpts);
     if (state.preloadMedia) scheduleUpcomingMediaPreload(ev, ni);
 
     const sb = document.getElementById("vnSayBody");
@@ -12646,13 +13479,15 @@
       markVnNodeSeen(ev, ni);
       const sp = getVnSpeakerStyle(n);
       applyVnSpeakerNameStyle(n);
-      const zh = n.zh || n.en;
+      const rawZh = n.zh || n.en;
+      const zh = interpolateRenpyVars(rawZh, vnState.env);
+      const en = interpolateRenpyVars(n.en || "", vnState.env);
       if (state.lang === "bi") {
-        sb.innerHTML = `<div>${formatRenpyText(zh)}</div>` + (n.zh && n.zh !== n.en ? `<div class="vn-say-en">${formatRenpyText(n.en)}</div>` : "");
+        sb.innerHTML = `<div>${formatRenpyText(zh)}</div>` + (rawZh && rawZh !== n.en ? `<div class="vn-say-en">${formatRenpyText(en)}</div>` : "");
       } else if (state.lang === "zh") {
         sb.innerHTML = `<div>${formatRenpyText(zh)}</div>`;
       } else {
-        sb.innerHTML = `<div>${formatRenpyText(n.en)}</div>`;
+        sb.innerHTML = `<div>${formatRenpyText(en)}</div>`;
       }
       sb.scrollTop = 0;
       if (!opts.instant && !vnState.skipTimer && !vnState.ctrlSkipping) {
@@ -12662,7 +13497,7 @@
       // Record history if new
       const lastH = vnState.history[vnState.history.length - 1];
       if (!lastH || lastH.ni !== ni) {
-        vnState.history.push({ ni, sp: sp.name, color: sp.color, zh, en: n.en });
+        vnState.history.push({ ni, sp: sp.name, color: sp.color, zh, en });
         if (vnState.history.length > 250) vnState.history.shift();
       }
     }
@@ -12717,6 +13552,13 @@
 
       if (n.k === "jump") {
         const tgt = String(n.tg || "").trim();
+        // 1. Intercept Phone / Call hub menus directly with authentic Phone UI
+        if (PHONE_LABEL_TIMES[tgt]) {
+          stopVnAllPlayback();
+          openVnPhoneOverlay(PHONE_LABEL_TIMES[tgt], inferPhoneReturnMenu(ev, vnState.env));
+          return;
+        }
+        // 2. Local sublabel / named menu inside current event
         const localTarget = findLabelInEvent(ev, tgt);
         if (localTarget) {
           jumpHops++;
@@ -12726,24 +13568,57 @@
             return;
           }
           clearSkipStackFrom(localTarget.idx);
-          i = localTarget.kind === "sublabel" ? (localTarget.idx + 1) : 0;
+          if (localTarget.kind === "menu") i = localTarget.idx;
+          else i = localTarget.kind === "sublabel" ? (localTarget.idx + 1) : 0;
           continue;
         }
-        const loc = CAT.label_index && tgt ? CAT.label_index[tgt] : null;
+        // 3. Resolve pure dispatcher labels (dorms, sanasbar, cafe, dojo, mall, shrine, *invite, etc.)
+        const resolved = resolveHubDispatcher(tgt, vnState.env, persVars, seenSet);
+        if (PHONE_LABEL_TIMES[resolved]) {
+          stopVnAllPlayback();
+          openVnPhoneOverlay(PHONE_LABEL_TIMES[resolved], inferPhoneReturnMenu(ev, vnState.env));
+          return;
+        }
+        const localResolved = resolved !== tgt ? findLabelInEvent(ev, resolved) : null;
+        if (localResolved) {
+          clearSkipStackFrom(localResolved.idx);
+          if (localResolved.kind === "menu") i = localResolved.idx;
+          else i = localResolved.kind === "sublabel" ? (localResolved.idx + 1) : 0;
+          continue;
+        }
+        const carryScene = vnState.lastRenderedSceneNode || null;
+        // 4. Cross-event named menu (asmenu, satmorningmenu, ch4nightmenu, mondaymenu, etc.)
+        const menuLoc = HUB_DATA && HUB_DATA.namedMenus ? HUB_DATA.namedMenus[resolved] : null;
+        if (menuLoc && findBundleMeta(menuLoc[0])) {
+          stopVnAllPlayback();
+          const carryEnv = Object.assign({}, vnState.env);
+          const [bid, evNum, nodeIdx] = menuLoc;
+          const goMenu = () => {
+            const evs = state.bundleData && state.bundleData.events ? state.bundleData.events : [];
+            const arrIdx = evs.findIndex((e) => e.idx === evNum);
+            if (arrIdx >= 0) selectEvent(arrIdx, { recordHistory: false });
+            startGameModeAtLabel(resolved, { carryEnv: true, envOverride: carryEnv, targetNodeIdx: nodeIdx, carrySceneNode: carryScene });
+          };
+          if (bid === state.bundleId && state.bundleData) goMenu();
+          else selectBundle(bid, evNum, goMenu, { recordHistory: false });
+          return;
+        }
+        // 5. Cross-event catalog label (dorms, locations, phone calls, invites, story events)
+        const loc = CAT.label_index && resolved ? CAT.label_index[resolved] : null;
         if (loc) {
-          if (isDailyHubBundle(loc[0]) && !isDailyHubBundle(state.bundleId)) {
-            showVnEventEndPrompt(ev, { jumpTarget: { label: tgt, bundleId: loc[0], evNum: loc[1] } });
+          if (END_OF_DAY_LABELS.has(resolved) && !isDailyHubBundle(state.bundleId)) {
+            showVnEventEndPrompt(ev, { jumpTarget: { label: resolved, bundleId: loc[0], evNum: loc[1] } });
             return;
           }
           stopVnAllPlayback();
           const carryEnv = Object.assign({}, vnState.env);
-          showToast(`↪️ 剧情跳转至：${tgt}`);
-          jumpToLabel(tgt, { carryVnEnv: true, vnEnv: carryEnv, recordHistory: false });
+          showToast(`↪️ 剧情跳转至：${resolved}`);
+          jumpToLabel(resolved, { carryVnEnv: true, vnEnv: carryEnv, carrySceneNode: carryScene, recordHistory: false });
           return;
         }
         showVnEventEndPrompt(ev, {
           promptHint: "↪️ 到达外链标签",
-          headline: `↪️ 脚本跳转至「${tgt || "未知标签"}」`,
+          headline: `↪️ 脚本跳转至「${resolved || tgt || "未知标签"}」`,
           subline: "该标签属于地图/系统分支，未单独收录在剧情事件包中",
         });
         return;
@@ -12856,14 +13731,36 @@
         const menuEnd = findBlockEnd(nodes, i);
         const allChoices = [];
         const visibleChoices = [];
+        let hasUnifiedPhoneEntry = false;
         let c = i + 1;
         while (c < menuEnd) {
           const ch = nodes[c];
           if (ch.k === "choice" && (ch.dp || 0) === baseDp + 1) {
             const chEnd = findBlockEnd(nodes, c);
-            const labelTxt = state.lang === "en" ? ch.en : (ch.zh || ch.en);
+            const rawEn = String(ch.en || "").trim();
+            const rawZh = String(ch.zh || "").trim();
+            const firstChild = (c + 1 < chEnd) ? nodes[c + 1] : null;
+            const firstJump = firstChild && firstChild.k === "jump" ? String(firstChild.tg || "").trim() : "";
+
+            // Remove standalone "Invite over" / "邀请...来" (merged inside Call someone / Phone UI)
+            const isStandaloneInvite = rawEn === "Invite over" || rawZh === "邀请...来" || firstJump === "inviteover";
+            // Merge paired "Check phone" + "Call someone" into a single Phone/Call button
+            const isPhonePair = Boolean(PHONE_LABEL_TIMES[firstJump]) && (rawEn === "Check phone" || rawEn === "Call someone");
+
+            const rawLabel = state.lang === "en" ? (ch.en || ch.zh) : (ch.zh || ch.en);
+            let labelTxt = interpolateRenpyVars(rawLabel, vnState.env);
             let unlocked = true;
-            if (ch.cd && SAVE_ENGINE) {
+            if (isStandaloneInvite) {
+              unlocked = false;
+            } else if (isPhonePair) {
+              if (hasUnifiedPhoneEntry) {
+                unlocked = false;
+              } else {
+                hasUnifiedPhoneEntry = true;
+                unlocked = true;
+                labelTxt = state.lang === "en" ? "Call someone" : "打电话给某人";
+              }
+            } else if (ch.cd && SAVE_ENGINE) {
               const r = SAVE_ENGINE.evalRenpyCondition(ch.cd, vnState.env, persVars, seenSet);
               if (r.ok && !r.result) unlocked = false;
             }
@@ -13043,6 +13940,9 @@
     vnState.rollbackStack = [];
     vnState.skipStack = new Set();
     vnState.callStack = [];
+    vnState.carriedSceneNode = null;
+    vnState.entryMinNodeIdx = 0;
+    vnState.lastRenderedSceneNode = null;
 
     if (targetSay >= 0 && state.activeNodeIdx > 0) {
       replaySafeEnvUpTo(ev, targetSay, vnState.env);
@@ -14429,6 +15329,14 @@
   });
   const btnCloseGm = document.getElementById("btnCloseVnGameMenu");
   if (btnCloseGm) btnCloseGm.addEventListener("click", closeVnGameMenu);
+  const vnGmOverlayEl = document.getElementById("vnGameMenuOverlay");
+  if (vnGmOverlayEl) {
+    vnGmOverlayEl.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeVnGameMenu();
+    });
+  }
   const btnGmQs = document.getElementById("btnGmQuickSave");
   if (btnGmQs) btnGmQs.addEventListener("click", () => quickSaveVnSlot());
   const btnGmQl = document.getElementById("btnGmQuickLoad");
@@ -14660,7 +15568,7 @@
   }
   if (vnStageFrameEl) {
     vnStageFrameEl.addEventListener("click", (e) => {
-      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle") || e.target.closest("#vnChoiceOverlay")) return;
+      if (e.target.closest("#vnQuickMenu") || e.target.closest("#vnDragHandle") || e.target.closest(".vn-resize-handle") || e.target.closest("#vnChoiceOverlay") || e.target.closest("#vnPhoneOverlay")) return;
       if (e.target.closest(".rt-lore") && !canHoverDevice()) return;
       if (vnState.uiHidden) { toggleVnHideUi(false); return; }
       const rbs = vnState.gamePrefs.rollbackSide;
@@ -15049,17 +15957,25 @@
       saveVnPrefs();
     });
   }
+  const selVnTextColor = document.getElementById("selVnTextColor");
+  if (selVnTextColor) {
+    selVnTextColor.addEventListener("change", () => {
+      vnState.prefs.textColor = selVnTextColor.value || "auto";
+      applyVnPrefsToDom();
+      saveVnPrefs();
+    });
+  }
   const btnResetVnPrefs = document.getElementById("btnResetVnPrefs");
   if (btnResetVnPrefs) {
     btnResetVnPrefs.addEventListener("click", () => {
       vnState.prefs = {
-        boxMode: "bottom", widthPct: 100, heightScale: 100, fontPct: 100, opacityPct: 96, theme: "classic",
+        boxMode: "bottom", widthPct: 100, heightScale: 100, fontPct: 100, opacityPct: 80, theme: "dark", textColor: "auto",
         floatX: null, floatY: null, customW: null, customH: null,
         floatXRatio: null, floatYRatio: null, customWRatio: null, customHRatio: null,
       };
       applyVnPrefsToDom();
       saveVnPrefs();
-      showToast("↺ 对话框已恢复原版布局与尺寸");
+      showToast("↺ 对话框已恢复默认样式（夜间毛玻璃 80%）");
     });
   }
 
@@ -15454,6 +16370,7 @@
   }
 
   function hasBlockingVnModalOpen() {
+    if (typeof vnPhoneState !== "undefined" && vnPhoneState.open) return true;
     return ["resumeModal", "readerSearchModal", "localMountModal", "saveUploadModal", "vnGameMenuOverlay", "cacheManageModal"]
       .some((id) => {
         const el = document.getElementById(id);
