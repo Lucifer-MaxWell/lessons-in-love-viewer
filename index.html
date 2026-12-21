@@ -124,14 +124,6 @@
     border-color: rgba(52, 211, 153, 0.48);
     color: #a7f3d0;
   }
-  .btn-classic-link {
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    color: var(--muted);
-  }
-  .btn-classic-link:hover { color: var(--text); }
   .brand {
     font-weight: 700;
     font-size: 15px;
@@ -1056,9 +1048,21 @@
       animation: none !important;
     }
   }
-  @keyframes vnPaneFadeIn {
-    0% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
+  @keyframes vnPaneEnterDown {
+    0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.992); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes vnPaneEnterUp {
+    0% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.992); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes vnGmTitlePop {
+    0% { opacity: 0; transform: translate3d(-6px, 0, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes vnSlotGridPop {
+    0% { opacity: 0; transform: translate3d(0, 8px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
 
   /* Authentic Phone UI Overlay (game/Phone.rpy) */
@@ -1412,7 +1416,7 @@
     font-weight: 600;
     text-align: left;
     cursor: pointer;
-    transition: background 0.14s, color 0.14s, border-color 0.14s;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.16s ease;
     white-space: nowrap;
   }
   .vn-gm-nav-btn:hover {
@@ -1480,7 +1484,26 @@
   }
   .vn-gm-pane.active {
     display: flex;
-    animation: vnPaneFadeIn 0.18s ease-out both;
+  }
+  .vn-gm-pane.vn-pane-enter-down {
+    animation: vnPaneEnterDown 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .vn-gm-pane.vn-pane-enter-up {
+    animation: vnPaneEnterUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .vn-gm-title.vn-gm-title-anim {
+    animation: vnGmTitlePop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .vn-slot-grid.vn-slot-anim {
+    animation: vnSlotGridPop 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vn-gm-pane.vn-pane-enter-down,
+    .vn-gm-pane.vn-pane-enter-up,
+    .vn-gm-title.vn-gm-title-anim,
+    .vn-slot-grid.vn-slot-anim {
+      animation: none !important;
+    }
   }
   .vn-gm-pane-hdr {
     display: flex;
@@ -4261,7 +4284,7 @@
     .mr-transport { gap: 5px; flex-wrap: nowrap; }
     .mr-transport .btn { padding: 6px 6px; font-size: 11.5px; white-space: nowrap; flex: 1; text-align: center; }
 
-    .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
+    .topbar-center, .reader-bottom-bar { display: none !important; }
     .vn-top-strip { padding: 0 8px; height: 36px; font-size: 11px; gap: 6px; }
     #vnSaveBadge { display: none !important; }
     .vn-top-lbl { display: none; }
@@ -4397,7 +4420,7 @@
   @media (max-height: 520px) and (orientation: landscape) {
     .topbar { height: 34px; padding: 0 8px; }
     .brand-full { font-size: 13px; }
-    .desktop-only-stage-size, .topbar-center, .btn-classic-link, .reader-bottom-bar { display: none !important; }
+    .desktop-only-stage-size, .topbar-center, .reader-bottom-bar { display: none !important; }
     .topbar-center, .mode-tabs { display: none; }
     .submenu-left { display: none; }
     .submenu-right { display: flex !important; width: 100%; justify-content: space-between; gap: 6px; }
@@ -4837,7 +4860,6 @@
       <button class="nav-hist-btn" id="btnNavForward" disabled title="暂无下一页历史">→</button>
     </div>
     <button class="btn" id="btnToggleMenuBar" title="收起或展开导航菜单栏" style="display:none;">⚙️</button>
-    <a class="btn btn-classic-link" href="./viewer_classic.html" title="切换回旧版高信息密度界面">🗂️ 经典版</a>
   </div>
 </header>
 
@@ -5335,7 +5357,7 @@
               <button class="btn" id="btnGmQuickSave" type="button" style="font-size:11.5px; padding:5px 6px;">快存</button>
               <button class="btn" id="btnGmQuickLoad" type="button" style="font-size:11.5px; padding:5px 6px;">快读</button>
             </div>
-            <button class="vn-gm-return-btn" id="btnCloseVnGameMenu" type="button">返回游戏</button>
+            <button class="vn-gm-return-btn" id="btnCloseVnGameMenu" type="button" title="返回游戏 (Esc 或右键)">返回游戏</button>
           </div>
         </aside>
 
@@ -5971,7 +5993,7 @@
 <script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221b";
+  const DATA_REV = "20261221c";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -14792,16 +14814,33 @@
     if (badge) badge.textContent = String(res.rows.length);
   }
 
+  const VN_GM_TAB_ORDER = ["history", "tracker", "progress", "hints", "save", "load", "settings", "prefs"];
+  let vnGmPaneAnimTimer = null;
+  let vnSlotAnimTimer = null;
+
   function openVnGameMenu(tab = "hints") {
     stopVnAutoTimer();
     const ov = document.getElementById("vnGameMenuOverlay");
     if (!ov) return;
+    const wasOpen = ov.classList.contains("open");
+    const prevTab = vnState.gmActiveTab;
     const targetTab = VN_GM_TITLES[tab] ? tab : "hints";
+    const prevIdx = VN_GM_TAB_ORDER.indexOf(prevTab);
+    const nextIdx = VN_GM_TAB_ORDER.indexOf(targetTab);
+    const movingUp = wasOpen && prevIdx >= 0 && nextIdx >= 0 && nextIdx < prevIdx;
+    const shouldAnimatePane = !wasOpen || prevTab !== targetTab;
     vnState.gmActiveTab = targetTab;
     ov.classList.add("open");
 
     const hdrTitle = document.getElementById("vnGmHeaderTitle");
-    if (hdrTitle) hdrTitle.textContent = VN_GM_TITLES[targetTab];
+    if (hdrTitle) {
+      hdrTitle.textContent = VN_GM_TITLES[targetTab];
+      if (shouldAnimatePane) {
+        hdrTitle.classList.remove("vn-gm-title-anim");
+        void hdrTitle.offsetWidth;
+        hdrTitle.classList.add("vn-gm-title-anim");
+      }
+    }
     const hdrSub = document.getElementById("vnGmHeaderSub");
     const ev = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
     if (hdrSub) hdrSub.textContent = ev ? `[${String(ev.idx).padStart(3, "0")}] ${ev.zh || ev.en}` : "Lessons in Love v0.61.0";
@@ -14810,9 +14849,23 @@
       btn.classList.toggle("active", btn.dataset.gmTab === targetTab);
     });
     const paneKey = (targetTab === "save" || targetTab === "load") ? "slots" : targetTab;
+    let activePane = null;
     document.querySelectorAll(".vn-gm-pane").forEach((pane) => {
-      pane.classList.toggle("active", pane.dataset.gmPane === paneKey);
+      const isTarget = pane.dataset.gmPane === paneKey;
+      pane.classList.toggle("active", isTarget);
+      pane.classList.remove("vn-pane-enter-down", "vn-pane-enter-up");
+      if (isTarget) activePane = pane;
     });
+    if (activePane && shouldAnimatePane) {
+      void activePane.offsetWidth;
+      activePane.classList.add(movingUp ? "vn-pane-enter-up" : "vn-pane-enter-down");
+      if (vnGmPaneAnimTimer) clearTimeout(vnGmPaneAnimTimer);
+      vnGmPaneAnimTimer = setTimeout(() => {
+        activePane.classList.remove("vn-pane-enter-down", "vn-pane-enter-up");
+        if (hdrTitle) hdrTitle.classList.remove("vn-gm-title-anim");
+        vnGmPaneAnimTimer = null;
+      }, 270);
+    }
 
     if (targetTab === "history") renderVnHistoryPane();
     else if (targetTab === "tracker") renderVnTrackerPane();
@@ -15294,6 +15347,17 @@
         b.addEventListener("click", () => {
           vnState.slotsPage = pg;
           renderVnSlotsModal();
+          const sg = document.getElementById("vnSlotGrid");
+          if (sg) {
+            sg.classList.remove("vn-slot-anim");
+            void sg.offsetWidth;
+            sg.classList.add("vn-slot-anim");
+            if (vnSlotAnimTimer) clearTimeout(vnSlotAnimTimer);
+            vnSlotAnimTimer = setTimeout(() => {
+              sg.classList.remove("vn-slot-anim");
+              vnSlotAnimTimer = null;
+            }, 220);
+          }
         });
         pagesBar.appendChild(b);
       }
@@ -15484,14 +15548,18 @@
   });
   const btnCloseGm = document.getElementById("btnCloseVnGameMenu");
   if (btnCloseGm) btnCloseGm.addEventListener("click", closeVnGameMenu);
-  const vnGmOverlayEl = document.getElementById("vnGameMenuOverlay");
-  if (vnGmOverlayEl) {
-    vnGmOverlayEl.addEventListener("contextmenu", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      closeVnGameMenu();
-    });
-  }
+  document.addEventListener("contextmenu", (e) => {
+    if (state.appMode !== "game") return;
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (!isVnGameMenuOpen()) return;
+    const el = e.target;
+    const tag = (el && el.tagName) ? el.tagName.toUpperCase() : "";
+    if (tag === "TEXTAREA") return;
+    if (tag === "INPUT" && ["text", "search", "url", "email"].includes((el.type || "").toLowerCase())) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeVnGameMenu();
+  }, true);
   const btnGmQs = document.getElementById("btnGmQuickSave");
   if (btnGmQs) btnGmQs.addEventListener("click", () => quickSaveVnSlot());
   const btnGmQl = document.getElementById("btnGmQuickLoad");
@@ -15743,6 +15811,10 @@
     });
     vnStageFrameEl.addEventListener("contextmenu", (e) => {
       e.preventDefault();
+      if (isVnGameMenuOpen()) {
+        closeVnGameMenu();
+        return;
+      }
       toggleVnHideUi();
     });
     vnStageFrameEl.addEventListener("wheel", (e) => {
