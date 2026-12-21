@@ -169,7 +169,7 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    transition: 0.15s;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .mode-tab:hover { color: #f8fafc; background: rgba(59, 130, 246, 0.12); }
   .mode-tab.active {
@@ -1009,12 +1009,52 @@
   .vn-stage-frame.vn-shake-vpunch { animation: vnVpunch 0.34s ease-out; }
 
   /* Mode Switch & Menu Smooth Animations */
-  @keyframes appModeEnter {
-    0% { opacity: 0; transform: translateY(6px); }
-    100% { opacity: 1; transform: translateY(0); }
+  @keyframes appModeInFromRight {
+    0% { opacity: 0; transform: translate3d(56px, 0, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
   }
-  .mode-entering {
-    animation: appModeEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes appModeInFromLeft {
+    0% { opacity: 0; transform: translate3d(-56px, 0, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  @keyframes appModeOutToLeft {
+    0% { opacity: 0.92; transform: translate3d(0, 0, 0); }
+    100% { opacity: 0; transform: translate3d(-44px, 0, 0); }
+  }
+  @keyframes appModeOutToRight {
+    0% { opacity: 0.92; transform: translate3d(0, 0, 0); }
+    100% { opacity: 0; transform: translate3d(44px, 0, 0); }
+  }
+  .mode-entering-right {
+    position: relative;
+    z-index: 45;
+    will-change: transform, opacity;
+    animation: appModeInFromRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mode-entering-left {
+    position: relative;
+    z-index: 45;
+    will-change: transform, opacity;
+    animation: appModeInFromLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mode-leaving-layer {
+    position: fixed !important;
+    margin: 0 !important;
+    z-index: 40 !important;
+    pointer-events: none !important;
+    will-change: transform, opacity;
+  }
+  .mode-leaving-left {
+    animation: appModeOutToLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mode-leaving-right {
+    animation: appModeOutToRight 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mode-entering-right, .mode-entering-left,
+    .mode-leaving-left, .mode-leaving-right {
+      animation: none !important;
+    }
   }
   @keyframes vnPaneFadeIn {
     0% { opacity: 0; transform: translateY(6px); }
@@ -2755,6 +2795,15 @@
     overflow-y: auto;
   }
   .guess-workspace.hidden { display: none; }
+  .guess-workspace.screen-play {
+    overflow: hidden;
+  }
+  .guess-workspace.screen-play .guess-inner {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding-bottom: 14px;
+  }
   .guess-welcome-card.hidden,
   .guess-play-area.hidden,
   .guess-result-area.hidden,
@@ -2782,6 +2831,7 @@
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 10px 14px;
+    flex-shrink: 0;
   }
   .guess-topbar-left {
     display: flex;
@@ -2878,7 +2928,10 @@
   .guess-play-area {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
   .guess-quote-card {
     background: linear-gradient(180deg, rgba(22, 30, 48, 0.96) 0%, rgba(15, 21, 35, 0.98) 100%);
@@ -2889,6 +2942,9 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
+    flex-shrink: 0;
+    max-height: 44%;
+    overflow-y: auto;
   }
   .guess-quote-card.shake {
     animation: guessShake 0.36s ease;
@@ -3029,10 +3085,13 @@
     background: rgba(18, 24, 38, 0.85);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 12px 14px 16px;
+    padding: 12px 14px 12px;
     display: flex;
     flex-direction: column;
     gap: 10px;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
   }
   .guess-filter-bar {
     display: flex;
@@ -3040,6 +3099,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    flex-shrink: 0;
   }
   .guess-filter-chips {
     display: flex;
@@ -3061,6 +3121,13 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
     gap: 9px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    align-content: start;
+    padding: 2px 4px 4px 2px;
   }
   .guess-char-card {
     background: #0b0f19;
@@ -3120,6 +3187,28 @@
     background: rgba(16, 185, 129, 0.18);
     box-shadow: 0 0 18px rgba(52, 211, 153, 0.35);
     transform: scale(1.03);
+  }
+  .guess-char-grid.no-avatars {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 8px;
+  }
+  .guess-char-grid.no-avatars .guess-char-card {
+    padding: 11px 10px;
+    min-height: 44px;
+    justify-content: center;
+    gap: 4px;
+  }
+  .guess-char-grid.no-avatars .guess-char-name {
+    font-size: 13.5px;
+  }
+  .guess-char-grid.no-avatars .guess-char-card.eliminated .guess-char-name {
+    text-decoration: line-through;
+  }
+  .guess-char-grid.no-avatars .guess-char-card.eliminated::after {
+    position: static;
+    margin-top: 1px;
+    font-size: 9px;
+    padding: 0 5px;
   }
 
   .guess-result-area {
@@ -4279,9 +4368,15 @@
     }
     .mb-nav-btn .mb-ico { font-size: 14px; line-height: 1.1; }
     .guess-inner { padding: 10px 10px 22px; gap: 10px; }
+    .guess-workspace.screen-play .guess-inner { padding: 8px 10px 10px; gap: 8px; }
+    .guess-quote-card { padding: 10px 12px; gap: 6px; max-height: 38%; }
+    .guess-grid-section { padding: 8px 10px; gap: 8px; }
     .guess-mode-grid { grid-template-columns: 1fr; }
     .guess-quote-zh { font-size: 16px; }
     .guess-char-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .guess-char-grid.no-avatars { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .guess-char-grid.no-avatars .guess-char-card { padding: 9px 6px; min-height: 40px; }
+    .guess-char-grid.no-avatars .guess-char-name { font-size: 12px; }
     .guess-char-card { padding: 5px; }
     .guess-char-name { font-size: 11px; }
     .guess-search-inp { width: 100%; }
@@ -4422,11 +4517,12 @@
       padding: 10px 12px;
       overflow-y: auto;
       min-height: 0;
+      max-height: none;
     }
     .guess-quote-zh { font-size: 14.5px; }
     .guess-grid-section {
       padding: 8px 10px;
-      overflow-y: auto;
+      overflow: hidden;
       min-height: 0;
     }
     .guess-char-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
@@ -5607,7 +5703,7 @@
         <div class="guess-quote-body">
           <div class="guess-quote-zh" id="guessQuoteMain">正在加载台词…</div>
           <div class="guess-quote-en" id="guessQuoteEn"></div>
-          <div class="guess-quote-prompt">—— 是谁说了这句话？点击下方角色头像作答</div>
+          <div class="guess-quote-prompt" id="guessQuotePrompt">—— 是谁说了这句话？点击下方角色头像作答</div>
         </div>
 
         <div class="guess-feedback hidden" id="guessFeedbackBar"></div>
@@ -5626,6 +5722,9 @@
             <button class="cat-chip" data-gfilter="side" type="button">次要与特殊 (16)</button>
             <label class="toggle-pill" id="pillGuessHideElim" style="padding:3px 9px; font-size:11.5px;">
               <input type="checkbox" id="chkGuessHideElim" /> 隐藏已排除
+            </label>
+            <label class="toggle-pill" id="pillGuessHideAvatars" style="padding:3px 9px; font-size:11.5px;">
+              <input type="checkbox" id="chkGuessHideAvatars" /> 隐藏头像
             </label>
           </div>
           <input class="guess-search-inp" id="inpGuessSearch" type="text" placeholder="🔍 搜索角色名字..." />
@@ -5872,7 +5971,7 @@
 <script src="./renpy_save_engine.js?v=20261221a"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221a";
+  const DATA_REV = "20261221b";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -7302,10 +7401,52 @@
     updateKeymapUI();
   }
 
+  const APP_MODE_ORDER = ["reader", "game", "guess", "music"];
+  let modeAnimTimer = null;
+  let modeAnimLeavingEl = null;
+  let modeAnimEnteringEl = null;
+
+  function getModeWorkspaceEl(m) {
+    if (m === "reader") return document.getElementById("readerWorkspace");
+    if (m === "game") return document.getElementById("gameWorkspace");
+    if (m === "guess") return document.getElementById("guessWorkspace");
+    if (m === "music") return document.getElementById("musicWorkspace");
+    return null;
+  }
+
+  function cleanupModeTransition() {
+    if (modeAnimTimer) {
+      clearTimeout(modeAnimTimer);
+      modeAnimTimer = null;
+    }
+    if (modeAnimLeavingEl) {
+      modeAnimLeavingEl.classList.remove("mode-leaving-layer", "mode-leaving-left", "mode-leaving-right");
+      modeAnimLeavingEl.style.top = "";
+      modeAnimLeavingEl.style.left = "";
+      modeAnimLeavingEl.style.width = "";
+      modeAnimLeavingEl.style.height = "";
+      if (modeAnimLeavingEl !== getModeWorkspaceEl(state.appMode)) {
+        modeAnimLeavingEl.classList.add("hidden");
+      }
+      modeAnimLeavingEl = null;
+    }
+    if (modeAnimEnteringEl) {
+      modeAnimEnteringEl.classList.remove("mode-entering-right", "mode-entering-left");
+      modeAnimEnteringEl = null;
+    }
+  }
+
   function switchAppMode(mode, opts = {}) {
     closeAllMenuPopovers();
+    cleanupModeTransition();
     preloadGen++;
     const prevMode = state.appMode;
+    const prevWs = getModeWorkspaceEl(prevMode);
+    const shouldAnimate = opts.animate !== false && prevMode && prevMode !== mode && !document.body.classList.contains("vn-doc-fullscreen");
+    let prevRect = null;
+    if (shouldAnimate && prevWs && !prevWs.classList.contains("hidden")) {
+      prevRect = prevWs.getBoundingClientRect();
+    }
     if (opts.recordHistory !== false && !state.isHistoryNav) {
       syncCurrentHistoryPosition();
     }
@@ -7323,15 +7464,29 @@
     const guessWs = document.getElementById("guessWorkspace");
     if (guessWs) guessWs.classList.toggle("hidden", mode !== "guess");
     document.getElementById("musicWorkspace").classList.toggle("hidden", mode !== "music");
-    const activeWs = mode === "reader" ? document.getElementById("readerWorkspace")
-      : (mode === "game" ? gameWs : (mode === "guess" ? guessWs : document.getElementById("musicWorkspace")));
-    if (activeWs) {
-      activeWs.classList.remove("mode-entering");
-      void activeWs.offsetWidth;
-      activeWs.classList.add("mode-entering");
-      setTimeout(() => activeWs.classList.remove("mode-entering"), 260);
-    }
+    const activeWs = getModeWorkspaceEl(mode);
     updateLayoutVisibility();
+    if (shouldAnimate && activeWs) {
+      const prevIdx = APP_MODE_ORDER.indexOf(prevMode);
+      const nextIdx = APP_MODE_ORDER.indexOf(mode);
+      const goingRight = (prevIdx >= 0 && nextIdx >= 0) ? (nextIdx > prevIdx) : true;
+      if (prevWs && prevWs !== activeWs && prevRect && prevRect.width > 0 && prevRect.height > 0) {
+        prevWs.classList.remove("hidden");
+        prevWs.style.top = prevRect.top + "px";
+        prevWs.style.left = prevRect.left + "px";
+        prevWs.style.width = prevRect.width + "px";
+        prevWs.style.height = prevRect.height + "px";
+        prevWs.classList.add("mode-leaving-layer");
+        void prevWs.offsetWidth;
+        prevWs.classList.add(goingRight ? "mode-leaving-left" : "mode-leaving-right");
+        modeAnimLeavingEl = prevWs;
+      }
+      activeWs.classList.remove("mode-entering-right", "mode-entering-left");
+      void activeWs.offsetWidth;
+      activeWs.classList.add(goingRight ? "mode-entering-right" : "mode-entering-left");
+      modeAnimEnteringEl = activeWs;
+      modeAnimTimer = setTimeout(cleanupModeTransition, 300);
+    }
 
     if (mode !== "game" && typeof vnState !== "undefined" && vnState.wantFullscreen && typeof toggleVnFullscreen === "function") {
       toggleVnFullscreen(false);
@@ -16431,6 +16586,7 @@
 
   // ==================== Mode 3: Guess Who I Am (猜猜看) ====================
   const GUESS_STATS_KEY = "lil_guess_stats_v1";
+  const GUESS_PREFS_KEY = "lil_guess_prefs_v1";
   const guessState = {
     data: null,
     loadPromise: null,
@@ -16439,6 +16595,7 @@
     screen: "welcome", // "welcome" | "play" | "result"
     filterGroup: "all", // "all" | "main" | "side"
     hideEliminated: false,
+    hideAvatars: false,
     searchQuery: "",
     targets: [],
     endlessBag: [],
@@ -16475,6 +16632,42 @@
   }
   function saveGuessStats() {
     try { localStorage.setItem(GUESS_STATS_KEY, JSON.stringify(guessState.stats)); } catch (_) {}
+  }
+  function loadGuessPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(GUESS_PREFS_KEY) || "null");
+      if (raw && typeof raw === "object") {
+        if (typeof raw.hideAvatars === "boolean") guessState.hideAvatars = raw.hideAvatars;
+      }
+    } catch (_) {}
+  }
+  function saveGuessPrefs() {
+    try {
+      localStorage.setItem(GUESS_PREFS_KEY, JSON.stringify({ hideAvatars: Boolean(guessState.hideAvatars) }));
+    } catch (_) {}
+  }
+  function updateGuessPromptText() {
+    const promptEl = document.getElementById("guessQuotePrompt");
+    if (promptEl) {
+      promptEl.textContent = guessState.hideAvatars
+        ? "—— 是谁说了这句话？点击下方角色名称作答"
+        : "—— 是谁说了这句话？点击下方角色头像作答";
+    }
+  }
+  function updateGuessAvatarUi() {
+    updateGuessPromptText();
+    if (guessState.screen === "play") {
+      renderGuessCharacterGrid();
+      const revImg = document.getElementById("guessRevealImg");
+      if (revImg) {
+        revImg.style.display = guessState.hideAvatars ? "none" : "";
+        if (!guessState.hideAvatars && !revImg.getAttribute("src") && guessState.targetChar) {
+          applyGuessAvatarImg(revImg, guessState.targetChar.name, 1);
+        }
+      }
+    } else if (guessState.screen === "result") {
+      finishGuessGame(true);
+    }
   }
   function renderGuessStatsBar() {
     const ba = document.getElementById("lblGuessBestAvg");
@@ -16546,7 +16739,12 @@
     if (pa) pa.classList.toggle("hidden", guessState.screen !== "play");
     if (ra) ra.classList.toggle("hidden", guessState.screen !== "result");
     const gw = document.getElementById("guessWorkspace");
-    if (gw) gw.scrollTop = 0;
+    if (gw) {
+      gw.classList.toggle("screen-play", guessState.screen === "play");
+      gw.scrollTop = 0;
+    }
+    const grid = document.getElementById("guessCharGrid");
+    if (grid) grid.scrollTop = 0;
   }
 
   function shuffleArrayCopy(arr) {
@@ -16636,6 +16834,8 @@
     renderGuessCharacterGrid();
     const gw = document.getElementById("guessWorkspace");
     if (gw) gw.scrollTop = 0;
+    const grid = document.getElementById("guessCharGrid");
+    if (grid) grid.scrollTop = 0;
   }
 
   function renderGuessQuoteStage() {
@@ -16655,6 +16855,7 @@
     if (finBtn) finBtn.style.display = (isEnd && guessState.results.length > 0) ? "" : "none";
 
     const q = guessState.currentQuote || ["", "", 0, 0, 0, ""];
+    updateGuessPromptText();
     const zhEl = document.getElementById("guessQuoteMain");
     const enEl = document.getElementById("guessQuoteEn");
     if (zhEl && enEl) {
@@ -16690,6 +16891,8 @@
   function renderGuessCharacterGrid() {
     const grid = document.getElementById("guessCharGrid");
     if (!grid || !guessState.data) return;
+    const hideAv = Boolean(guessState.hideAvatars);
+    grid.classList.toggle("no-avatars", hideAv);
     const kw = (guessState.searchQuery || "").trim().toLowerCase();
     const chars = guessState.data.chars || [];
     grid.innerHTML = "";
@@ -16708,28 +16911,31 @@
         + (guessState.roundDone ? " locked" : "");
       card.dataset.gchar = ch.name;
 
-      const img = document.createElement("img");
-      img.alt = ch.name;
-      img.loading = "lazy";
-      applyGuessAvatarImg(img, ch.name, 1);
-
       const label = document.createElement("div");
       label.className = "guess-char-name";
       label.textContent = ch.name;
       label.style.color = readableSpeakerColor(ch.color, ch.name);
 
-      card.append(img, label);
+      if (!hideAv) {
+        const img = document.createElement("img");
+        img.alt = ch.name;
+        img.loading = "lazy";
+        applyGuessAvatarImg(img, ch.name, 1);
+        card.append(img, label);
 
-      if (ch.name !== "Sekai" && !isElim && !guessState.roundDone) {
-        card.addEventListener("mouseenter", () => {
-          if (!canHoverDevice()) return;
-          img.onerror = () => applyGuessAvatarImg(img, ch.name, 1);
-          applyGuessAvatarImg(img, ch.name, 2);
-        });
-        card.addEventListener("mouseleave", () => {
-          if (!canHoverDevice()) return;
-          applyGuessAvatarImg(img, ch.name, 1);
-        });
+        if (ch.name !== "Sekai" && !isElim && !guessState.roundDone) {
+          card.addEventListener("mouseenter", () => {
+            if (!canHoverDevice()) return;
+            img.onerror = () => applyGuessAvatarImg(img, ch.name, 1);
+            applyGuessAvatarImg(img, ch.name, 2);
+          });
+          card.addEventListener("mouseleave", () => {
+            if (!canHoverDevice()) return;
+            applyGuessAvatarImg(img, ch.name, 1);
+          });
+        }
+      } else {
+        card.append(label);
       }
 
       card.addEventListener("click", () => handleGuessPick(ch.name));
@@ -16806,9 +17012,10 @@
       if (fb) {
         fb.className = "guess-feedback correct";
         const srcTitle = (guessState.currentQuote && guessState.currentQuote[5]) || "剧情出处";
+        const hideAv = Boolean(guessState.hideAvatars);
         fb.innerHTML = `
           <div class="guess-reveal-left">
-            <img class="guess-reveal-avatar" id="guessRevealImg" alt="${escHtml(guessState.targetChar.name)}" />
+            <img class="guess-reveal-avatar" id="guessRevealImg" alt="${escHtml(guessState.targetChar.name)}"${hideAv ? ' style="display:none;"' : ""} />
             <div>
               <div style="font-weight:700; font-size:14px;">
                 🎉 猜对了！就是 <span style="color:${escHtml(readableSpeakerColor(guessState.targetChar.color, guessState.targetChar.name))};">${escHtml(guessState.targetChar.name)}</span>
@@ -16823,7 +17030,7 @@
           </div>
         `;
         const avImg = document.getElementById("guessRevealImg");
-        if (avImg) applyGuessAvatarImg(avImg, guessState.targetChar.name, 1);
+        if (avImg && !hideAv) applyGuessAvatarImg(avImg, guessState.targetChar.name, 1);
         const jmpBtn = document.getElementById("btnGuessJumpSource");
         if (jmpBtn) jmpBtn.addEventListener("click", () => jumpToGuessQuoteSource(guessState.currentQuote));
         const nxtBtn = document.getElementById("btnGuessNextRound");
@@ -16898,12 +17105,16 @@
 
     if (charsWrap) {
       charsWrap.innerHTML = "";
+      const hideAv = Boolean(guessState.hideAvatars);
       guessState.results.forEach((res, idx) => {
         const item = document.createElement("div");
         item.className = "guess-cert-char";
-        const img = document.createElement("img");
-        img.alt = res.name;
-        applyGuessAvatarImg(img, res.name, 1);
+        if (!hideAv) {
+          const img = document.createElement("img");
+          img.alt = res.name;
+          applyGuessAvatarImg(img, res.name, 1);
+          item.appendChild(img);
+        }
         const nm = document.createElement("div");
         nm.style.fontWeight = "700";
         nm.style.fontSize = "13px";
@@ -16913,21 +17124,25 @@
         meta.style.fontSize = "11px";
         meta.style.color = "var(--muted)";
         meta.textContent = `第 ${idx + 1} 回合：${res.attempts} 次`;
-        item.append(img, nm, meta);
+        item.append(nm, meta);
         charsWrap.appendChild(item);
       });
     }
 
     if (bdWrap) {
       bdWrap.innerHTML = "";
+      const hideAv = Boolean(guessState.hideAvatars);
       guessState.results.forEach((res, idx) => {
         const row = document.createElement("div");
         row.className = "guess-res-row";
         const left = document.createElement("div");
         left.className = "guess-res-row-left";
-        const img = document.createElement("img");
-        img.alt = res.name;
-        applyGuessAvatarImg(img, res.name, 1);
+        if (!hideAv) {
+          const img = document.createElement("img");
+          img.alt = res.name;
+          applyGuessAvatarImg(img, res.name, 1);
+          left.appendChild(img);
+        }
         const info = document.createElement("div");
         info.style.minWidth = "0";
         const qShow = res.quote ? (guessState.lang === "en" ? (res.quote[1] || res.quote[0]) : (res.quote[0] || res.quote[1])) : "";
@@ -16937,7 +17152,7 @@
           </div>
           <div class="guess-res-quote">${formatRenpyText(qShow)}</div>
         `;
-        left.append(img, info);
+        left.append(info);
 
         const jmp = document.createElement("button");
         jmp.type = "button";
@@ -17119,6 +17334,7 @@
 
   function initGuessMode() {
     loadGuessStats();
+    loadGuessPrefs();
     renderGuessStatsBar();
 
     const selMode = document.getElementById("selGuessMode");
@@ -17131,6 +17347,12 @@
     const btnDlCert = document.getElementById("btnGuessDownloadCert");
     const inpSearch = document.getElementById("inpGuessSearch");
     const chkHideElim = document.getElementById("chkGuessHideElim");
+    const chkHideAvatars = document.getElementById("chkGuessHideAvatars");
+    if (chkHideAvatars) {
+      chkHideAvatars.checked = Boolean(guessState.hideAvatars);
+      syncPillStyle("chkGuessHideAvatars", "pillGuessHideAvatars");
+    }
+    updateGuessPromptText();
 
     if (selMode) {
       selMode.addEventListener("change", () => {
@@ -17179,6 +17401,14 @@
         guessState.hideEliminated = Boolean(chkHideElim.checked);
         syncPillStyle("chkGuessHideElim", "pillGuessHideElim");
         renderGuessCharacterGrid();
+      });
+    }
+    if (chkHideAvatars) {
+      chkHideAvatars.addEventListener("change", () => {
+        guessState.hideAvatars = Boolean(chkHideAvatars.checked);
+        saveGuessPrefs();
+        syncPillStyle("chkGuessHideAvatars", "pillGuessHideAvatars");
+        updateGuessAvatarUi();
       });
     }
     if (inpSearch) {
