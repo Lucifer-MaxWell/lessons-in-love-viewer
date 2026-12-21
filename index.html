@@ -2543,6 +2543,19 @@
     opacity: 0.78;
     border-style: dashed;
   }
+  .vn-slot-origin-tag {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(204, 0, 102, 0.84);
+    color: #fff;
+    border: 1px solid rgba(244, 114, 182, 0.6);
+    line-height: 1.3;
+  }
   .vn-slot-thumb {
     width: 100%;
     aspect-ratio: 16 / 9;
@@ -5994,6 +6007,7 @@
       <div style="flex:1; min-width:0; font-size:12px; line-height:1.55;">
         <div id="saveSummaryMain" style="color:#f8fafc; font-weight:600;"></div>
         <div id="saveSummarySub" style="color:var(--muted); margin-top:2px;"></div>
+        <div id="saveSummaryPos" style="color:#93c5fd; margin-top:4px; font-weight:600; display:none;"></div>
         <div id="saveSummaryChars" style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;"></div>
       </div>
     </div>
@@ -6001,6 +6015,7 @@
     <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
       <label class="toggle-pill on" id="pillSaveHighlight"><input type="checkbox" id="chkSaveHighlight" checked /> ✅ 在阅读器中标注存档命中/未触发分支</label>
       <label class="toggle-pill on" id="pillSaveAutoCollapse"><input type="checkbox" id="chkSaveAutoCollapse" checked /> 🔀 切换事件时自动展开命中路径</label>
+      <label class="toggle-pill on" id="pillSaveImportToSlots"><input type="checkbox" id="chkSaveImportToSlots" checked /> 💾 自动存入游戏模式对应存档位（1-1/A-1/Q-1）</label>
     </div>
 
     <div class="mount-guide-box" style="margin-bottom:10px;">
@@ -6017,6 +6032,8 @@
 
     <div class="modal-actions">
       <button class="btn danger" id="btnClearLoadedSave" type="button" style="display:none; color:#ffe4ec; border-color:var(--rose);">🗑️ 清除当前存档</button>
+      <button class="btn primary" id="btnContinueFromLoadedSave" type="button" style="display:none; background:linear-gradient(135deg,#cc0066,#db2777); border-color:#ec4899; color:#fff;">🎮 从存档处继续游戏</button>
+      <button class="btn" id="btnViewImportedSlots" type="button" style="display:none;">📂 查看游戏存档位</button>
       <button class="btn primary" id="btnPickSaveFiles" type="button">📂 选择存档文件</button>
       <button class="btn" id="btnCloseSaveModal" type="button">关闭</button>
     </div>
@@ -6114,10 +6131,10 @@
 <script src="./viewer_data/hint_mod_data.js?v=20261221a"></script>
 <script src="./viewer_data/scene_transitions.js?v=20261221a"></script>
 <script src="./viewer_data/hub_dispatchers.js?v=20261221a"></script>
-<script src="./renpy_save_engine.js?v=20261221a"></script>
+<script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221h";
+  const DATA_REV = "20261221i";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -12017,7 +12034,7 @@
   state.saveAutoCollapse = true;
   state.currentEvEval = null;
 
-  function getEffectiveSaveStore() {
+  function getBaseDefaultStore() {
     const base = Object.assign(
       {},
       (HUB_DATA && HUB_DATA.defaultVars) || {},
@@ -12033,6 +12050,11 @@
         }
       }
     }
+    return base;
+  }
+
+  function getEffectiveSaveStore() {
+    const base = getBaseDefaultStore();
     if (state.loadedSave && state.loadedSave.storeVars) {
       Object.assign(base, state.loadedSave.storeVars);
     }
@@ -12067,8 +12089,9 @@
     }
     if (clrBtn) clrBtn.style.display = (sv || pers) ? "" : "none";
     if (vnBadge) {
+      const wd = sv && sv.weekdayLabel ? ` (${sv.weekdayLabel})` : "";
       vnBadge.textContent = sv
-        ? `存档 ${sv.chapterHint || ""} · 第 ${sv.totaldays || "?"} 天 (${sv.weekdayLabel || ""})`
+        ? `存档 ${sv.chapterHint || ""} · 第 ${sv.totaldays || "?"} 天${wd}`
         : "默认游戏变量";
     }
 
@@ -12096,10 +12119,32 @@
           if (c.lust !== null) pts.push(`欲${c.lust}`);
           return `<span class="menu-badge">${escHtml(c.name)} ${pts.join("/")}</span>`;
         }).join("");
+        const posEl = document.getElementById("saveSummaryPos");
+        if (posEl) {
+          if (sv && sv.resolvedPos) {
+            const rp = sv.resolvedPos;
+            const slotTxt = sv.importedSlotId ? ` → 已存至游戏槽位 ${sv.importedSlotId}` : "";
+            const lineTxt = rp.isMenuNode ? "选项菜单处" : `第 ${(rp.ni || 0) + 1} / ${rp.totalNodes || "?"} 句`;
+            posEl.textContent = `📍 已定位剧情：${rp.evTitle} · ${lineTxt}${slotTxt}`;
+            posEl.style.display = "block";
+          } else if (sv && sv.importedSlotId) {
+            posEl.textContent = `📍 已存至游戏槽位 ${sv.importedSlotId}（未精确匹配到具体台词行）`;
+            posEl.style.display = "block";
+          } else {
+            posEl.style.display = "none";
+            posEl.textContent = "";
+          }
+        }
       } else {
         sumBox.classList.remove("show");
+        const posEl = document.getElementById("saveSummaryPos");
+        if (posEl) { posEl.style.display = "none"; posEl.textContent = ""; }
       }
     }
+    const contBtn = document.getElementById("btnContinueFromLoadedSave");
+    const viewSlotsBtn = document.getElementById("btnViewImportedSlots");
+    if (contBtn) contBtn.style.display = (sv && (sv.resolvedPos || (sv.importedSlotId && vnState && vnState.slots && vnState.slots[sv.importedSlotId]))) ? "" : "none";
+    if (viewSlotsBtn) viewSlotsBtn.style.display = (sv && sv.importedSlotId) ? "" : "none";
 
     if (inspSum) {
       if (!sv && !pers) {
@@ -12154,6 +12199,436 @@
     updateSaveUi();
   }
 
+  const RENPY_SF_TO_BUNDLES = {
+    "game/amievents.rpy": ["03_Character_Routes__09_Ami"],
+    "game/autopatch.rpy": ["06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels"],
+    "game/ayaneevents.rpy": ["03_Character_Routes__01_Chika", "03_Character_Routes__03_Ayane"],
+    "game/carepackages.rpy": ["06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels"],
+    "game/ch2script.rpy": ["01_Main_Story__02_Chapter_2_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events", "03_Character_Routes__01_Chika", "03_Character_Routes__05_Makoto", "03_Character_Routes__09_Ami", "03_Character_Routes__20_Kirin"],
+    "game/chap3.rpy": ["01_Main_Story__03_Chapter_3_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events"],
+    "game/chap3generics.rpy": ["02_Secret_Happy_Events__01_Secret_Happy_Events", "04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics"],
+    "game/chap4.rpy": ["01_Main_Story__04_Chapter_4_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events", "04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"],
+    "game/chap4generics.rpy": ["02_Secret_Happy_Events__01_Secret_Happy_Events", "04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics"],
+    "game/chap4hub.rpy": ["04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"],
+    "game/chap4part2.rpy": ["01_Main_Story__04_Chapter_4_Main"],
+    "game/checker.rpy": ["06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels"],
+    "game/chikaevents.rpy": ["03_Character_Routes__01_Chika"],
+    "game/chinamievents.rpy": ["03_Character_Routes__01_Chika", "03_Character_Routes__24_Chinami"],
+    "game/definitions.rpy": ["04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"],
+    "game/deletedscenes.rpy": ["06_Bonus_Subscribestar_and_Extras__02_Deleted_Scenes"],
+    "game/dorm2events.rpy": ["03_Character_Routes__11_Molly", "03_Character_Routes__12_Tsuneyo", "03_Character_Routes__13_Uta", "03_Character_Routes__14_Io", "03_Character_Routes__15_Nodoka", "03_Character_Routes__16_Otoha", "03_Character_Routes__17_Touka", "03_Character_Routes__18_Yasu", "03_Character_Routes__19_Noriko", "03_Character_Routes__20_Kirin", "04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics"],
+    "game/dormevents.rpy": ["02_Secret_Happy_Events__01_Secret_Happy_Events", "03_Character_Routes__01_Chika", "03_Character_Routes__02_Yumi", "03_Character_Routes__03_Ayane", "03_Character_Routes__04_Sana", "03_Character_Routes__05_Makoto", "03_Character_Routes__06_Miku", "03_Character_Routes__07_Futaba", "03_Character_Routes__08_Rin", "03_Character_Routes__09_Ami", "03_Character_Routes__10_Maya", "04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics"],
+    "game/finalwarning.rpy": ["01_Main_Story__03_Chapter_3_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events", "05_Minigames_and_Side_Modes__03_Final_Warning"],
+    "game/flowers.rpy": ["01_Main_Story__04_Chapter_4_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events"],
+    "game/futabaevents.rpy": ["03_Character_Routes__05_Makoto", "03_Character_Routes__07_Futaba"],
+    "game/harukaevents.rpy": ["03_Character_Routes__21_Sara", "03_Character_Routes__22_Haruka"],
+    "game/headpatcentral.rpy": ["05_Minigames_and_Side_Modes__04_Headpat_Central"],
+    "game/imanievents.rpy": ["03_Character_Routes__29_Wakana", "03_Character_Routes__33_Imani"],
+    "game/ioevents.rpy": ["03_Character_Routes__14_Io"],
+    "game/kaorievents.rpy": ["03_Character_Routes__23_Kaori"],
+    "game/karinevents.rpy": ["03_Character_Routes__25_Karin"],
+    "game/kirinevents.rpy": ["03_Character_Routes__06_Miku", "03_Character_Routes__08_Rin", "03_Character_Routes__20_Kirin"],
+    "game/makievents.rpy": ["03_Character_Routes__22_Haruka", "03_Character_Routes__26_Maki"],
+    "game/makotoevents.rpy": ["03_Character_Routes__05_Makoto"],
+    "game/mathhomework.rpy": ["05_Minigames_and_Side_Modes__05_Math_Homework"],
+    "game/mayaevents.rpy": ["03_Character_Routes__09_Ami", "03_Character_Routes__10_Maya"],
+    "game/mikuevents.rpy": ["03_Character_Routes__06_Miku"],
+    "game/mollyevents.rpy": ["03_Character_Routes__11_Molly"],
+    "game/naoevents.rpy": ["03_Character_Routes__35_Nao"],
+    "game/nib/script.rpy": ["06_Bonus_Subscribestar_and_Extras__04_Nothing_Is_Beautiful_NIB"],
+    "game/nikievents.rpy": ["03_Character_Routes__16_Otoha", "03_Character_Routes__28_Niki"],
+    "game/nodokaevents.rpy": ["03_Character_Routes__02_Yumi", "03_Character_Routes__04_Sana", "03_Character_Routes__05_Makoto", "03_Character_Routes__09_Ami", "03_Character_Routes__15_Nodoka"],
+    "game/norikoevents.rpy": ["03_Character_Routes__09_Ami", "03_Character_Routes__19_Noriko"],
+    "game/osakoevents.rpy": ["03_Character_Routes__30_Osako"],
+    "game/otohaevents.rpy": ["03_Character_Routes__16_Otoha"],
+    "game/phone.rpy": ["04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"],
+    "game/rikaevents.rpy": ["03_Character_Routes__33_Imani", "03_Character_Routes__34_Rika"],
+    "game/rinevents.rpy": ["03_Character_Routes__01_Chika", "03_Character_Routes__08_Rin"],
+    "game/sanaevents.rpy": ["03_Character_Routes__04_Sana"],
+    "game/saraevents.rpy": ["03_Character_Routes__04_Sana", "03_Character_Routes__21_Sara"],
+    "game/script.rpy": ["01_Main_Story__01_Chapter_1_Main", "01_Main_Story__02_Chapter_2_Main", "02_Secret_Happy_Events__01_Secret_Happy_Events", "03_Character_Routes__01_Chika", "03_Character_Routes__03_Ayane", "03_Character_Routes__07_Futaba", "03_Character_Routes__09_Ami", "03_Character_Routes__10_Maya", "03_Character_Routes__21_Sara", "03_Character_Routes__22_Haruka", "04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops"],
+    "game/scripts/lil fanfest 25/fanfest25.rpy": ["06_Bonus_Subscribestar_and_Extras__03_Fanfest_25"],
+    "game/scripts/lil fanfest 25/hugfest25.rpy": ["06_Bonus_Subscribestar_and_Extras__03_Fanfest_25"],
+    "game/scripts/subscribestar/animatedscenes.rpy": ["06_Bonus_Subscribestar_and_Extras__01_Subscribestar_Animated_and_Exclusive"],
+    "game/scripts/subscribestar/inappropriatecontent.rpy": ["03_Character_Routes__01_Chika", "03_Character_Routes__06_Miku", "03_Character_Routes__15_Nodoka", "03_Character_Routes__20_Kirin", "03_Character_Routes__21_Sara", "03_Character_Routes__22_Haruka", "03_Character_Routes__26_Maki", "06_Bonus_Subscribestar_and_Extras__01_Subscribestar_Animated_and_Exclusive"],
+    "game/scripts/subscribestar/nudes.rpy": ["03_Character_Routes__01_Chika", "03_Character_Routes__03_Ayane", "03_Character_Routes__04_Sana", "03_Character_Routes__05_Makoto", "03_Character_Routes__06_Miku", "03_Character_Routes__07_Futaba", "03_Character_Routes__08_Rin", "03_Character_Routes__09_Ami", "03_Character_Routes__10_Maya", "03_Character_Routes__11_Molly", "03_Character_Routes__12_Tsuneyo", "03_Character_Routes__13_Uta", "03_Character_Routes__15_Nodoka", "03_Character_Routes__16_Otoha", "03_Character_Routes__19_Noriko", "03_Character_Routes__20_Kirin", "03_Character_Routes__21_Sara", "03_Character_Routes__22_Haruka", "03_Character_Routes__23_Kaori", "03_Character_Routes__24_Chinami", "03_Character_Routes__25_Karin", "03_Character_Routes__28_Niki", "03_Character_Routes__32_Tsukasa", "03_Character_Routes__33_Imani", "03_Character_Routes__34_Rika"],
+    "game/senseiquest.rpy": ["01_Main_Story__04_Chapter_4_Main", "05_Minigames_and_Side_Modes__01_Sensei_Quest"],
+    "game/tl/chinese_e/scripts/lil fanfest 26/fanfest26.rpy": ["06_Bonus_Subscribestar_and_Extras__05_Fanfest_26_TL_Only"],
+    "game/tl/chinese_e/scripts/lil fanfest 26/hugfest26.rpy": ["06_Bonus_Subscribestar_and_Extras__05_Fanfest_26_TL_Only"],
+    "game/toukaevents.rpy": ["03_Character_Routes__17_Touka"],
+    "game/tsubasaevents.rpy": ["03_Character_Routes__31_Tsubasa"],
+    "game/tsukasaevents.rpy": ["03_Character_Routes__09_Ami", "03_Character_Routes__32_Tsukasa"],
+    "game/tsuneyoevents.rpy": ["03_Character_Routes__12_Tsuneyo"],
+    "game/utaevents.rpy": ["03_Character_Routes__13_Uta"],
+    "game/wakanaevents.rpy": ["03_Character_Routes__29_Wakana"],
+    "game/yasuevents.rpy": ["03_Character_Routes__18_Yasu"],
+    "game/yukievents.rpy": ["03_Character_Routes__27_Yuki"],
+    "game/yumievents.rpy": ["03_Character_Routes__02_Yumi"],
+  };
+
+  function normSaveMatchText(s) {
+    return String(s || "")
+      .replace(/\{[^}]*\}/g, "")
+      .replace(/[’‘]/g, "'")
+      .replace(/[“”]/g, '"')
+      .replace(/…/g, "...")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+  function normSaveLooseText(s) {
+    return normSaveMatchText(s).replace(/[^\p{L}\p{N}]+/gu, "");
+  }
+
+  function compressSaveThumbJpeg(dataUrl, maxW = 240, maxH = 135, quality = 0.65) {
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) return Promise.resolve("");
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const ratio = Math.min(maxW / Math.max(1, im.naturalWidth), maxH / Math.max(1, im.naturalHeight), 1);
+          const cw = Math.max(1, Math.round(im.naturalWidth * ratio));
+          const ch = Math.max(1, Math.round(im.naturalHeight * ratio));
+          const cv = document.createElement("canvas");
+          cv.width = cw;
+          cv.height = ch;
+          cv.getContext("2d").drawImage(im, 0, 0, cw, ch);
+          resolve(cv.toDataURL("image/jpeg", quality));
+        } catch (_) {
+          resolve("");
+        }
+      };
+      im.onerror = () => resolve("");
+      im.src = dataUrl;
+    });
+  }
+
+  function buildSkipStackForMidNode(ev, targetNi) {
+    const skipSet = new Set();
+    if (!ev || !Array.isArray(ev.nodes) || targetNi < 0 || targetNi >= ev.nodes.length) return [];
+    const nodes = ev.nodes;
+    // Collect enclosing branch_open / menu_opt ancestors of targetNi
+    const ancestors = [];
+    let curDp = typeof nodes[targetNi].dp === "number" ? nodes[targetNi].dp : 0;
+    for (let i = targetNi - 1; i >= 0 && curDp > 0; i--) {
+      const n = nodes[i];
+      const ndp = typeof n.dp === "number" ? n.dp : 0;
+      if (ndp < curDp && (n.k === "branch_open" || n.k === "menu_opt")) {
+        ancestors.push({ idx: i, dp: ndp, k: n.k, bw: n.bw || "" });
+        curDp = ndp;
+      }
+    }
+    const skipBlockRange = (startIdx, dp) => {
+      skipSet.add(startIdx);
+      for (let j = startIdx + 1; j < nodes.length; j++) {
+        const jdp = typeof nodes[j].dp === "number" ? nodes[j].dp : 0;
+        if (jdp <= dp) break;
+        skipSet.add(j);
+      }
+    };
+    for (const anc of ancestors) {
+      if (anc.k === "branch_open") {
+        // Skip sibling elif/else branches AFTER this branch in the same chain
+        let j = anc.idx + 1;
+        while (j < nodes.length) {
+          const jdp = typeof nodes[j].dp === "number" ? nodes[j].dp : 0;
+          if (jdp < anc.dp) break;
+          if (jdp === anc.dp) {
+            if (nodes[j].k === "branch_open" && (nodes[j].bw === "elif" || nodes[j].bw === "else")) {
+              skipBlockRange(j, anc.dp);
+              j++;
+              while (j < nodes.length && (typeof nodes[j].dp === "number" ? nodes[j].dp : 0) > anc.dp) j++;
+              continue;
+            }
+            break;
+          }
+          j++;
+        }
+        // Skip sibling if/elif branches BEFORE this branch if we are in elif/else
+        if (anc.bw === "elif" || anc.bw === "else") {
+          let p = anc.idx - 1;
+          while (p >= 0) {
+            const pdp = typeof nodes[p].dp === "number" ? nodes[p].dp : 0;
+            if (pdp < anc.dp) break;
+            if (pdp === anc.dp && nodes[p].k === "branch_open") {
+              skipBlockRange(p, anc.dp);
+              if (nodes[p].bw === "if") break;
+            }
+            p--;
+          }
+        }
+      } else if (anc.k === "menu_opt") {
+        // Skip sibling menu_opt blocks before and after inside the same menu
+        let p = anc.idx - 1;
+        while (p >= 0) {
+          const pdp = typeof nodes[p].dp === "number" ? nodes[p].dp : 0;
+          if (pdp < anc.dp) break;
+          if (pdp === anc.dp && nodes[p].k === "menu_opt") skipBlockRange(p, anc.dp);
+          else if (pdp === anc.dp && nodes[p].k === "menu") break;
+          p--;
+        }
+        let j = anc.idx + 1;
+        while (j < nodes.length) {
+          const jdp = typeof nodes[j].dp === "number" ? nodes[j].dp : 0;
+          if (jdp < anc.dp) break;
+          if (jdp === anc.dp) {
+            if (nodes[j].k === "menu_opt") {
+              skipBlockRange(j, anc.dp);
+              j++;
+              while (j < nodes.length && (typeof nodes[j].dp === "number" ? nodes[j].dp : 0) > anc.dp) j++;
+              continue;
+            }
+            break;
+          }
+          j++;
+        }
+      }
+    }
+    return Array.from(skipSet).slice(0, 240);
+  }
+
+  function scoreRenpySaveInEvent(ev, parsedSave) {
+    let best = { score: 0, ni: 0, reason: "", isMenuNode: false };
+    const hist = parsedSave.recentHistory || [];
+    const scene = String(parsedSave.currentScene || "").toLowerCase();
+    const labels = parsedSave.recentLabels || [];
+    const curFile = String(parsedSave.currentFile || "").toLowerCase();
+    const nodes = ev.nodes || [];
+
+    let curSc = "";
+    const nodeScene = new Array(nodes.length);
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.k === "scene" && n.tg) curSc = String(n.tg).toLowerCase();
+      nodeScene[i] = curSc;
+    }
+
+    for (let off = 0; off < Math.min(6, hist.length); off++) {
+      const h = hist[hist.length - 1 - off];
+      const hw = normSaveMatchText(h.what);
+      const hwl = normSaveLooseText(h.what);
+      if (!hwl) continue;
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        if (n.k !== "say") continue;
+        const nz = normSaveMatchText(n.zh);
+        const ne = normSaveMatchText(n.en);
+        let sc = 0;
+        if ((nz && nz === hw) || (ne && ne === hw)) {
+          sc = 1000 - off * 25;
+        } else if (hwl.length >= 6) {
+          const nzl = normSaveLooseText(n.zh);
+          const nel = normSaveLooseText(n.en);
+          if ((nzl && nzl === hwl) || (nel && nel === hwl)) {
+            sc = 920 - off * 25;
+          } else if ((nzl && nzl.length >= 6 && (nzl.includes(hwl) || hwl.includes(nzl))) ||
+                     (nel && nel.length >= 6 && (nel.includes(hwl) || hwl.includes(nel)))) {
+            sc = 720 - off * 25;
+          }
+        }
+        if (sc > 0) {
+          if (scene && nodeScene[i] === scene) sc += 250;
+          const spMatch = (!h.who && (!n.sp || n.sp === "Narrator")) || (h.who && n.sp && h.who.toLowerCase() === n.sp.toLowerCase());
+          if (spMatch) sc += 100;
+          if (labels.length && n.lb && labels[0] === n.lb) sc += 80;
+          if (sc > best.score) best = { score: sc, ni: i, reason: `hist[-${off + 1}]`, isMenuNode: false };
+        }
+      }
+      if (best.score >= 1220) break;
+    }
+
+    if (best.score < 500 && scene) {
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodeScene[i] === scene) {
+          const sc = 400 + (labels[0] && nodes[i].lb === labels[0] ? 100 : 0);
+          if (sc > best.score) best = { score: sc, ni: i, reason: "scene", isMenuNode: false };
+        }
+      }
+    }
+    if (best.score < 300 && labels.length) {
+      for (let li = 0; li < Math.min(3, labels.length); li++) {
+        const lb = labels[li];
+        const idx = nodes.findIndex((n) => n.lb === lb);
+        if (idx >= 0) {
+          const sc = 260 - li * 40;
+          if (sc > best.score) best = { score: sc, ni: idx, reason: `label:${lb}`, isMenuNode: false };
+        }
+      }
+    }
+    if (best.score > 0) {
+      if (curFile && String(ev.sf || "").replace(/\\/g, "/").toLowerCase() === curFile) best.score += 120;
+      if (labels.length && Array.isArray(ev.lbs) && ev.lbs.includes(labels[0])) best.score += 100;
+    }
+    return best;
+  }
+
+  async function resolveRenpySaveToGamePosition(parsedSave) {
+    if (!parsedSave || typeof loadBundleAsync !== "function") return null;
+    const recentLabels = Array.isArray(parsedSave.recentLabels) ? parsedSave.recentLabels : [];
+    const curFile = String(parsedSave.currentFile || "").toLowerCase();
+    const checkedEvs = new Set();
+    let winner = null;
+
+    const tryCandidateEvent = async (bid, evNumOrIdx, isIdx = false) => {
+      const meta = findBundleMeta(bid);
+      if (!meta || !meta.b) return;
+      const bData = await loadBundleAsync(meta.b).catch(() => null);
+      if (!bData || !Array.isArray(bData.events)) return;
+      const ei = isIdx ? evNumOrIdx : bData.events.findIndex((e) => e.idx === evNumOrIdx);
+      if (ei < 0 || ei >= bData.events.length) return;
+      const key = `${bid}:${ei}`;
+      if (checkedEvs.has(key)) return;
+      checkedEvs.add(key);
+      const ev = bData.events[ei];
+      const res = scoreRenpySaveInEvent(ev, parsedSave);
+      if (!winner || res.score > winner.score) {
+        winner = { bid, ei, ev, ...res };
+      }
+    };
+
+    // Tier 0: Direct named menu match (e.g. ch4morningmenu / asmenu / satmorningmenu)
+    if (recentLabels.length && HUB_DATA && HUB_DATA.namedMenus && HUB_DATA.namedMenus[recentLabels[0]]) {
+      const [bid, evNum, nodeIdx] = HUB_DATA.namedMenus[recentLabels[0]];
+      const meta = findBundleMeta(bid);
+      if (meta && meta.b) {
+        const bData = await loadBundleAsync(meta.b).catch(() => null);
+        if (bData && Array.isArray(bData.events)) {
+          const ei = bData.events.findIndex((e) => e.idx === evNum);
+          if (ei >= 0) {
+            const ev = bData.events[ei];
+            const sfMatch = curFile && String(ev.sf || "").replace(/\\/g, "/").toLowerCase() === curFile;
+            const node = ev.nodes && ev.nodes[nodeIdx];
+            if (sfMatch && node) {
+              winner = { bid, ei, ev, ni: nodeIdx, score: 1500, reason: `menu:${recentLabels[0]}`, isMenuNode: true };
+            }
+          }
+        }
+      }
+    }
+
+    // Tier 1: Recent labels via CAT.label_index
+    if (!winner || winner.score < 1400) {
+      for (const lb of recentLabels.slice(0, 6)) {
+        const hit = CAT && CAT.label_index ? CAT.label_index[lb] : null;
+        if (hit && hit[0]) {
+          await tryCandidateEvent(hit[0], hit[1], false);
+        }
+      }
+    }
+
+    // Tier 2: Scan events in bundles matching currentFile
+    if ((!winner || winner.score < 1100) && curFile && RENPY_SF_TO_BUNDLES[curFile]) {
+      for (const bid of RENPY_SF_TO_BUNDLES[curFile]) {
+        const meta = findBundleMeta(bid);
+        if (!meta || !meta.b) continue;
+        const bData = await loadBundleAsync(meta.b).catch(() => null);
+        if (!bData || !Array.isArray(bData.events)) continue;
+        for (let ei = 0; ei < bData.events.length; ei++) {
+          const ev = bData.events[ei];
+          if (String(ev.sf || "").replace(/\\/g, "/").toLowerCase() !== curFile) continue;
+          const key = `${bid}:${ei}`;
+          if (checkedEvs.has(key)) continue;
+          checkedEvs.add(key);
+          const res = scoreRenpySaveInEvent(ev, parsedSave);
+          if (!winner || res.score > winner.score) {
+            winner = { bid, ei, ev, ...res };
+          }
+        }
+      }
+    }
+
+    if (!winner || winner.score <= 0) return null;
+    const ev = winner.ev;
+    const nodes = ev.nodes || [];
+    const ni = Math.max(0, Math.min(winner.ni, Math.max(0, nodes.length - 1)));
+    const curNode = nodes[ni] || {};
+    const evTitle = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.en || ev.rl);
+    const rawSnip = curNode.zh || curNode.en || curNode.c || "";
+    const snippet = rawSnip.replace(/\{[^}]*\}/g, "").slice(0, 72);
+    // Find latest scene node before ni
+    let sceneNode = null;
+    for (let i = ni; i >= 0; i--) {
+      if (nodes[i] && nodes[i].k === "scene") {
+        sceneNode = {
+          k: nodes[i].k, tg: nodes[i].tg || "", src: nodes[i].src || "",
+          tl: nodes[i].tl || "", col: nodes[i].col || "", vid: Boolean(nodes[i].vid),
+        };
+        break;
+      }
+    }
+    return {
+      bundleId: winner.bid,
+      evIdx: winner.ei,
+      evNum: ev.idx,
+      evTitle,
+      ni,
+      totalNodes: nodes.length,
+      speaker: curNode.sp || "",
+      snippet,
+      sceneNode,
+      skipStack: buildSkipStackForMidNode(ev, ni),
+      score: winner.score,
+      matchReason: winner.reason,
+      isMenuNode: Boolean(winner.isMenuNode),
+    };
+  }
+
+  function findFirstEmptyManualSlot() {
+    for (let p = 1; p <= 9; p++) {
+      for (let i = 1; i <= 6; i++) {
+        const sid = `${p}-${i}`;
+        if (!vnState.slots || !vnState.slots[sid]) return sid;
+      }
+    }
+    return "1-1";
+  }
+
+  function saveImportedRenpyToVnSlot(parsedSave, resolvedPos, thumbDataUrl, explicitSlotId = "") {
+    if (!parsedSave || !resolvedPos) return "";
+    const slotId = explicitSlotId || parsedSave.slotIdHint || findFirstEmptyManualSlot();
+    const cleanCustom = parsedSave.saveName
+      ? `${parsedSave.saveName} · ${resolvedPos.evTitle}`
+      : resolvedPos.evTitle;
+    const histMapped = Array.isArray(parsedSave.recentHistory)
+      ? parsedSave.recentHistory.map((h) => ({
+          sp: h.who || "",
+          zh: h.what || "",
+          en: h.what || "",
+          color: (h.who && CAT && CAT.char_colors && CAT.char_colors[h.who]) ? CAT.char_colors[h.who] : "#e2e8f0",
+        }))
+      : [];
+    vnState.slots[slotId] = {
+      slotId,
+      savedAt: parsedSave.ctime ? Math.round(parsedSave.ctime * 1000) : Date.now(),
+      customName: cleanCustom,
+      bundleId: resolvedPos.bundleId,
+      evIdx: resolvedPos.evIdx,
+      evNum: resolvedPos.evNum,
+      evTitle: resolvedPos.evTitle,
+      ni: resolvedPos.ni,
+      totalNodes: resolvedPos.totalNodes,
+      speaker: resolvedPos.speaker,
+      snippet: resolvedPos.snippet,
+      sceneNode: resolvedPos.sceneNode,
+      thumbDataUrl: thumbDataUrl || "",
+      isRenpyImport: true,
+      isMenuNode: Boolean(resolvedPos.isMenuNode),
+      sourceFileName: parsedSave.fileName,
+      day: parsedSave.day,
+      totaldays: parsedSave.totaldays,
+      weekdayLabel: parsedSave.weekdayLabel,
+      chapterHint: parsedSave.chapterHint,
+      varCount: parsedSave.varCount,
+      charStats: Array.isArray(parsedSave.charStats) ? parsedSave.charStats.slice(0, 20) : [],
+      envDiff: compactSaveEnv(parsedSave.storeVars),
+      skipStack: Array.isArray(resolvedPos.skipStack) ? resolvedPos.skipStack : [],
+      callStack: [],
+      history: histMapped,
+    };
+    saveVnSlotsToStorage();
+    return slotId;
+  }
+
   async function handleSaveFilesSelected(fileList) {
     if (!SAVE_ENGINE) {
       showToast("⚠️ 存档引擎脚本未加载完成");
@@ -12161,42 +12636,84 @@
     }
     const files = Array.from(fileList || []);
     if (!files.length) return;
-    let parsedSaveCount = 0;
+    const chkImport = document.getElementById("chkSaveImportToSlots");
+    const shouldImportSlots = chkImport ? Boolean(chkImport.checked) : true;
+    const parsedSaves = [];
     let parsedPersCount = 0;
+    let skippedInternal = 0;
     for (const f of files) {
       const buf = await f.arrayBuffer();
       const lower = f.name.toLowerCase();
-      if (lower.endsWith(".save")) {
-        state.loadedSave = await SAVE_ENGINE.parseSaveFile(buf, f.name);
-        parsedSaveCount++;
-      } else if (lower === "persistent" || lower.includes("persistent")) {
+      const isSaveZip = lower.endsWith(".save") || (() => {
+        const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+        return head[0] === 0x50 && head[1] === 0x4b;
+      })();
+      if (isSaveZip && !lower.includes("persistent")) {
+        const slotMeta = SAVE_ENGINE.parseRenpySlotIdFromFileName ? SAVE_ENGINE.parseRenpySlotIdFromFileName(f.name) : { isInternal: false };
+        if (slotMeta.isInternal && files.length > 1) {
+          skippedInternal++;
+          continue;
+        }
+        const parsed = await SAVE_ENGINE.parseSaveFile(buf, f.name);
+        parsedSaves.push(parsed);
+      } else {
         state.loadedPersistent = await SAVE_ENGINE.parsePersistentFile(buf, f.name);
         parsedPersCount++;
-      } else {
-        // Sniff header: PK\x03\x04 -> .save zip
-        const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
-        if (head[0] === 0x50 && head[1] === 0x4b) {
-          state.loadedSave = await SAVE_ENGINE.parseSaveFile(buf, f.name);
-          parsedSaveCount++;
-        } else {
-          state.loadedPersistent = await SAVE_ENGINE.parsePersistentFile(buf, f.name);
-          parsedPersCount++;
-        }
       }
     }
+
+    const importedSlots = [];
+    if (parsedSaves.length) {
+      // Pick the newest save (by ctime) as active loadedSave
+      let activeIdx = 0;
+      for (let i = 1; i < parsedSaves.length; i++) {
+        if ((parsedSaves[i].ctime || 0) >= (parsedSaves[activeIdx].ctime || 0)) activeIdx = i;
+      }
+      if (shouldImportSlots && typeof vnState !== "undefined") {
+        for (let i = 0; i < parsedSaves.length; i++) {
+          const ps = parsedSaves[i];
+          const pos = await resolveRenpySaveToGamePosition(ps);
+          if (pos) {
+            const thumb = await compressSaveThumbJpeg(ps.screenshotDataUrl);
+            const sid = saveImportedRenpyToVnSlot(ps, pos, thumb);
+            ps.resolvedPos = pos;
+            ps.importedSlotId = sid;
+            if (sid) importedSlots.push(sid);
+          }
+        }
+      } else {
+        const pos = await resolveRenpySaveToGamePosition(parsedSaves[activeIdx]);
+        if (pos) parsedSaves[activeIdx].resolvedPos = pos;
+      }
+      state.loadedSave = parsedSaves[activeIdx];
+    }
+
     persistLoadedSave();
     updateSaveUi();
     state.expandedBranches.clear();
     const fMeta = findBundleMeta(state.bundleId);
     if (fMeta) renderEventList(fMeta.b);
     renderCurrentEvent();
-    if (state.appMode === "game" && typeof startGameModeFromCurrent === "function") {
+    if (state.appMode === "game" && typeof renderVnSlotsModal === "function" && isVnGameMenuOpen && isVnGameMenuOpen()) {
+      if (importedSlots.length) {
+        vnState.slotsPage = importedSlots[importedSlots.length - 1].split("-")[0];
+      }
+      renderVnSlotsModal();
+    } else if (state.appMode === "game" && typeof startGameModeFromCurrent === "function") {
       startGameModeFromCurrent(false);
     }
     const msgs = [];
-    if (parsedSaveCount) msgs.push(`存档已解析 (${state.loadedSave.varCount} 个变量)`);
+    if (parsedSaves.length) {
+      if (importedSlots.length) {
+        const listPreview = importedSlots.slice(0, 4).join("、") + (importedSlots.length > 4 ? " 等" : "");
+        msgs.push(`已导入 ${importedSlots.length} 个存档至游戏模式槽位（${listPreview}）`);
+      } else {
+        msgs.push(`存档已解析 (${state.loadedSave.varCount} 个变量)`);
+      }
+    }
     if (parsedPersCount) msgs.push(`persistent 已解析 (${state.loadedPersistent.seenLabelsCount} 条记录)`);
-    showToast("💾 " + (msgs.join(" + ") || "已载入"));
+    if (skippedInternal) msgs.push(`已跳过 ${skippedInternal} 个内部临时档`);
+    showToast("💾 " + (msgs.join(" + ") || "已载入"), 3800);
   }
 
   function openSaveUploadModal() {
@@ -12244,6 +12761,57 @@
         handleSaveFilesSelected(e.target.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 3500));
       }
       e.target.value = "";
+    });
+  }
+  const btnContSave = document.getElementById("btnContinueFromLoadedSave");
+  if (btnContSave) {
+    btnContSave.addEventListener("click", () => {
+      const sv = state.loadedSave;
+      if (!sv) return;
+      closeSaveUploadModal();
+      if (sv.importedSlotId && typeof vnState !== "undefined" && vnState.slots && vnState.slots[sv.importedSlotId]) {
+        loadFromVnSlot(sv.importedSlotId);
+        return;
+      }
+      if (sv.resolvedPos) {
+        const rp = sv.resolvedPos;
+        const goDirect = () => {
+          const idx = state.bundleData && state.bundleData.events
+            ? state.bundleData.events.findIndex((e) => e.idx === rp.evNum)
+            : -1;
+          const targetEvIdx = idx >= 0 ? idx : (rp.evIdx || 0);
+          selectEvent(targetEvIdx, { switchMobileToScript: false });
+          vnState.evKey = `${rp.bundleId}:${targetEvIdx}`;
+          vnState.env = getEffectiveSaveStore();
+          vnState.skipStack = new Set(Array.isArray(rp.skipStack) ? rp.skipStack : []);
+          vnState.callStack = [];
+          vnState.history = [];
+          vnState.rollbackStack = [];
+          vnState.carriedSceneNode = null;
+          vnState.entryMinNodeIdx = 0;
+          vnState.lastRenderedSceneNode = null;
+          vnState.ni = rp.isMenuNode ? Math.max(-1, rp.ni - 1) : (rp.ni || 0);
+          if (state.appMode !== "game") switchAppMode("game", { keepVnPosition: true });
+          if (rp.isMenuNode) vnStepForward();
+          else vnRenderNode(vnState.ni, { instant: true });
+          showToast(`🎮 已从存档处继续：${rp.evTitle}`);
+        };
+        if (rp.bundleId === state.bundleId && state.bundleData) goDirect();
+        else selectBundle(rp.bundleId, rp.evNum, goDirect, { switchMobileToScript: false });
+      }
+    });
+  }
+  const btnViewImpSlots = document.getElementById("btnViewImportedSlots");
+  if (btnViewImpSlots) {
+    btnViewImpSlots.addEventListener("click", () => {
+      const sv = state.loadedSave;
+      closeSaveUploadModal();
+      if (state.appMode !== "game") switchAppMode("game", { keepVnPosition: true });
+      if (sv && sv.importedSlotId) {
+        const pg = sv.importedSlotId.split("-")[0];
+        if (VN_SLOT_PAGES.includes(pg)) vnState.slotsPage = pg;
+      }
+      openVnGameMenu("load");
     });
   }
   const clrSaveBtn = document.getElementById("btnClearLoadedSave");
@@ -15416,8 +15984,8 @@
     }
     return diff;
   }
-  function expandSaveEnv(diffEnv) {
-    const env = getEffectiveSaveStore();
+  function expandSaveEnv(diffEnv, isIsolated = false) {
+    const env = isIsolated ? getBaseDefaultStore() : getEffectiveSaveStore();
     if (diffEnv && typeof diffEnv === "object") {
       Object.assign(env, diffEnv);
     }
@@ -15435,8 +16003,18 @@
       localStorage.setItem(VN_SLOTS_KEY, JSON.stringify(vnState.slots));
       return true;
     } catch (_) {
-      showToast("⚠️ 浏览器本地存储空间已满，可先导出全部存档再清理旧存档位");
-      return false;
+      // Retry once after stripping cached thumbnails from imported Ren'Py slots
+      try {
+        const slim = {};
+        for (const [k, v] of Object.entries(vnState.slots)) {
+          slim[k] = (v && v.thumbDataUrl) ? Object.assign({}, v, { thumbDataUrl: "" }) : v;
+        }
+        localStorage.setItem(VN_SLOTS_KEY, JSON.stringify(slim));
+        return true;
+      } catch (__) {
+        showToast("⚠️ 浏览器本地存储空间已满，可先导出全部存档再清理旧存档位");
+        return false;
+      }
     }
   }
 
@@ -15493,7 +16071,39 @@
       const targetEvIdx = idx >= 0 ? idx : (sl.evIdx || 0);
       selectEvent(targetEvIdx, { switchMobileToScript: false });
       vnState.evKey = `${sl.bundleId}:${targetEvIdx}`;
-      vnState.env = expandSaveEnv(sl.envDiff);
+      if (sl.isRenpyImport) {
+        const fullStore = expandSaveEnv(sl.envDiff, true);
+        state.loadedSave = {
+          kind: "save",
+          fileName: sl.sourceFileName || slotId,
+          importedSlotId: slotId,
+          day: sl.day ?? null,
+          weekdayLabel: sl.weekdayLabel || "",
+          totaldays: sl.totaldays ?? null,
+          chapterHint: sl.chapterHint || "",
+          varCount: sl.varCount || Object.keys(sl.envDiff || {}).length,
+          charStats: Array.isArray(sl.charStats) ? sl.charStats : [],
+          screenshotDataUrl: sl.thumbDataUrl || "",
+          playtime: 0,
+          gameVersion: "",
+          renpyVersion: "",
+          storeVars: fullStore,
+          resolvedPos: {
+            bundleId: sl.bundleId,
+            evIdx: targetEvIdx,
+            evNum: sl.evNum,
+            evTitle: sl.evTitle,
+            ni: typeof sl.ni === "number" ? sl.ni : 0,
+            totalNodes: sl.totalNodes || 0,
+            isMenuNode: Boolean(sl.isMenuNode),
+          },
+        };
+        persistLoadedSave();
+        updateSaveUi();
+        vnState.env = Object.assign({}, fullStore);
+      } else {
+        vnState.env = expandSaveEnv(sl.envDiff, false);
+      }
       vnState.skipStack = new Set(Array.isArray(sl.skipStack) ? sl.skipStack : []);
       vnState.callStack = Array.isArray(sl.callStack)
         ? sl.callStack.map((f) => ({
@@ -15503,9 +16113,15 @@
         : [];
       vnState.history = Array.isArray(sl.history) ? sl.history.slice() : [];
       vnState.rollbackStack = [];
-      vnState.ni = typeof sl.ni === "number" ? sl.ni : 0;
+      vnState.carriedSceneNode = null;
+      vnState.entryMinNodeIdx = 0;
+      vnState.lastRenderedSceneNode = null;
+      vnState.ni = sl.isMenuNode ? Math.max(-1, (typeof sl.ni === "number" ? sl.ni : 0) - 1) : (typeof sl.ni === "number" ? sl.ni : 0);
       if (state.appMode !== "game") {
         switchAppMode("game", { keepVnPosition: true });
+      }
+      if (sl.isMenuNode) {
+        vnStepForward();
       } else {
         vnRenderNode(vnState.ni, { instant: true });
       }
@@ -15629,7 +16245,12 @@
       badge.textContent = slotId;
       thumbWrap.appendChild(badge);
 
-      if (sl && sl.sceneNode && !sl.sceneNode.col && !sl.sceneNode.vid) {
+      if (sl && sl.thumbDataUrl) {
+        const img = document.createElement("img");
+        img.alt = slotId;
+        img.src = sl.thumbDataUrl;
+        thumbWrap.appendChild(img);
+      } else if (sl && sl.sceneNode && !sl.sceneNode.col && !sl.sceneNode.vid) {
         const img = document.createElement("img");
         img.alt = slotId;
         thumbWrap.appendChild(img);
@@ -15645,6 +16266,12 @@
         const emptyLbl = document.createElement("span");
         emptyLbl.textContent = sl ? (sl.sceneNode && sl.sceneNode.vid ? "🎞️ 动态场景" : "📄 纯对话场景") : "空存档位";
         thumbWrap.appendChild(emptyLbl);
+      }
+      if (sl && sl.isRenpyImport) {
+        const otag = document.createElement("span");
+        otag.className = "vn-slot-origin-tag";
+        otag.textContent = "原版.save";
+        thumbWrap.appendChild(otag);
       }
       card.appendChild(thumbWrap);
 

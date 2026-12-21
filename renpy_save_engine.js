@@ -703,6 +703,20 @@
     return stats;
   }
 
+  function parseRenpySlotIdFromFileName(fileName) {
+    const bn = String(fileName || "").split(/[\\/]/).pop() || "";
+    if (/^_(?:reload|tracesave)/i.test(bn)) {
+      return { slotId: "", page: "", slotNum: 0, isInternal: true };
+    }
+    let m = /^([1-9])-([1-6])(?:[-_.].*)?\.save$/i.exec(bn);
+    if (m) return { slotId: `${m[1]}-${m[2]}`, page: m[1], slotNum: Number(m[2]), isInternal: false };
+    m = /^auto-([1-6])(?:[-_.].*)?\.save$/i.exec(bn);
+    if (m) return { slotId: `A-${m[1]}`, page: "A", slotNum: Number(m[1]), isInternal: false };
+    m = /^quick-([1-6])(?:[-_.].*)?\.save$/i.exec(bn);
+    if (m) return { slotId: `Q-${m[1]}`, page: "Q", slotNum: Number(m[1]), isInternal: false };
+    return { slotId: "", page: "", slotNum: 0, isInternal: false };
+  }
+
   async function parseSaveFile(bufferLike, fileName = "save.save") {
     const entries = await extractZipEntries(bufferLike, [
       "json", "extra_info", "renpy_version", "screenshot.png", "log",
@@ -746,12 +760,53 @@
       if (sv !== undefined) storeVars[varName] = sv;
     }
 
-    // Extract current script file/line hint
+    // Extract current script file/line hint, recent labels, active scene & dialogue history
+    const slotInfo = parseRenpySlotIdFromFileName(fileName);
     let currentLocation = null;
+    let currentScene = "";
+    const recentLabels = [];
     try {
       const ctx = logObj && logObj.__state__ && logObj.__state__.current && logObj.__state__.current.__state__ && logObj.__state__.current.__state__.context;
-      if (ctx && ctx.__state__ && ctx.__state__.current) {
-        currentLocation = ctx.__state__.current;
+      const cst = ctx && ctx.__state__ ? ctx.__state__ : null;
+      if (cst && cst.current) {
+        currentLocation = cst.current;
+        if (typeof currentLocation === "string") recentLabels.push(currentLocation);
+      }
+      const sl = cst && cst.scene_lists && cst.scene_lists.__state__ ? cst.scene_lists.__state__ : null;
+      if (sl && sl.layers && Array.isArray(sl.layers.master)) {
+        for (const item of sl.layers.master) {
+          const xs = item && item.__state__ ? item.__state__ : item;
+          const nm = xs && xs.name ? xs.name : (Array.isArray(item) ? item[0] : null);
+          if (Array.isArray(nm) && nm[0]) { currentScene = String(nm[0]); break; }
+          if (typeof nm === "string") { currentScene = nm; break; }
+        }
+      }
+      const rbLog = logObj && logObj.__state__ && logObj.__state__.log;
+      if (Array.isArray(rbLog)) {
+        for (let i = rbLog.length - 1; i >= 0 && recentLabels.length < 12; i--) {
+          const c = rbLog[i] && rbLog[i].__state__ && rbLog[i].__state__.context && rbLog[i].__state__.context.__state__ && rbLog[i].__state__.context.__state__.current;
+          if (typeof c === "string" && !recentLabels.includes(c)) recentLabels.push(c);
+        }
+      }
+    } catch (_) {}
+
+    const currentFile = (Array.isArray(currentLocation) && typeof currentLocation[0] === "string")
+      ? currentLocation[0].replace(/\\/g, "/").toLowerCase()
+      : "";
+    const recentHistory = [];
+    try {
+      const histRaw = roots["store._history_list"];
+      if (Array.isArray(histRaw)) {
+        const startIdx = Math.max(0, histRaw.length - 12);
+        for (let i = startIdx; i < histRaw.length; i++) {
+          const st = histRaw[i] && histRaw[i].__state__ ? histRaw[i].__state__ : histRaw[i];
+          if (st && (st.what || st.who)) {
+            recentHistory.push({
+              who: st.who ? String(st.who) : "",
+              what: st.what ? String(st.what) : "",
+            });
+          }
+        }
       }
     } catch (_) {}
 
@@ -759,10 +814,14 @@
     const dayNum = typeof storeVars.day === "number" ? storeVars.day : null;
     const totaldays = typeof storeVars.totaldays === "number" ? storeVars.totaldays : null;
     const chapterHint = storeVars.chap4active ? "Chapter 4" : (storeVars.chapthreeactive ? "Chapter 3" : (storeVars.day271 ? "Chapter 2" : "Chapter 1"));
+    const weekdayLabel = dayNum !== null ? (weekdayNames[((dayNum % 7) + 7) % 7] || "") : "";
 
     return {
       kind: "save",
       fileName,
+      slotIdHint: slotInfo.slotId,
+      slotPageHint: slotInfo.page,
+      isInternalSave: slotInfo.isInternal,
       gameVersion: metaJson._version || "",
       renpyVersion: renpyVersionStr,
       playtime: Number(metaJson.playtime || metaJson._game_runtime || 0),
@@ -772,10 +831,14 @@
       totalStoreEntries,
       varCount: Object.keys(storeVars).length,
       day: dayNum,
-      weekdayLabel: dayNum !== null && weekdayNames[dayNum] ? weekdayNames[dayNum] : "",
+      weekdayLabel,
       totaldays,
       chapterHint,
       currentLocation,
+      currentFile,
+      recentLabels,
+      currentScene,
+      recentHistory,
       bonus: typeof storeVars.bonus === "boolean" ? storeVars.bonus : null,
       charStats: extractCharacterStats(storeVars),
       storeVars,
@@ -1363,6 +1426,7 @@
     unpickle,
     parseSaveFile,
     parsePersistentFile,
+    parseRenpySlotIdFromFileName,
     evalRenpyCondition,
     applyVarMutation,
     evaluateEventWithSave,
