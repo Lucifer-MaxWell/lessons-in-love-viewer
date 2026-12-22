@@ -5116,7 +5116,9 @@
         <div class="menu-item-row">
           <span style="font-size:12px; color:var(--muted); white-space:nowrap;">同步定位线</span>
           <select class="ctl-select" id="selSyncAnchor" style="max-width:165px;">
+            <option value="0.10">定位：顶部 10%</option>
             <option value="0.12">定位：顶部 12%</option>
+            <option value="0.20">定位：靠上 20%</option>
             <option value="0.30" selected>定位：偏上 30%</option>
             <option value="0.40">定位：中上 40%</option>
             <option value="0.50">定位：居中 50%</option>
@@ -6134,7 +6136,7 @@
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
-  const DATA_REV = "20261221j";
+  const DATA_REV = "20261222a";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -6274,7 +6276,7 @@
 
   const SETTINGS_STORAGE_KEY = "lil_user_settings_v1";
   const BOOKMARKS_KEY = "lil_event_bookmarks_v1";
-  const VALID_SYNC_ANCHORS = [0.12, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85];
+  const VALID_SYNC_ANCHORS = [0.10, 0.12, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.85];
 
   const KEYMAP_PRESETS = {
     fixed: {
@@ -6428,7 +6430,7 @@
       state.fontScale = Math.round(Math.max(0.8, Math.min(1.5, raw.fontScale)) * 100) / 100;
     }
     if (typeof raw.syncAnchorRatio === "number" && Number.isFinite(raw.syncAnchorRatio)) {
-      let best = VALID_SYNC_ANCHORS[1];
+      let best = 0.30;
       let bestDist = Infinity;
       for (const cand of VALID_SYNC_ANCHORS) {
         const d = Math.abs(cand - raw.syncAnchorRatio);
