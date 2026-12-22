@@ -4145,8 +4145,80 @@
   .mobile-menu-sheet { display: none; }
   .mobile-visual-toggle-bar { display: none; }
 
+  .float-pane-bar { display: none; }
+
   @media (min-width: 861px) {
     .mobile-only-fs { display: none !important; }
+
+    /* Desktop Floating Right Pane (overlay above script, never squeezes text width) */
+    .workspace {
+      position: relative;
+    }
+    .right-pane {
+      position: absolute;
+      top: var(--float-pane-top, 96px);
+      right: 22px;
+      width: 376px;
+      min-width: 300px;
+      max-width: calc(100% - 48px);
+      height: auto;
+      max-height: var(--float-pane-max-h, calc(100% - 110px));
+      z-index: 260;
+      background: rgba(15, 20, 32, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      padding: 8px 10px 10px;
+      gap: 10px;
+      overflow-y: auto;
+      transition: width 0.18s ease, box-shadow 0.18s ease;
+    }
+    .right-pane.is-dragging {
+      user-select: none;
+      transition: none;
+      border-color: rgba(91, 141, 239, 0.58);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68);
+    }
+    .float-pane-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 1px 4px 4px;
+      margin: -2px -2px 0;
+      cursor: grab;
+      user-select: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .float-pane-bar:active { cursor: grabbing; }
+    .float-pane-grip {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      opacity: 0.78;
+      transition: opacity 0.14s, color 0.14s;
+    }
+    .float-pane-bar:hover .float-pane-grip {
+      opacity: 1;
+      color: var(--text);
+    }
+    .float-pane-reset {
+      padding: 1px 7px;
+      border-radius: 99px;
+      border: 1px solid rgba(91, 141, 239, 0.42);
+      background: rgba(91, 141, 239, 0.14);
+      color: #93c5fd;
+      font-size: 10.5px;
+      cursor: pointer;
+      line-height: 1.4;
+    }
+    .float-pane-reset:hover {
+      background: rgba(91, 141, 239, 0.28);
+      color: #fff;
+    }
+    .float-pane-reset.hidden { display: none; }
 
     /* Desktop Stage Size Presets & Zen Visual Mode */
     body.desktop-zen-visual #cardAudio,
@@ -4154,13 +4226,13 @@
       display: none !important;
     }
     body.desktop-stage-wide .right-pane {
-      width: clamp(480px, 38vw, 620px);
-      min-width: 440px;
+      width: clamp(460px, 36vw, 580px);
+      min-width: 400px;
     }
     body.desktop-stage-split .right-pane {
-      width: 50vw;
-      min-width: 460px;
-      max-width: 56vw;
+      width: min(48vw, 740px);
+      min-width: 440px;
+      max-width: calc(100% - 48px);
     }
     body.desktop-stage-split .center-pane {
       min-width: 300px;
@@ -4344,6 +4416,7 @@
       flex-direction: column;
       min-height: 0;
     }
+    .float-pane-bar { display: none !important; }
     .sidebar {
       width: 100% !important;
       min-width: 0 !important;
@@ -5365,6 +5438,10 @@
   </main>
 
   <aside class="right-pane" id="rightPane">
+    <div class="float-pane-bar" id="rightPaneDragBar" title="按住拖动悬浮面板位置">
+      <span class="float-pane-grip">⋮⋮ 悬浮面板（可拖动）</span>
+      <button class="float-pane-reset hidden" id="btnResetFloatPane" type="button" title="恢复到右上角默认位置">↺ 归位</button>
+    </div>
     <div class="card hidden" id="cardVisual">
       <div class="card-title">
         <span>🖼️ 游戏画面预览</span>
@@ -8377,7 +8454,94 @@
     if (rbbVisBtn) rbbVisBtn.classList.toggle("primary", Boolean(state.showVisuals));
     const rbbT = document.getElementById("rbbTrackName");
     if (rbbT) rbbT.textContent = "♪ " + (state.currentBgmName || "无 BGM");
+    syncFloatingRightPaneLayout();
   }
+
+  const floatPanePos = { custom: false, left: 0, top: 0 };
+  function syncFloatingRightPaneLayout() {
+    const ws = document.getElementById("readerWorkspace") || document.querySelector(".workspace");
+    const resetBtn = document.getElementById("btnResetFloatPane");
+    if (!rightPane || !ws) return;
+    if (isMobileViewport()) {
+      rightPane.style.left = "";
+      rightPane.style.top = "";
+      rightPane.style.right = "";
+      rightPane.style.removeProperty("--float-pane-top");
+      rightPane.style.removeProperty("--float-pane-max-h");
+      if (resetBtn) resetBtn.classList.add("hidden");
+      return;
+    }
+    const evHeader = ws.querySelector(".event-header");
+    const headerH = evHeader && evHeader.offsetParent !== null ? evHeader.offsetHeight : 0;
+    const defaultTop = headerH > 0 ? headerH + 10 : 12;
+    rightPane.style.setProperty("--float-pane-top", defaultTop + "px");
+    if (!floatPanePos.custom) {
+      rightPane.style.left = "";
+      rightPane.style.top = "";
+      rightPane.style.right = "";
+      rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${defaultTop + 12}px)`);
+      if (resetBtn) resetBtn.classList.add("hidden");
+      return;
+    }
+    const wsW = ws.clientWidth || 0;
+    const wsH = ws.clientHeight || 0;
+    const paneW = rightPane.offsetWidth || 376;
+    const maxLeft = Math.max(8, wsW - paneW - 22);
+    const maxTop = Math.max(8, wsH - 56);
+    const clampedLeft = Math.max(8, Math.min(maxLeft, floatPanePos.left));
+    const clampedTop = Math.max(8, Math.min(maxTop, floatPanePos.top));
+    floatPanePos.left = clampedLeft;
+    floatPanePos.top = clampedTop;
+    rightPane.style.left = clampedLeft + "px";
+    rightPane.style.top = clampedTop + "px";
+    rightPane.style.right = "auto";
+    rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${clampedTop + 12}px)`);
+    if (resetBtn) resetBtn.classList.remove("hidden");
+  }
+
+  (function initFloatingRightPaneDrag() {
+    const dragBar = document.getElementById("rightPaneDragBar");
+    const resetBtn = document.getElementById("btnResetFloatPane");
+    const ws = document.getElementById("readerWorkspace") || document.querySelector(".workspace");
+    if (!dragBar || !rightPane || !ws) return;
+    if (resetBtn) {
+      resetBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        floatPanePos.custom = false;
+        syncFloatingRightPaneLayout();
+      });
+    }
+    let dragging = false;
+    let startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
+    dragBar.addEventListener("pointerdown", (e) => {
+      if (isMobileViewport() || e.button !== 0) return;
+      if (e.target && e.target.closest("#btnResetFloatPane")) return;
+      const wsRect = ws.getBoundingClientRect();
+      const paneRect = rightPane.getBoundingClientRect();
+      dragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      baseLeft = paneRect.left - wsRect.left;
+      baseTop = paneRect.top - wsRect.top;
+      rightPane.classList.add("is-dragging");
+      try { dragBar.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+    dragBar.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      floatPanePos.custom = true;
+      floatPanePos.left = baseLeft + (e.clientX - startX);
+      floatPanePos.top = baseTop + (e.clientY - startY);
+      syncFloatingRightPaneLayout();
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      rightPane.classList.remove("is-dragging");
+    };
+    dragBar.addEventListener("pointerup", endDrag);
+    dragBar.addEventListener("pointercancel", endDrag);
+  })();
 
   function syncStageSizeUi() {
     const key = STAGE_SIZE_PRESETS[state.stageSize] ? state.stageSize : "compact";
@@ -8397,6 +8561,7 @@
       quickCycleBtn.textContent = STAGE_SIZE_PRESETS[key].short;
       quickCycleBtn.classList.toggle("primary", key !== "compact");
     }
+    syncFloatingRightPaneLayout();
   }
 
   function setStageSize(nextKey, notify = false) {
@@ -9956,6 +10121,7 @@
     }
 
     scriptScroll.innerHTML = html || `<div style="color:var(--muted);padding:20px;">当前过滤条件下无内容显示。</div>`;
+    syncFloatingRightPaneLayout();
 
     scriptScroll.querySelectorAll(".node-row[data-ni]").forEach((row) => {
       row.addEventListener("click", (e) => {
