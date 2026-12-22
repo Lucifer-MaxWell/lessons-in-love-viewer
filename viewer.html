@@ -191,7 +191,7 @@
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 10px;
     padding: 4px 12px;
     position: relative;
@@ -448,6 +448,232 @@
       rgba(59, 130, 246, 0.04) 100%
     );
   }
+  .sidebar-view {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sidebar-view.hidden { display: none !important; }
+  .ver-controls {
+    padding: 10px 10px 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+  .ver-ctrl-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ver-ctrl-row select {
+    flex: 1;
+    min-width: 0;
+    background: #0a0e18;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    font-size: 12px;
+    color: var(--text);
+  }
+  .ver-mode-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: #0a0e18;
+    border: 1px solid var(--border);
+  }
+  .ver-sub-tab {
+    flex: 1;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.14s;
+  }
+  .ver-sub-tab:hover { color: var(--text); }
+  .ver-sub-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.4);
+  }
+  .ver-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 9px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12px, #000 calc(100% - 20px), transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 12px, #000 calc(100% - 20px), transparent 100%);
+  }
+  .ver-ev-item {
+    position: relative;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: rgba(15, 20, 32, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .ver-ev-item:hover {
+    background: rgba(23, 32, 51, 0.85);
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .ver-ev-item.active {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.22) 0%, rgba(59, 130, 246, 0.06) 100%);
+    border-color: rgba(96, 165, 250, 0.68);
+  }
+  .ver-ev-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 3px;
+  }
+  .ver-ord {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(91, 141, 239, 0.2);
+    border: 1px solid rgba(91, 141, 239, 0.45);
+    color: #93c5fd;
+    font-size: 10.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .ver-no {
+    font-size: 11px;
+    font-weight: 600;
+    color: #c7d2fe;
+  }
+  .ver-slot {
+    padding: 0 6px;
+    border-radius: 99px;
+    background: rgba(45, 212, 191, 0.14);
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    color: #5eead4;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .ver-missed {
+    padding: 0 5px;
+    border-radius: 99px;
+    background: rgba(248, 113, 113, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.42);
+    color: #fca5a5;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .ver-ev-title {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .ver-ev-hint {
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .ver-guide-block {
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: rgba(15, 20, 32, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ver-guide-block-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: #c7d2fe;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .ver-guide-line {
+    font-size: 11.5px;
+    line-height: 1.58;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .ver-order-banner {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: rgba(91, 141, 239, 0.08);
+    border: 1px solid rgba(91, 141, 239, 0.22);
+    line-height: 1.45;
+  }
+  .event-header-title { min-width: 200px; flex: 1 1 260px; }
+  .event-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: min(60%, 700px);
+    min-width: 0;
+  }
+  .event-header-right .event-nav-btns {
+    justify-content: flex-end;
+  }
+  .event-header-right .ev-prereq-bar {
+    width: fit-content;
+    max-width: 100%;
+    text-align: left;
+  }
+  .ev-prereq-row.is-trigger .ev-prereq-badge {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.42);
+    color: #a7f3d0;
+  }
+  .ev-trigger-more-btn {
+    padding: 0 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    background: rgba(16, 185, 129, 0.1);
+    color: #6ee7b7;
+    font-size: 10.5px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  .ev-trigger-more-btn:hover {
+    background: rgba(16, 185, 129, 0.22);
+    color: #fff;
+  }
+  .ev-trigger-extra {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 8px;
+    margin-top: 2px;
+    border-radius: 7px;
+    background: rgba(10, 14, 24, 0.65);
+    border-left: 2px solid rgba(52, 211, 153, 0.45);
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.5;
+  }
+  .ev-trigger-extra.hidden { display: none; }
   .sidebar.collapsed, .sidebar.zen-hidden { width: 0; min-width: 0; }
   .sidebar.collapsed::after, .sidebar.zen-hidden::after { display: none; }
   .side-controls {
@@ -4523,13 +4749,14 @@
       scrollbar-width: none;
     }
     .submenu-bar::-webkit-scrollbar { display: none; }
-    .submenu-left { display: none; }
+    .submenu-left { display: flex !important; flex-shrink: 0; }
     .submenu-right {
       display: flex !important;
       flex-wrap: nowrap;
       gap: 6px;
-      width: 100%;
-      justify-content: space-between;
+      width: auto;
+      flex: 1 0 auto;
+      justify-content: flex-end;
     }
     .submenu-right .menu-dropdown[data-menu="keys"] { display: none !important; }
     .submenu-right .menu-dropdown { flex: 1; position: static; }
@@ -4934,8 +5161,8 @@
     .brand-full { font-size: 13px; }
     .desktop-only-stage-size, .topbar-center, .reader-bottom-bar { display: none !important; }
     .topbar-center, .mode-tabs { display: none; }
-    .submenu-left { display: none; }
-    .submenu-right { display: flex !important; width: 100%; justify-content: space-between; gap: 6px; }
+    .submenu-left { display: flex !important; flex-shrink: 0; }
+    .submenu-right { display: flex !important; width: auto; flex: 1 0 auto; justify-content: flex-end; gap: 6px; }
     .submenu-right .menu-dropdown[data-menu="keys"] { display: none !important; }
     .submenu-right .menu-dropdown { flex: 1; position: static; }
     .submenu-right .menu-trigger { width: 100%; justify-content: center; padding: 4px 6px; font-size: 11px; }
@@ -5392,6 +5619,12 @@
 </div>
 
 <div class="submenu-bar" id="readerMenuBar">
+  <div class="submenu-left">
+    <button class="menu-trigger" id="btnToggleSidebarMode" type="button" title="在「剧情与事件目录」和「版本顺序攻略 (v0.25~v0.61)」之间切换左侧边栏">
+      <span id="sidebarModeBtnLabel">🗺️ 版本顺序攻略</span>
+      <span class="menu-badge" id="badgeSidebarMode">37版本</span>
+    </button>
+  </div>
   <div class="submenu-right" style="gap:7px;">
     <span id="shortcutHintText" style="display:none;"></span>
 
@@ -5593,22 +5826,37 @@
     <button class="btn" id="btnMobileToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
   </div>
   <aside class="sidebar" id="sidebar">
-    <div class="side-controls">
-      <select id="selSection"></select>
-      <select id="selBundle"></select>
-      <div class="char-picker-wrap" id="charPickerWrap">
-        <div class="char-selected-bar" id="charSelectedBar" title="点击展开或收起角色头像选择面板">
-          <img id="charSelectedImg" alt="character" />
-          <div class="char-selected-info">
-            <div class="char-selected-name" id="charSelectedName">-</div>
-            <div class="char-selected-sub" id="charSelectedSub">点击选择角色</div>
+    <div class="sidebar-view" id="sidebarCatalogView">
+      <div class="side-controls">
+        <select id="selSection"></select>
+        <select id="selBundle"></select>
+        <div class="char-picker-wrap" id="charPickerWrap">
+          <div class="char-selected-bar" id="charSelectedBar" title="点击展开或收起角色头像选择面板">
+            <img id="charSelectedImg" alt="character" />
+            <div class="char-selected-info">
+              <div class="char-selected-name" id="charSelectedName">-</div>
+              <div class="char-selected-sub" id="charSelectedSub">点击选择角色</div>
+            </div>
+            <span class="btn" id="charPickerToggleText" style="padding:2px 7px; font-size:11px;">切换角色 ▾</span>
           </div>
-          <span class="btn" id="charPickerToggleText" style="padding:2px 7px; font-size:11px;">切换角色 ▾</span>
+          <div class="char-grid-panel" id="charGridPanel"></div>
         </div>
-        <div class="char-grid-panel" id="charGridPanel"></div>
       </div>
+      <div class="event-list" id="eventList"></div>
     </div>
-    <div class="event-list" id="eventList"></div>
+    <div class="sidebar-view hidden" id="sidebarVersionView">
+      <div class="ver-controls">
+        <div class="ver-ctrl-row">
+          <select id="selGuideVersion" title="选择游戏更新版本"></select>
+          <button class="btn" id="btnToggleVerOrder" type="button" title="切换版本列表排序（最新优先 / 早期优先）" style="padding:4px 8px; font-size:11px; flex-shrink:0;">↓ 最新</button>
+        </div>
+        <div class="ver-mode-tabs" id="verSubTabs">
+          <button class="ver-sub-tab active" data-ver-tab="order" type="button">📋 推荐顺序</button>
+          <button class="ver-sub-tab" data-ver-tab="guide" type="button" id="tabVerFullGuide">📝 单版本攻略</button>
+        </div>
+      </div>
+      <div class="ver-list" id="versionGuideList"></div>
+    </div>
   </aside>
 
   <main class="center-pane">
@@ -5624,17 +5872,16 @@
             </div>
           </div>
         </div>
-        <div class="event-nav-btns">
-          <button class="ev-chip-btn mobile-only-search-btn" id="btnOpenReaderSearchMobile" type="button" title="全文搜索">🔍 搜索</button>
-          <button class="ev-chip-btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
-          <button class="ev-chip-btn" id="btnQuickLangCycle" type="button" title="一键切换 双语 / 仅中文 / 仅英文">🌐 双语</button>
-          <button class="ev-chip-btn" id="btnExpandAllBranches" title="展开当前事件全部分支">展开分支</button>
-          <button class="ev-chip-btn" id="btnCollapseAllBranches" title="收起当前事件全部分支">收起分支</button>
-          <button class="ev-chip-btn" id="btnQuickToggleVisuals" type="button" title="显示或隐藏游戏画面预览 (Q)">🖼️ 显示画面</button>
-          <button class="ev-chip-btn" id="btnLaunchGameHere" type="button" title="切换为游戏模式继续体验当前剧情">🎮 游玩本段</button>
+        <div class="event-header-right">
+          <div class="event-nav-btns">
+            <button class="ev-chip-btn mobile-only-search-btn" id="btnOpenReaderSearchMobile" type="button" title="全文搜索">🔍 搜索</button>
+            <button class="ev-chip-btn" id="btnBookmarkEvent" title="收藏或取消收藏当前事件">☆ 收藏事件</button>
+            <button class="ev-chip-btn" id="btnQuickLangCycle" type="button" title="一键切换 双语 / 仅中文 / 仅英文">🌐 双语</button>
+            <button class="ev-chip-btn" id="btnQuickToggleVisuals" type="button" title="显示或隐藏游戏画面预览 (Q)">🖼️ 显示画面</button>
+          </div>
+          <div class="ev-prereq-bar hidden" id="evPrereqBar"></div>
         </div>
       </div>
-      <div class="ev-prereq-bar hidden" id="evPrereqBar"></div>
       <div style="display:none;">
         <button id="btnPrevEv"></button>
         <button id="btnNextEv"></button>
@@ -6536,12 +6783,14 @@
 <script src="./viewer_data/hint_mod_data.js?v=20261222c"></script>
 <script src="./viewer_data/scene_transitions.js?v=20261222c"></script>
 <script src="./viewer_data/hub_dispatchers.js?v=20261222c"></script>
-<script src="./viewer_data/event_prereqs.js?v=20261222d"></script>
+<script src="./viewer_data/event_prereqs.js?v=20261222e"></script>
+<script src="./viewer_data/version_guides.js?v=20261222e"></script>
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
   const DATA_REV = "20261222c";
   const EVENT_PREREQS = window.__LIL_EVENT_PREREQS__ || { refs: {}, byKey: {}, byLabel: {} };
+  const VERSION_GUIDES = window.__LIL_VERSION_GUIDES__ || { versions: [], refs: {} };
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -6896,6 +7145,10 @@
     keymap: "fixed",
     menuBarCollapsed: false,
     sidebarCollapsed: false,
+    sidebarMode: "catalog",
+    guideVersion: "0.61",
+    guideVerAsc: false,
+    guideSubTab: "order",
     inspectorCollapsed: false,
     floatPaneHidden: false,
     floatPaneLocked: false,
@@ -7049,6 +7302,10 @@
       keymap: state.keymap,
       menuBarCollapsed: Boolean(state.menuBarCollapsed),
       sidebarCollapsed: Boolean(state.sidebarCollapsed),
+      sidebarMode: state.sidebarMode === "version" ? "version" : "catalog",
+      guideVersion: state.guideVersion || "0.61",
+      guideVerAsc: Boolean(state.guideVerAsc),
+      guideSubTab: state.guideSubTab === "guide" ? "guide" : "order",
       inspectorCollapsed: Boolean(state.inspectorCollapsed),
       floatPaneHidden: Boolean(state.floatPaneHidden),
       floatPaneLocked: Boolean(state.floatPaneLocked),
@@ -7076,7 +7333,7 @@
     const boolKeys = [
       "showVisuals", "enableMusic", "enableSound", "preloadMedia", "showLogic",
       "showBranches", "showVars", "showMediaNodes", "showFlow",
-      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "inspectorCollapsed",
+      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "guideVerAsc", "inspectorCollapsed",
       "floatPaneHidden", "floatPaneLocked", "floatPaneBlur", "mrShowBg",
     ];
     for (const k of boolKeys) {
@@ -7101,6 +7358,9 @@
       state.stageSize = raw.stageSize;
     }
     if (raw.lang === "bi" || raw.lang === "zh" || raw.lang === "en") state.lang = raw.lang;
+    if (raw.sidebarMode === "catalog" || raw.sidebarMode === "version") state.sidebarMode = raw.sidebarMode;
+    if (raw.guideSubTab === "order" || raw.guideSubTab === "guide") state.guideSubTab = raw.guideSubTab;
+    if (typeof raw.guideVersion === "string" && raw.guideVersion.trim()) state.guideVersion = raw.guideVersion.trim();
     if (["all", "bonus_true", "bonus_false"].includes(raw.bonusFilter)) state.bonusFilter = raw.bonusFilter;
     state.keymap = "fixed";
     if (["list", "one", "shuffle", "none"].includes(raw.mrLoopMode)) state.mrLoopMode = raw.mrLoopMode;
@@ -10211,6 +10471,7 @@
     applyMediaUpTo(-1, "init");
     updateInspector(-1);
     updateBookmarkUi();
+    if (typeof highlightActiveVersionItem === "function") highlightActiveVersionItem();
     if (state.resumeDismissed && opts.recordHistory !== false && !state.isHistoryNav) {
       state.canSaveProgress = true;
       state.resumeDismissed = false;
@@ -10276,14 +10537,15 @@
     return null;
   }
 
-  function renderPrereqTokensHtml(tokens) {
+  function renderPrereqTokensHtml(tokens, extraRefs) {
     const refs = (EVENT_PREREQS && EVENT_PREREQS.refs) || {};
+    const vrefs = extraRefs || (VERSION_GUIDES && VERSION_GUIDES.refs) || {};
     return (tokens || []).map((tok) => {
       if (typeof tok === "string") return escHtml(tok);
       if (!Array.isArray(tok) || !tok.length) return "";
       const disp = String(tok[0]);
       const key = String(tok.length > 1 ? tok[1] : tok[0]);
-      const target = refs[key];
+      const target = refs[key] || vrefs[key];
       if (!target) return `<span>${escHtml(disp)}</span>`;
       const [bid, evIdx, rl, title] = target;
       const tip = title ? `跳转到 ${title}` : `跳转到 ${key}`;
@@ -10309,6 +10571,22 @@
 
   (function bindPrereqLinkDelegation() {
     const onPrereqClick = (e) => {
+      const moreBtn = e.target && e.target.closest ? e.target.closest(".ev-trigger-more-btn") : null;
+      if (moreBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const box = moreBtn.closest(".ev-prereq-bar");
+        const extra = box ? box.querySelector(".ev-trigger-extra") : null;
+        if (extra) {
+          const opening = extra.classList.contains("hidden");
+          extra.classList.toggle("hidden", !opening);
+          moreBtn.textContent = opening
+            ? "收起补充 ▴"
+            : `+ 补充说明 (${moreBtn.dataset.cnt || ""}) ▾`;
+          syncFloatingRightPaneLayout();
+        }
+        return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest(".ev-prereq-link") : null;
       if (!btn) return;
       e.preventDefault();
@@ -10318,6 +10596,185 @@
     const barEl = document.getElementById("evPrereqBar");
     if (barEl) barEl.addEventListener("click", onPrereqClick);
     if (scriptScroll) scriptScroll.addEventListener("click", onPrereqClick);
+    const verListEl = document.getElementById("versionGuideList");
+    if (verListEl) verListEl.addEventListener("click", onPrereqClick);
+  })();
+
+  // ==================== Version Order Guide Sidebar ====================
+  function getSortedGuideVersions() {
+    const list = Array.isArray(VERSION_GUIDES.versions) ? VERSION_GUIDES.versions.slice() : [];
+    return state.guideVerAsc ? list.reverse() : list;
+  }
+
+  function populateVersionSelect() {
+    const sel = document.getElementById("selGuideVersion");
+    const orderBtn = document.getElementById("btnToggleVerOrder");
+    if (orderBtn) {
+      orderBtn.textContent = state.guideVerAsc ? "↑ 早期" : "↓ 最新";
+      orderBtn.title = state.guideVerAsc ? "当前：早期优先（点击切回最新优先）" : "当前：最新优先（点击切为早期优先）";
+    }
+    if (!sel) return;
+    const list = getSortedGuideVersions();
+    const curVer = state.guideVersion;
+    sel.innerHTML = list.map((v) => {
+      const hasGuideTag = Array.isArray(v.guideBlocks) && v.guideBlocks.length ? " · 含攻略" : "";
+      return `<option value="${escHtml(v.ver)}">v${escHtml(v.ver)}（${v.count} 个事件${hasGuideTag}）</option>`;
+    }).join("");
+    if (list.some((v) => v.ver === curVer)) {
+      sel.value = curVer;
+    } else if (list.length) {
+      state.guideVersion = list[0].ver;
+      sel.value = list[0].ver;
+    }
+  }
+
+  function highlightActiveVersionItem() {
+    const listEl = document.getElementById("versionGuideList");
+    if (!listEl) return;
+    const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
+    const curBid = state.bundleId;
+    listEl.querySelectorAll(".ver-ev-item").forEach((el) => {
+      const match = Boolean(curEv && el.dataset.bid === curBid && (
+        (curEv.rl && el.dataset.rl === curEv.rl) ||
+        Number(el.dataset.evIdx) === Number(curEv.idx)
+      ));
+      el.classList.toggle("active", match);
+    });
+  }
+
+  function renderVersionGuideSidebar() {
+    const listEl = document.getElementById("versionGuideList");
+    const fullTabBtn = document.getElementById("tabVerFullGuide");
+    if (!listEl) return;
+    const versions = Array.isArray(VERSION_GUIDES.versions) ? VERSION_GUIDES.versions : [];
+    const cur = versions.find((v) => v.ver === state.guideVersion) || versions[0];
+    if (!cur) {
+      listEl.innerHTML = `<div style="padding:18px 10px; color:var(--muted); font-size:12px; text-align:center;">未加载版本攻略数据（viewer_data/version_guides.js）</div>`;
+      return;
+    }
+
+    const hasGuide = Array.isArray(cur.guideBlocks) && cur.guideBlocks.length > 0;
+    if (fullTabBtn) {
+      fullTabBtn.textContent = hasGuide ? "📝 单版本攻略" : "📝 暂无攻略";
+      fullTabBtn.disabled = !hasGuide;
+      fullTabBtn.style.opacity = hasGuide ? "1" : "0.45";
+    }
+    const activeTab = (state.guideSubTab === "guide" && hasGuide) ? "guide" : "order";
+    document.querySelectorAll("#verSubTabs .ver-sub-tab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.verTab === activeTab);
+    });
+
+    if (activeTab === "guide") {
+      listEl.innerHTML = cur.guideBlocks.map((bl) => {
+        const linesHtml = (bl.lines || []).map((toks) => `<div class="ver-guide-line">${renderPrereqTokensHtml(toks, VERSION_GUIDES.refs)}</div>`).join("");
+        return `<div class="ver-guide-block"><div class="ver-guide-block-title">${escHtml(bl.title)}</div>${linesHtml}</div>`;
+      }).join("");
+      return;
+    }
+
+    const modeTip = cur.orderMode === "fast"
+      ? `按 v${cur.ver}「宝宝巴士版」省流推荐顺序排列，点击任意事件直达正文。`
+      : cur.orderMode === "full"
+      ? `按 v${cur.ver}「完整版」攻略顺序排列，点击任意事件直达正文。`
+      : `该早期版本无独立顺序攻略，按版本收录列表展示（点击直达正文）。`;
+    const bannerHtml = `<div class="ver-order-banner">🗺️ ${escHtml(modeTip)}</div>`;
+
+    const itemsHtml = (cur.events || []).map((ev, i) => {
+      const disp = ev.zh && ev.zh !== ev.en ? `${ev.zh} / ${ev.en}` : (ev.zh || ev.en || ev.no);
+      const slotHtml = ev.slot ? `<span class="ver-slot">${escHtml(ev.slot)}</span>` : "";
+      const missedHtml = ev.missed ? `<span class="ver-missed" title="该事件满足条件失败时会错过">可错过</span>` : "";
+      const hintHtml = ev.hint ? `<div class="ver-ev-hint">${escHtml(ev.hint)}</div>` : "";
+      return `
+        <div class="ver-ev-item" data-bid="${escHtml(ev.bid)}" data-ev-idx="${escHtml(String(ev.idx))}" data-rl="${escHtml(ev.rl || "")}">
+          <div class="ver-ev-top">
+            <span class="ver-ord">${i + 1}</span>
+            <span class="ver-no">${escHtml(ev.no)}</span>
+            ${slotHtml}
+            ${missedHtml}
+          </div>
+          <div class="ver-ev-title">${escHtml(disp)}</div>
+          ${hintHtml}
+        </div>`;
+    }).join("");
+    listEl.innerHTML = bannerHtml + itemsHtml;
+    listEl.querySelectorAll(".ver-ev-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        jumpToPrereqRef(el.dataset.bid, el.dataset.evIdx, el.dataset.rl);
+      });
+    });
+    highlightActiveVersionItem();
+  }
+
+  function applySidebarModeUi() {
+    const isVer = state.sidebarMode === "version";
+    const catView = document.getElementById("sidebarCatalogView");
+    const verView = document.getElementById("sidebarVersionView");
+    const btn = document.getElementById("btnToggleSidebarMode");
+    const lbl = document.getElementById("sidebarModeBtnLabel");
+    const badge = document.getElementById("badgeSidebarMode");
+    if (catView) catView.classList.toggle("hidden", isVer);
+    if (verView) verView.classList.toggle("hidden", !isVer);
+    if (btn) btn.classList.toggle("active", isVer);
+    if (lbl) lbl.textContent = isVer ? "📂 返回事件目录" : "🗺️ 版本顺序攻略";
+    if (badge) badge.textContent = isVer ? `v${state.guideVersion}` : `${(VERSION_GUIDES.versions || []).length}版本`;
+  }
+
+  function setSidebarMode(nextMode, opts = {}) {
+    state.sidebarMode = nextMode === "version" ? "version" : "catalog";
+    if (state.sidebarMode === "version") {
+      populateVersionSelect();
+      renderVersionGuideSidebar();
+      if (state.sidebarCollapsed && !isMobileViewport()) {
+        state.sidebarCollapsed = false;
+        const sb = document.getElementById("sidebar");
+        if (sb) sb.classList.remove("collapsed");
+      }
+      if (opts.openMobileDir && isMobileViewport()) {
+        state.mobilePane = "dir";
+        updateLayoutVisibility();
+      }
+    }
+    applySidebarModeUi();
+    if (opts.save !== false) saveUserSettings();
+  }
+
+  (function initVersionGuideSidebar() {
+    const btnToggle = document.getElementById("btnToggleSidebarMode");
+    const selVer = document.getElementById("selGuideVersion");
+    const btnOrder = document.getElementById("btnToggleVerOrder");
+    if (btnToggle) {
+      btnToggle.addEventListener("click", () => {
+        const next = state.sidebarMode === "version" ? "catalog" : "version";
+        setSidebarMode(next, { openMobileDir: true });
+      });
+    }
+    if (selVer) {
+      selVer.addEventListener("change", () => {
+        state.guideVersion = selVer.value;
+        renderVersionGuideSidebar();
+        applySidebarModeUi();
+        saveUserSettings();
+      });
+    }
+    if (btnOrder) {
+      btnOrder.addEventListener("click", () => {
+        state.guideVerAsc = !state.guideVerAsc;
+        populateVersionSelect();
+        renderVersionGuideSidebar();
+        saveUserSettings();
+      });
+    }
+    document.querySelectorAll("#verSubTabs .ver-sub-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        if (tab.disabled) return;
+        state.guideSubTab = tab.dataset.verTab === "guide" ? "guide" : "order";
+        renderVersionGuideSidebar();
+        saveUserSettings();
+      });
+    });
+    populateVersionSelect();
+    applySidebarModeUi();
+    if (state.sidebarMode === "version") renderVersionGuideSidebar();
   })();
 
   function countDescendants(items) {
@@ -10514,17 +10971,29 @@
     let prereqMobileTopHtml = "";
     let prereqFooterHtml = "";
     if (prereqEntry) {
+      const hasT = Array.isArray(prereqEntry.t) && prereqEntry.t.length > 0;
       const hasP = Array.isArray(prereqEntry.p) && prereqEntry.p.length > 0;
       const hasV = Array.isArray(prereqEntry.v) && prereqEntry.v.length > 0;
-      if (hasP || hasV) {
+      if (hasT || hasP || hasV) {
         let barHtml = "";
+        if (hasT) {
+          const firstLine = renderPrereqTokensHtml(prereqEntry.t[0]);
+          const extraCount = prereqEntry.t.length - 1;
+          const moreBtnHtml = extraCount > 0
+            ? ` <button type="button" class="ev-trigger-more-btn" data-cnt="${extraCount}">+ 补充说明 (${extraCount}) ▾</button>`
+            : "";
+          const extraHtml = extraCount > 0
+            ? `<div class="ev-trigger-extra hidden">${prereqEntry.t.slice(1).map((toks) => `<div>${renderPrereqTokensHtml(toks)}</div>`).join("")}</div>`
+            : "";
+          barHtml += `<div class="ev-prereq-row is-trigger"><span class="ev-prereq-badge">🎯 触发条件</span><span class="ev-prereq-text">${firstLine}${moreBtnHtml}</span></div>${extraHtml}`;
+        }
         if (hasP) {
           const pLines = prereqEntry.p.map((toks) => `<span class="ev-prereq-text">${renderPrereqTokensHtml(toks)}</span>`).join(" ");
           barHtml += `<div class="ev-prereq-row"><span class="ev-prereq-badge">🔗 前置事件</span>${pLines}</div>`;
           const fLines = prereqEntry.p.map((toks) => `<div class="ev-prereq-text">${renderPrereqTokensHtml(toks)}</div>`).join("");
           prereqFooterHtml = `<div class="ev-prereq-footer"><div class="ev-prereq-footer-title">🧭 阅读指引 · 本事件为以下后续事件的前置</div>${fLines}</div>`;
         }
-        if (hasV) {
+        if (!hasT && hasV) {
           const vLinks = prereqEntry.v.map((rk) => renderPrereqTokensHtml([[rk]])).join(" ");
           barHtml += `<div class="ev-prereq-row is-prev"><span class="ev-prereq-badge">↩️ 需先完成</span><span class="ev-prereq-text">${vLinks}</span></div>`;
         }
@@ -10582,19 +11051,25 @@
     bindJumpLinks();
   }
 
-  document.getElementById("btnExpandAllBranches").addEventListener("click", () => {
-    const ev = state.bundleData && state.bundleData.events[state.evIdx];
-    if (!ev || !ev.nodes) return;
-    ev.nodes.forEach((n, ni) => {
-      if (n.k === "branch_open" || n.k === "choice") state.expandedBranches.add(ni);
+  const expandAllBtn = document.getElementById("btnExpandAllBranches");
+  if (expandAllBtn) {
+    expandAllBtn.addEventListener("click", () => {
+      const ev = state.bundleData && state.bundleData.events[state.evIdx];
+      if (!ev || !ev.nodes) return;
+      ev.nodes.forEach((n, ni) => {
+        if (n.k === "branch_open" || n.k === "choice") state.expandedBranches.add(ni);
+      });
+      renderCurrentEvent();
     });
-    renderCurrentEvent();
-  });
+  }
 
-  document.getElementById("btnCollapseAllBranches").addEventListener("click", () => {
-    state.expandedBranches.clear();
-    renderCurrentEvent();
-  });
+  const collapseAllBtn = document.getElementById("btnCollapseAllBranches");
+  if (collapseAllBtn) {
+    collapseAllBtn.addEventListener("click", () => {
+      state.expandedBranches.clear();
+      renderCurrentEvent();
+    });
+  }
 
   function bindJumpLinks() {
     scriptScroll.querySelectorAll(".jump-link[data-jump]").forEach((el) => {
@@ -12043,6 +12518,7 @@
     state.bookmarks = state.bookmarks.filter((b) => b.id !== id);
     saveBookmarks();
     updateBookmarkUi();
+    if (typeof highlightActiveVersionItem === "function") highlightActiveVersionItem();
     const f = findBundleMeta(state.bundleId);
     if (f) renderEventList(f.b);
     showToast("已移除该事件书签");
@@ -12061,6 +12537,7 @@
     }
     saveBookmarks();
     updateBookmarkUi();
+    if (typeof highlightActiveVersionItem === "function") highlightActiveVersionItem();
     const f = findBundleMeta(state.bundleId);
     if (f) renderEventList(f.b);
   }
@@ -12141,6 +12618,7 @@
     state.bookmarks = [];
     saveBookmarks();
     updateBookmarkUi();
+    if (typeof highlightActiveVersionItem === "function") highlightActiveVersionItem();
     const f = findBundleMeta(state.bundleId);
     if (f) renderEventList(f.b);
     showToast("🗑️ 已清空全部事件书签");
