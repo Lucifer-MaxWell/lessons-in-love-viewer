@@ -866,7 +866,7 @@
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s, transform 0.2s;
+    transition: opacity 0.16s, transform 0.16s;
     white-space: nowrap;
   }
   .app-toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -4247,12 +4247,15 @@
   .mobile-menu-sheet { display: none; }
   .mobile-visual-toggle-bar { display: none; }
 
-  .float-pane-bar { display: none; }
+  .float-pane-bar,
+  .float-pane-settings,
+  .float-pane-restore-pill,
+  .desktop-only-float-btn { display: none; }
 
   @media (min-width: 861px) {
     .mobile-only-fs { display: none !important; }
 
-    /* Desktop Floating Right Pane (overlay above script, never squeezes text width) */
+    /* Desktop Floating Right Pane (top-right anchored overlay, never squeezes text width) */
     .workspace {
       position: relative;
     }
@@ -4260,22 +4263,28 @@
       position: absolute;
       top: var(--float-pane-top, 96px);
       right: 22px;
+      left: auto;
       width: 376px;
       min-width: 300px;
-      max-width: calc(100% - 48px);
+      max-width: calc(100% - 30px);
       height: auto;
       max-height: var(--float-pane-max-h, calc(100% - 110px));
       z-index: 260;
       background: rgba(15, 20, 32, 0.90);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.24);
+      border: 1px solid rgba(148, 163, 184, 0.26);
       border-radius: 12px;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
       padding: 8px 10px 10px;
-      gap: 10px;
+      gap: 8px;
       overflow-y: auto;
       transition: width 0.18s ease, box-shadow 0.18s ease;
+    }
+    .right-pane.no-blur {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(15, 20, 32, 0.96);
     }
     .right-pane.is-dragging {
       user-select: none;
@@ -4283,44 +4292,138 @@
       border-color: rgba(91, 141, 239, 0.58);
       box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68);
     }
+    .right-pane #cardVisual > .card-title { display: none; }
     .float-pane-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 1px 4px 4px;
+      gap: 6px;
+      padding: 1px 2px 6px;
       margin: -2px -2px 0;
       cursor: grab;
       user-select: none;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
     }
+    .right-pane.is-locked .float-pane-bar { cursor: default; }
     .float-pane-bar:active { cursor: grabbing; }
+    .right-pane.is-locked .float-pane-bar:active { cursor: default; }
+    .float-pane-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }
     .float-pane-grip {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.4px;
-      opacity: 0.78;
-      transition: opacity 0.14s, color 0.14s;
-    }
-    .float-pane-bar:hover .float-pane-grip {
-      opacity: 1;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text);
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      opacity: 0.9;
     }
-    .float-pane-reset {
-      padding: 1px 7px;
-      border-radius: 99px;
-      border: 1px solid rgba(91, 141, 239, 0.42);
-      background: rgba(91, 141, 239, 0.14);
-      color: #93c5fd;
-      font-size: 10.5px;
+    .float-pane-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .float-ctrl-btn {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(23, 32, 51, 0.72);
+      color: var(--text);
+      font-size: 12px;
       cursor: pointer;
-      line-height: 1.4;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
     }
-    .float-pane-reset:hover {
-      background: rgba(91, 141, 239, 0.28);
+    .float-ctrl-btn:hover {
+      background: rgba(91, 141, 239, 0.22);
+      border-color: rgba(96, 165, 250, 0.6);
       color: #fff;
     }
-    .float-pane-reset.hidden { display: none; }
+    .float-ctrl-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(96, 165, 250, 0.65);
+      color: #fff;
+    }
+    .float-pane-settings {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(9, 13, 22, 0.85);
+      border: 1px solid rgba(91, 141, 239, 0.28);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .float-pane-settings.open { display: flex; }
+    .float-set-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .float-set-lbl {
+      min-width: 62px;
+      color: var(--text);
+      font-size: 11.5px;
+    }
+    .float-set-val {
+      min-width: 34px;
+      text-align: right;
+      color: var(--accent-hover);
+      font-size: 11px;
+    }
+    .float-set-chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .float-pane-restore-pill {
+      position: absolute;
+      top: var(--float-pane-top, 96px);
+      right: 22px;
+      z-index: 260;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid rgba(91, 141, 239, 0.55);
+      background: rgba(15, 20, 32, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.48);
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .float-pane-restore-pill:hover {
+      background: var(--accent-soft);
+      border-color: rgba(147, 197, 253, 0.85);
+      color: #fff;
+    }
+    .float-pane-restore-pill.hidden { display: none !important; }
+    .desktop-only-float-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 11px;
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
 
     /* Desktop Stage Size Presets & Zen Visual Mode */
     body.desktop-zen-visual #cardAudio,
@@ -4334,7 +4437,7 @@
     body.desktop-stage-split .right-pane {
       width: min(48vw, 740px);
       min-width: 440px;
-      max-width: calc(100% - 48px);
+      max-width: calc(100% - 30px);
     }
     body.desktop-stage-split .center-pane {
       min-width: 300px;
@@ -4518,7 +4621,10 @@
       flex-direction: column;
       min-height: 0;
     }
-    .float-pane-bar { display: none !important; }
+    .float-pane-bar,
+    .float-pane-settings,
+    .float-pane-restore-pill,
+    .desktop-only-float-btn { display: none !important; }
     .sidebar {
       width: 100% !important;
       min-width: 0 !important;
@@ -5540,18 +5646,34 @@
     </div>
   </main>
 
+  <button class="float-pane-restore-pill hidden" id="btnShowFloatPane" type="button" title="展开右侧悬浮面板">🖼️ 展开画面</button>
   <aside class="right-pane" id="rightPane">
     <div class="float-pane-bar" id="rightPaneDragBar" title="按住拖动悬浮面板位置">
-      <span class="float-pane-grip">⋮⋮ 悬浮面板（可拖动）</span>
-      <button class="float-pane-reset hidden" id="btnResetFloatPane" type="button" title="恢复到右上角默认位置">↺ 归位</button>
+      <div class="float-pane-left">
+        <span class="float-pane-grip" id="floatPaneTitle">⋮⋮ 🖼️ 游戏画面预览</span>
+        <button class="btn desktop-only-stage-size" id="btnCycleStageSize" type="button" title="切换画面预览尺寸 (快捷键 W)" style="padding:1px 7px; font-size:11px;">📐 紧凑</button>
+        <select class="ctl-select" id="selVariant" style="display:none; max-width: 140px; font-size:11px; padding:1px 4px;"></select>
+      </div>
+      <div class="float-pane-controls">
+        <button class="float-ctrl-btn" id="btnFloatPaneSettings" type="button" title="面板设置（透明度、毛玻璃）">⚙️</button>
+        <button class="float-ctrl-btn" id="btnLockFloatPane" type="button" title="锁定面板位置">🔓</button>
+        <button class="float-ctrl-btn" id="btnHideFloatPane" type="button" title="隐藏整个悬浮面板">✕</button>
+      </div>
+    </div>
+    <div class="float-pane-settings" id="floatPaneSettingsBox">
+      <div class="float-set-row">
+        <span class="float-set-lbl">整体透明度</span>
+        <input type="range" id="rngFloatPaneOpacity" min="25" max="100" step="1" value="90" style="flex:1;" />
+        <span class="mono float-set-val" id="floatPaneOpacityVal">90%</span>
+      </div>
+      <div class="float-set-row" style="justify-content:space-between;">
+        <span class="float-set-lbl">背景毛玻璃</span>
+        <label class="float-set-chk"><input type="checkbox" id="chkFloatPaneBlur" checked /> 开启</label>
+      </div>
     </div>
     <div class="card hidden" id="cardVisual">
       <div class="card-title">
         <span>🖼️ 游戏画面预览</span>
-        <span style="display:inline-flex; align-items:center; gap:6px;">
-          <button class="btn desktop-only-stage-size" id="btnCycleStageSize" type="button" title="切换画面预览尺寸 (快捷键 W)" style="padding:2px 7px; font-size:11px;">📐 紧凑</button>
-          <select class="ctl-select" id="selVariant" style="display:none; max-width: 190px;"></select>
-        </span>
       </div>
       <div class="stage-box" id="stageBox" title="点击放大查看">
         <div class="stage-empty" id="stageEmpty">点击任意对话或 scene 指令查看画面</div>
@@ -5575,6 +5697,7 @@
           <span id="stageCgBadge" class="mono" style="color:var(--accent-hover);"></span>
           <button class="btn stage-hide-btn" id="btnHideVisualStage" type="button" title="隐藏游戏画面预览">🙈 隐藏画面</button>
         </span>
+        <button class="btn desktop-only-float-btn" id="btnToggleInspectorPanel" type="button" title="收起右侧「音频设置 / 分支与变量 / 存档状态」面板">◨ 收起面板</button>
       </div>
     </div>
 
@@ -5670,7 +5793,6 @@
   </div>
   <div class="rbb-side">
     <button class="btn" id="btnBottomNextEv" type="button">下一事件 ▶</button>
-    <button class="btn" id="btnToggleInspectorPanel" type="button" title="收起右侧「音频设置 / 分支与变量 / 存档状态」面板">◨ 收起面板</button>
   </div>
 </div>
 
@@ -6775,6 +6897,10 @@
     menuBarCollapsed: false,
     sidebarCollapsed: false,
     inspectorCollapsed: false,
+    floatPaneHidden: false,
+    floatPaneLocked: false,
+    floatPaneOpacity: 0.90,
+    floatPaneBlur: true,
     mrShowBg: true,
     mrLoopMode: "list",
   };
@@ -6924,6 +7050,10 @@
       menuBarCollapsed: Boolean(state.menuBarCollapsed),
       sidebarCollapsed: Boolean(state.sidebarCollapsed),
       inspectorCollapsed: Boolean(state.inspectorCollapsed),
+      floatPaneHidden: Boolean(state.floatPaneHidden),
+      floatPaneLocked: Boolean(state.floatPaneLocked),
+      floatPaneOpacity: Number(Number(state.floatPaneOpacity || 0.90).toFixed(2)),
+      floatPaneBlur: Boolean(state.floatPaneBlur),
       mrShowBg: Boolean(state.mrShowBg),
       mrLoopMode: state.mrLoopMode,
     };
@@ -6946,7 +7076,8 @@
     const boolKeys = [
       "showVisuals", "enableMusic", "enableSound", "preloadMedia", "showLogic",
       "showBranches", "showVars", "showMediaNodes", "showFlow",
-      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "inspectorCollapsed", "mrShowBg",
+      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "inspectorCollapsed",
+      "floatPaneHidden", "floatPaneLocked", "floatPaneBlur", "mrShowBg",
     ];
     for (const k of boolKeys) {
       if (typeof raw[k] === "boolean") state[k] = raw[k];
@@ -6982,6 +7113,9 @@
     }
     if (typeof raw.fontScale === "number" && Number.isFinite(raw.fontScale)) {
       state.fontScale = Math.round(Math.max(0.8, Math.min(1.5, raw.fontScale)) * 100) / 100;
+    }
+    if (typeof raw.floatPaneOpacity === "number" && Number.isFinite(raw.floatPaneOpacity)) {
+      state.floatPaneOpacity = Math.max(0.25, Math.min(1, raw.floatPaneOpacity));
     }
     if (typeof raw.syncAnchorRatio === "number" && Number.isFinite(raw.syncAnchorRatio)) {
       let best = 0.30;
@@ -7042,11 +7176,18 @@
     if (fontResetBtn) fontResetBtn.textContent = Math.round(state.fontScale * 100) + "%";
     setMasterVolume(state.volume, false);
     setSfxVolume(state.sfxVolume, false);
+    const rngFpOp = document.getElementById("rngFloatPaneOpacity");
+    const valFpOp = document.getElementById("floatPaneOpacityVal");
+    const chkFpBlur = document.getElementById("chkFloatPaneBlur");
+    const pctFp = Math.round((Number.isFinite(state.floatPaneOpacity) ? state.floatPaneOpacity : 0.90) * 100);
+    if (rngFpOp) rngFpOp.value = String(pctFp);
+    if (valFpOp) valFpOp.textContent = pctFp + "%";
+    if (chkFpBlur) chkFpBlur.checked = Boolean(state.floatPaneBlur);
     updateKeymapUI();
   }
 
   let appToastTimer = null;
-  function showToast(msg, durationMs = 2000) {
+  function showToast(msg, durationMs = 1100) {
     const el = document.getElementById("appToast");
     if (!el) return;
     el.textContent = msg;
@@ -7061,6 +7202,13 @@
   function resetUserSettingsToDefaults() {
     Object.assign(state, DEFAULT_USER_SETTINGS);
     state.zenMode = false;
+    if (typeof floatPanePos !== "undefined") {
+      floatPanePos.custom = false;
+    }
+    const fpSetBox = document.getElementById("floatPaneSettingsBox");
+    if (fpSetBox) fpSetBox.classList.remove("open");
+    const fpSetBtn = document.getElementById("btnFloatPaneSettings");
+    if (fpSetBtn) fpSetBtn.classList.remove("active");
     try {
       localStorage.removeItem(SETTINGS_STORAGE_KEY);
       localStorage.removeItem("lil_menubar_collapsed_v1");
@@ -7495,7 +7643,7 @@
 
     const ok = await probeGameDirHandle(gameHandle);
     if (!ok) {
-      showToast("⚠️ 未在该目录下找到游戏资源（images / 音频），请选择游戏根目录或 game 文件夹", 3200);
+      showToast("⚠️ 未在该目录下找到游戏资源（images / 音频），请选择游戏根目录或 game 文件夹", 2000);
       return false;
     }
 
@@ -7538,7 +7686,7 @@
     }
 
     if (!matchedHits) {
-      showToast("⚠️ 所选目录中未检测到游戏图片或音频，请选择游戏根目录或 game 文件夹", 3200);
+      showToast("⚠️ 所选目录中未检测到游戏图片或音频，请选择游戏根目录或 game 文件夹", 2000);
       return;
     }
 
@@ -8518,7 +8666,14 @@
     syncAnchorLine.classList.toggle("hidden", !state.syncScroll);
     syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
     const anyRight = state.showVisuals || showInspectorShell;
-    rightPane.classList.toggle("hidden", (isZen && !showDesktopZenStage) || !anyRight);
+    const hideDesktopFloat = !isMob && Boolean(state.floatPaneHidden);
+    const shouldHideRight = (isZen && !showDesktopZenStage) || !anyRight || hideDesktopFloat;
+    rightPane.classList.toggle("hidden", shouldHideRight);
+    const restorePill = document.getElementById("btnShowFloatPane");
+    if (restorePill) {
+      const showRestore = isReader && !isZen && !isMob && (hideDesktopFloat || !anyRight);
+      restorePill.classList.toggle("hidden", !showRestore);
+    }
     rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
     document.body.classList.toggle("mobile-visuals-on", Boolean(state.showVisuals));
     document.body.classList.toggle("desktop-zen-visual", showDesktopZenStage);
@@ -8562,71 +8717,158 @@
     syncFloatingRightPaneLayout();
   }
 
-  const floatPanePos = { custom: false, left: 0, top: 0 };
+  const floatPanePos = { custom: false, right: 22, top: 96 };
   function syncFloatingRightPaneLayout() {
     const ws = document.getElementById("readerWorkspace") || document.querySelector(".workspace");
-    const resetBtn = document.getElementById("btnResetFloatPane");
+    const restorePill = document.getElementById("btnShowFloatPane");
+    const titleEl = document.getElementById("floatPaneTitle");
+    const sizeBtn = document.getElementById("btnCycleStageSize");
+    const lockBtn = document.getElementById("btnLockFloatPane");
     if (!rightPane || !ws) return;
     if (isMobileViewport()) {
       rightPane.style.left = "";
       rightPane.style.top = "";
       rightPane.style.right = "";
+      rightPane.style.opacity = "";
       rightPane.style.removeProperty("--float-pane-top");
       rightPane.style.removeProperty("--float-pane-max-h");
-      if (resetBtn) resetBtn.classList.add("hidden");
+      rightPane.classList.remove("no-blur", "is-locked");
+      if (restorePill) restorePill.style.removeProperty("--float-pane-top");
       return;
     }
+
     const evHeader = ws.querySelector(".event-header");
     const headerH = evHeader && evHeader.offsetParent !== null ? evHeader.offsetHeight : 0;
-    const defaultTop = headerH > 0 ? headerH + 10 : 12;
+    const defaultTop = headerH > 0 ? headerH + 8 : 10;
     rightPane.style.setProperty("--float-pane-top", defaultTop + "px");
+    if (restorePill) {
+      restorePill.style.setProperty("--float-pane-top", defaultTop + "px");
+    }
+
+    const op = Math.max(0.25, Math.min(1, Number.isFinite(state.floatPaneOpacity) ? state.floatPaneOpacity : 0.90));
+    rightPane.style.opacity = String(op);
+    rightPane.classList.toggle("no-blur", !state.floatPaneBlur);
+
+    const locked = Boolean(state.floatPaneLocked);
+    rightPane.classList.toggle("is-locked", locked);
+    if (lockBtn) {
+      lockBtn.textContent = locked ? "🔒" : "🔓";
+      lockBtn.title = locked ? "已锁定位置（点击解锁拖动）" : "锁定面板位置";
+      lockBtn.classList.toggle("active", locked);
+    }
+
+    if (titleEl) {
+      titleEl.textContent = state.showVisuals ? "⋮⋮ 🖼️ 游戏画面预览" : "⋮⋮ 🎛️ 悬浮面板";
+    }
+    if (sizeBtn) {
+      sizeBtn.style.display = state.showVisuals ? "" : "none";
+    }
+
+    // Strict top-right anchoring: never write pixel `left`
+    rightPane.style.left = "auto";
     if (!floatPanePos.custom) {
-      rightPane.style.left = "";
-      rightPane.style.top = "";
-      rightPane.style.right = "";
-      rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${defaultTop + 12}px)`);
-      if (resetBtn) resetBtn.classList.add("hidden");
+      rightPane.style.right = "22px";
+      rightPane.style.top = defaultTop + "px";
+      rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${defaultTop + 10}px)`);
       return;
     }
     const wsW = ws.clientWidth || 0;
     const wsH = ws.clientHeight || 0;
     const paneW = rightPane.offsetWidth || 376;
-    const maxLeft = Math.max(8, wsW - paneW - 22);
+    const maxRight = Math.max(22, wsW - paneW - 8);
     const maxTop = Math.max(8, wsH - 56);
-    const clampedLeft = Math.max(8, Math.min(maxLeft, floatPanePos.left));
+    const clampedRight = Math.max(22, Math.min(maxRight, floatPanePos.right));
     const clampedTop = Math.max(8, Math.min(maxTop, floatPanePos.top));
-    floatPanePos.left = clampedLeft;
+    floatPanePos.right = clampedRight;
     floatPanePos.top = clampedTop;
-    rightPane.style.left = clampedLeft + "px";
+    rightPane.style.right = clampedRight + "px";
     rightPane.style.top = clampedTop + "px";
-    rightPane.style.right = "auto";
-    rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${clampedTop + 12}px)`);
-    if (resetBtn) resetBtn.classList.remove("hidden");
+    rightPane.style.setProperty("--float-pane-max-h", `calc(100% - ${clampedTop + 10}px)`);
   }
 
   (function initFloatingRightPaneDrag() {
     const dragBar = document.getElementById("rightPaneDragBar");
-    const resetBtn = document.getElementById("btnResetFloatPane");
     const ws = document.getElementById("readerWorkspace") || document.querySelector(".workspace");
-    if (!dragBar || !rightPane || !ws) return;
-    if (resetBtn) {
-      resetBtn.addEventListener("click", (e) => {
+    const btnSettings = document.getElementById("btnFloatPaneSettings");
+    const settingsBox = document.getElementById("floatPaneSettingsBox");
+    const btnLock = document.getElementById("btnLockFloatPane");
+    const btnHide = document.getElementById("btnHideFloatPane");
+    const btnShow = document.getElementById("btnShowFloatPane");
+    const rngOpacity = document.getElementById("rngFloatPaneOpacity");
+    const valOpacity = document.getElementById("floatPaneOpacityVal");
+    const chkBlur = document.getElementById("chkFloatPaneBlur");
+
+    if (btnSettings && settingsBox) {
+      btnSettings.addEventListener("click", (e) => {
         e.stopPropagation();
-        floatPanePos.custom = false;
+        const nextOpen = !settingsBox.classList.contains("open");
+        settingsBox.classList.toggle("open", nextOpen);
+        btnSettings.classList.toggle("active", nextOpen);
         syncFloatingRightPaneLayout();
       });
     }
+    if (btnLock) {
+      btnLock.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.floatPaneLocked = !state.floatPaneLocked;
+        syncFloatingRightPaneLayout();
+        saveUserSettings();
+        showToast(state.floatPaneLocked ? "🔒 已锁定悬浮面板位置" : "🔓 已解锁悬浮面板位置");
+      });
+    }
+    if (btnHide) {
+      btnHide.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (settingsBox) settingsBox.classList.remove("open");
+        if (btnSettings) btnSettings.classList.remove("active");
+        state.floatPaneHidden = true;
+        updateLayoutVisibility();
+        saveUserSettings();
+      });
+    }
+    if (btnShow) {
+      btnShow.addEventListener("click", () => {
+        state.floatPaneHidden = false;
+        if (!state.showVisuals && state.inspectorCollapsed) {
+          state.showVisuals = true;
+          const chk = document.getElementById("chkVisuals");
+          if (chk) chk.checked = true;
+          syncPillStyle("chkVisuals", "pillVisuals");
+          applyMediaUpTo(state.activeNodeIdx, "init");
+        }
+        updateLayoutVisibility();
+        saveUserSettings();
+      });
+    }
+    if (rngOpacity) {
+      rngOpacity.addEventListener("input", () => {
+        const pct = Math.max(25, Math.min(100, Number(rngOpacity.value) || 90));
+        state.floatPaneOpacity = pct / 100;
+        if (valOpacity) valOpacity.textContent = pct + "%";
+        syncFloatingRightPaneLayout();
+        saveUserSettings();
+      });
+    }
+    if (chkBlur) {
+      chkBlur.addEventListener("change", () => {
+        state.floatPaneBlur = Boolean(chkBlur.checked);
+        syncFloatingRightPaneLayout();
+        saveUserSettings();
+      });
+    }
+
+    if (!dragBar || !rightPane || !ws) return;
     let dragging = false;
-    let startX = 0, startY = 0, baseLeft = 0, baseTop = 0;
+    let startX = 0, startY = 0, baseRight = 22, baseTop = 0;
     dragBar.addEventListener("pointerdown", (e) => {
-      if (isMobileViewport() || e.button !== 0) return;
-      if (e.target && e.target.closest("#btnResetFloatPane")) return;
+      if (isMobileViewport() || e.button !== 0 || state.floatPaneLocked) return;
+      if (e.target && e.target.closest("button, select, input, label")) return;
       const wsRect = ws.getBoundingClientRect();
       const paneRect = rightPane.getBoundingClientRect();
       dragging = true;
       startX = e.clientX;
       startY = e.clientY;
-      baseLeft = paneRect.left - wsRect.left;
+      baseRight = wsRect.right - paneRect.right;
       baseTop = paneRect.top - wsRect.top;
       rightPane.classList.add("is-dragging");
       try { dragBar.setPointerCapture(e.pointerId); } catch (_) {}
@@ -8635,7 +8877,7 @@
     dragBar.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       floatPanePos.custom = true;
-      floatPanePos.left = baseLeft + (e.clientX - startX);
+      floatPanePos.right = baseRight - (e.clientX - startX);
       floatPanePos.top = baseTop + (e.clientY - startY);
       syncFloatingRightPaneLayout();
     });
@@ -11563,6 +11805,9 @@
 
   function setShowVisuals(nextVal) {
     state.showVisuals = Boolean(nextVal);
+    if (state.showVisuals && state.floatPaneHidden) {
+      state.floatPaneHidden = false;
+    }
     const chk = document.getElementById("chkVisuals");
     if (chk) chk.checked = state.showVisuals;
     syncPillStyle("chkVisuals", "pillVisuals");
@@ -13657,7 +13902,7 @@
     }
     if (parsedPersCount) msgs.push(`persistent 已解析 (${state.loadedPersistent.seenLabelsCount} 条记录)`);
     if (skippedInternal) msgs.push(`已跳过 ${skippedInternal} 个内部临时档`);
-    showToast("💾 " + (msgs.join(" + ") || "已载入"), 3800);
+    showToast("💾 " + (msgs.join(" + ") || "已载入"), 2200);
   }
 
   function openSaveUploadModal() {
@@ -13695,14 +13940,14 @@
       e.preventDefault();
       saveDropzone.classList.remove("dragover");
       if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-        handleSaveFilesSelected(e.dataTransfer.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 3500));
+        handleSaveFilesSelected(e.dataTransfer.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 2200));
       }
     });
   }
   if (inpSaveFiles) {
     inpSaveFiles.addEventListener("change", (e) => {
       if (e.target.files && e.target.files.length) {
-        handleSaveFilesSelected(e.target.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 3500));
+        handleSaveFilesSelected(e.target.files).catch((err) => showToast("❌ 存档解析失败：" + err.message, 2200));
       }
       e.target.value = "";
     });
