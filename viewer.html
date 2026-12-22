@@ -2810,6 +2810,78 @@
     width: 45%;
     animation: mediaIndet 1.2s ease-in-out infinite;
   }
+  .bundle-load-card {
+    margin: 18px 16px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bundle-load-card.is-error {
+    border-color: rgba(217, 119, 148, 0.65);
+  }
+  .bundle-load-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .bundle-load-pct {
+    flex-shrink: 0;
+    padding: 2px 9px;
+    border-radius: 99px;
+    background: rgba(91, 141, 239, 0.16);
+    border: 1px solid rgba(91, 141, 239, 0.42);
+    color: #93c5fd;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .bundle-load-card.is-error .bundle-load-pct {
+    background: rgba(248, 113, 113, 0.14);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+  }
+  .bundle-load-card .media-prog-track {
+    height: 7px;
+  }
+  .bundle-load-detail {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .bundle-load-net-tip {
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: rgba(91, 141, 239, 0.08);
+    border: 1px solid rgba(91, 141, 239, 0.25);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.55;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .bundle-load-net-tip.is-slow {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.48);
+    color: #fcd34d;
+  }
+  .bundle-load-card.is-error .bundle-load-net-tip {
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.38);
+    color: #fecaca;
+  }
+  .bundle-load-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
   .reader-media-banner {
     position: fixed;
     top: 4px;
@@ -6147,8 +6219,10 @@
     return;
   }
 
+  const BUNDLE_RAW_BYTES = {"01_Main_Story__01_Chapter_1_Main":4074050,"01_Main_Story__02_Chapter_2_Main":6657939,"01_Main_Story__03_Chapter_3_Main":6359733,"01_Main_Story__04_Chapter_4_Main":8084378,"02_Secret_Happy_Events__01_Secret_Happy_Events":1298192,"03_Character_Routes__01_Chika":1928043,"03_Character_Routes__02_Yumi":1674887,"03_Character_Routes__03_Ayane":2480952,"03_Character_Routes__04_Sana":1692666,"03_Character_Routes__05_Makoto":1916772,"03_Character_Routes__06_Miku":1727310,"03_Character_Routes__07_Futaba":1821174,"03_Character_Routes__08_Rin":1939457,"03_Character_Routes__09_Ami":1988605,"03_Character_Routes__10_Maya":1922416,"03_Character_Routes__11_Molly":1331084,"03_Character_Routes__12_Tsuneyo":1433353,"03_Character_Routes__13_Uta":1396681,"03_Character_Routes__14_Io":1424969,"03_Character_Routes__15_Nodoka":1655996,"03_Character_Routes__16_Otoha":1119357,"03_Character_Routes__17_Touka":1218954,"03_Character_Routes__18_Yasu":1200079,"03_Character_Routes__19_Noriko":1386702,"03_Character_Routes__20_Kirin":1703904,"03_Character_Routes__21_Sara":1277240,"03_Character_Routes__22_Haruka":1551380,"03_Character_Routes__23_Kaori":1083502,"03_Character_Routes__24_Chinami":843554,"03_Character_Routes__25_Karin":862427,"03_Character_Routes__26_Maki":1117767,"03_Character_Routes__27_Yuki":820514,"03_Character_Routes__28_Niki":1149136,"03_Character_Routes__29_Wakana":843069,"03_Character_Routes__30_Osako":636923,"03_Character_Routes__31_Tsubasa":770444,"03_Character_Routes__32_Tsukasa":659844,"03_Character_Routes__33_Imani":845652,"03_Character_Routes__34_Rika":601927,"03_Character_Routes__35_Nao":627315,"04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops":282488,"04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics":1182459,"05_Minigames_and_Side_Modes__01_Sensei_Quest":93586,"05_Minigames_and_Side_Modes__03_Final_Warning":18961,"05_Minigames_and_Side_Modes__04_Headpat_Central":994695,"05_Minigames_and_Side_Modes__05_Math_Homework":149255,"06_Bonus_Subscribestar_and_Extras__01_Subscribestar_Animated_and_Exclusive":5403748,"06_Bonus_Subscribestar_and_Extras__02_Deleted_Scenes":323100,"06_Bonus_Subscribestar_and_Extras__03_Fanfest_25":926699,"06_Bonus_Subscribestar_and_Extras__04_Nothing_Is_Beautiful_NIB":188128,"06_Bonus_Subscribestar_and_Extras__05_Fanfest_26_TL_Only":555087,"06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels":97590};
+
   const bundleCache = new Map();
-  const bundleInFlight = new Map(); // bundleId -> { promise, resolve, reject }
+  const bundleInFlight = new Map(); // bundleId -> { promise, resolve, reject, progressListeners, lastProgress, emitProgress, abort }
 
   window.__LIL_REGISTER_BUNDLE__ = function (bundleId, data) {
     bundleCache.set(bundleId, data);
@@ -6159,11 +6233,54 @@
     }
   };
 
-  function loadBundle(bundleMeta, cb, onError) {
+  function parseBundleRegisterScript(text, expectedBundleId) {
+    const trimmed = String(text || "").trim();
+    const prefix = "window.__LIL_REGISTER_BUNDLE__(";
+    if (trimmed.startsWith(prefix) && trimmed.endsWith(");")) {
+      const commaIdx = trimmed.indexOf(",");
+      if (commaIdx > prefix.length) {
+        const idLit = trimmed.slice(prefix.length, commaIdx).trim();
+        const jsonPart = trimmed.slice(commaIdx + 1, -2).trim();
+        try {
+          const parsedId = JSON.parse(idLit);
+          const parsedData = JSON.parse(jsonPart);
+          window.__LIL_REGISTER_BUNDLE__(parsedId || expectedBundleId, parsedData);
+          return true;
+        } catch (_) {}
+      }
+    }
+    new Function(trimmed)();
+    return bundleCache.has(expectedBundleId);
+  }
+
+  function loadBundle(bundleMeta, cb, onError, opts = {}) {
+    const onProgress = opts && typeof opts.onProgress === "function" ? opts.onProgress : null;
+    const forceRetry = !!(opts && opts.forceRetry);
+    const knownRawBytes = BUNDLE_RAW_BYTES[bundleMeta.id] || 0;
+
     if (bundleCache.has(bundleMeta.id)) {
+      if (onProgress) {
+        onProgress({
+          phase: "done",
+          loaded: knownRawBytes,
+          total: knownRawBytes,
+          pct: 100,
+          indeterminate: false,
+          estimated: false,
+        });
+      }
       if (typeof cb === "function") cb(bundleCache.get(bundleMeta.id));
       return;
     }
+
+    if (forceRetry && bundleInFlight.has(bundleMeta.id)) {
+      const stale = bundleInFlight.get(bundleMeta.id);
+      bundleInFlight.delete(bundleMeta.id);
+      if (stale && typeof stale.abort === "function") {
+        stale.abort();
+      }
+    }
+
     let entry = bundleInFlight.get(bundleMeta.id);
     if (!entry) {
       let resolveFn;
@@ -6172,31 +6289,224 @@
         resolveFn = resolve;
         rejectFn = reject;
       });
-      entry = { promise, resolve: resolveFn, reject: rejectFn };
+      const progressListeners = new Set();
+      let aborted = false;
+      const emitProgress = (info) => {
+        entry.lastProgress = info;
+        progressListeners.forEach((fn) => {
+          try { fn(info); } catch (_) {}
+        });
+      };
+
+      let abortImpl = () => {
+        aborted = true;
+      };
+
+      entry = {
+        promise,
+        resolve: resolveFn,
+        reject: rejectFn,
+        progressListeners,
+        lastProgress: null,
+        emitProgress,
+        abort: () => abortImpl(),
+      };
       bundleInFlight.set(bundleMeta.id, entry);
 
-      const s = document.createElement("script");
       const sep = bundleMeta.js.includes("?") ? "&" : "?";
-      s.src = "./" + bundleMeta.js + sep + "v=" + DATA_REV;
-      s.onload = () => {
-        if (bundleInFlight.get(bundleMeta.id) === entry) {
-          bundleInFlight.delete(bundleMeta.id);
+      const url = "./" + bundleMeta.js + sep + "v=" + DATA_REV;
+      const canFetchStream =
+        typeof window.fetch === "function" &&
+        window.location &&
+        window.location.protocol !== "file:";
+
+      if (canFetchStream) {
+        const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+        abortImpl = () => {
+          aborted = true;
+          if (ctrl) {
+            try { ctrl.abort(); } catch (_) {}
+          }
+          rejectFn(new Error("已取消加载分册：" + bundleMeta.js));
+        };
+
+        emitProgress({
+          phase: "connecting",
+          loaded: 0,
+          total: knownRawBytes,
+          pct: 0,
+          indeterminate: true,
+          estimated: false,
+        });
+
+        (async () => {
+          try {
+            const fetchOpts = ctrl ? { signal: ctrl.signal } : undefined;
+            const res = await fetch(url, fetchOpts);
+            if (!res.ok) {
+              throw new Error(`HTTP ${res.status} ${res.statusText || ""}`.trim());
+            }
+
+            const contentEncoding = (res.headers.get("content-encoding") || "").toLowerCase();
+            const contentLength = Number(res.headers.get("content-length") || 0);
+            let total = 0;
+            let estimated = false;
+            if (!contentEncoding && contentLength > 0) {
+              total = contentLength;
+            } else if (knownRawBytes > 0) {
+              total = knownRawBytes;
+            } else if (contentLength > 0) {
+              total = Math.round(contentLength * 3.4);
+              estimated = true;
+            }
+
+            let text = "";
+            let loaded = 0;
+            if (res.body && typeof res.body.getReader === "function") {
+              const reader = res.body.getReader();
+              const chunks = [];
+              let lastEmitAt = 0;
+              emitProgress({
+                phase: "downloading",
+                loaded: 0,
+                total,
+                pct: 0,
+                indeterminate: total <= 0,
+                estimated,
+              });
+              while (true) {
+                const { done, value } = await reader.read();
+                if (aborted || bundleInFlight.get(bundleMeta.id) !== entry) {
+                  try { await reader.cancel(); } catch (_) {}
+                  return;
+                }
+                if (done) break;
+                if (value && value.byteLength) {
+                  chunks.push(value);
+                  loaded += value.byteLength;
+                  const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+                  if (now - lastEmitAt >= 50) {
+                    lastEmitAt = now;
+                    const pct = total > 0 ? Math.min(estimated ? 95 : 99, Math.round((loaded / total) * 100)) : 0;
+                    emitProgress({
+                      phase: "downloading",
+                      loaded,
+                      total,
+                      pct,
+                      indeterminate: total <= 0,
+                      estimated,
+                    });
+                  }
+                }
+              }
+              const merged = new Uint8Array(loaded);
+              let offset = 0;
+              for (const chunk of chunks) {
+                merged.set(chunk, offset);
+                offset += chunk.byteLength;
+              }
+              emitProgress({
+                phase: "parsing",
+                loaded,
+                total: total > 0 ? Math.max(total, loaded) : loaded,
+                pct: 100,
+                indeterminate: false,
+                estimated,
+              });
+              await new Promise((r) => setTimeout(r, 0));
+              if (aborted || bundleInFlight.get(bundleMeta.id) !== entry) return;
+              text = new TextDecoder("utf-8").decode(merged);
+            } else {
+              emitProgress({
+                phase: "downloading",
+                loaded: 0,
+                total,
+                pct: 0,
+                indeterminate: true,
+                estimated,
+              });
+              text = await res.text();
+              if (aborted || bundleInFlight.get(bundleMeta.id) !== entry) return;
+              loaded = text.length;
+              emitProgress({
+                phase: "parsing",
+                loaded: knownRawBytes || loaded,
+                total: knownRawBytes || loaded,
+                pct: 100,
+                indeterminate: false,
+                estimated: false,
+              });
+              await new Promise((r) => setTimeout(r, 0));
+            }
+
+            if (aborted || bundleInFlight.get(bundleMeta.id) !== entry) return;
+            parseBundleRegisterScript(text, bundleMeta.id);
+
+            if (bundleInFlight.get(bundleMeta.id) === entry && !bundleCache.has(bundleMeta.id)) {
+              bundleInFlight.delete(bundleMeta.id);
+              rejectFn(new Error("分册脚本未注册数据：" + bundleMeta.js));
+            }
+          } catch (err) {
+            if (bundleInFlight.get(bundleMeta.id) === entry) {
+              bundleInFlight.delete(bundleMeta.id);
+            }
+            if (!aborted) {
+              rejectFn(err || new Error("加载分册失败：" + bundleMeta.js));
+            }
+          }
+        })();
+      } else {
+        const s = document.createElement("script");
+        s.src = url;
+        abortImpl = () => {
+          aborted = true;
+          s.onload = null;
+          s.onerror = null;
           s.remove();
-          rejectFn(new Error("分册脚本未注册数据：" + bundleMeta.js));
-        }
-      };
-      s.onerror = () => {
-        if (bundleInFlight.get(bundleMeta.id) === entry) {
-          bundleInFlight.delete(bundleMeta.id);
-        }
-        s.remove();
-        rejectFn(new Error("加载分册失败：" + bundleMeta.js));
-      };
-      document.head.appendChild(s);
+          rejectFn(new Error("已取消加载分册：" + bundleMeta.js));
+        };
+        emitProgress({
+          phase: "connecting",
+          loaded: 0,
+          total: knownRawBytes,
+          pct: 0,
+          indeterminate: true,
+          estimated: false,
+        });
+        s.onload = () => {
+          if (bundleInFlight.get(bundleMeta.id) === entry) {
+            bundleInFlight.delete(bundleMeta.id);
+            s.remove();
+            rejectFn(new Error("分册脚本未注册数据：" + bundleMeta.js));
+          }
+        };
+        s.onerror = () => {
+          if (bundleInFlight.get(bundleMeta.id) === entry) {
+            bundleInFlight.delete(bundleMeta.id);
+          }
+          s.remove();
+          rejectFn(new Error("加载分册失败：" + bundleMeta.js));
+        };
+        document.head.appendChild(s);
+      }
     }
+
+    if (onProgress) {
+      entry.progressListeners.add(onProgress);
+      if (entry.lastProgress) {
+        try { onProgress(entry.lastProgress); } catch (_) {}
+      }
+    }
+
     entry.promise.then(
-      (data) => { if (typeof cb === "function") cb(data); },
-      (err) => { if (typeof onError === "function") onError(err); }
+      (data) => {
+        if (onProgress) entry.progressListeners.delete(onProgress);
+        if (typeof cb === "function") cb(data);
+      },
+      (err) => {
+        if (onProgress) entry.progressListeners.delete(onProgress);
+        if (typeof onError === "function") onError(err);
+      }
     );
   }
 
@@ -6260,6 +6570,7 @@
     bgmLoadSeq: 0,
     sfxLoadSeq: 0,
     bundleLoadSeq: 0,
+    bundleLoadTimer: null,
     pendingBundleEvent: null,
     canSaveProgress: false,
     resumeDismissed: false,
@@ -9009,21 +9320,133 @@
 
     const loadSeq = ++state.bundleLoadSeq;
     state.pendingBundleEvent = { bundleId, arrIdx: initialArrIdx, opts };
+    if (state.bundleLoadTimer) {
+      clearInterval(state.bundleLoadTimer);
+      state.bundleLoadTimer = null;
+    }
+    const clearBundleLoadTimer = () => {
+      if (state.bundleLoadTimer) {
+        clearInterval(state.bundleLoadTimer);
+        state.bundleLoadTimer = null;
+      }
+    };
 
-    if (!bundleCache.has(bundleId)) {
+    const forceRetry = !!(opts && opts.forceRetry);
+    const shouldShowLoadingCard = !bundleCache.has(bundleId);
+    const loadStartedAt = Date.now();
+    let pctEl = null;
+    let fillEl = null;
+    let detailEl = null;
+    let tipEl = null;
+    let slowActionsEl = null;
+
+    const applyBundleProgressUI = (info) => {
+      if (!shouldShowLoadingCard || loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) return;
+      if (!info) return;
+      const pct = Number.isFinite(info.pct) ? Math.max(0, Math.min(100, info.pct)) : 0;
+      const loaded = Number.isFinite(info.loaded) ? info.loaded : 0;
+      const total = Number.isFinite(info.total) ? info.total : 0;
+      if (info.phase === "connecting") {
+        if (pctEl) pctEl.textContent = "连接中";
+        if (fillEl) {
+          fillEl.classList.add("indeterminate");
+          fillEl.style.width = "";
+        }
+        if (detailEl) {
+          detailEl.textContent = "正在连接服务器获取分册数据…（左侧事件目录已就绪，可先点击你想看的事件）";
+        }
+        evMetaEl.textContent = `${found.b.title || ""} · 连接中`;
+      } else if (info.phase === "downloading") {
+        if (info.indeterminate) {
+          if (pctEl) pctEl.textContent = formatBytes(loaded);
+          if (fillEl) {
+            fillEl.classList.add("indeterminate");
+            fillEl.style.width = "";
+          }
+          if (detailEl) {
+            detailEl.textContent = `已下载 ${formatBytes(loaded)}… · 左侧事件目录已就绪，可先点击你想看的事件`;
+          }
+          evMetaEl.textContent = `${found.b.title || ""} · ${formatBytes(loaded)}`;
+        } else {
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (fillEl) {
+            fillEl.classList.remove("indeterminate");
+            fillEl.style.width = `${pct}%`;
+          }
+          if (detailEl) {
+            const approx = info.estimated ? "约 " : "";
+            detailEl.textContent = `已下载 ${formatBytes(loaded)} / ${approx}${formatBytes(total)}（${pct}%）· 左侧事件目录已就绪，可先点击你想看的事件`;
+          }
+          evMetaEl.textContent = `${found.b.title || ""} · ${pct}%`;
+        }
+      } else if (info.phase === "parsing" || info.phase === "done") {
+        if (pctEl) pctEl.textContent = "100%";
+        if (fillEl) {
+          fillEl.classList.remove("indeterminate");
+          fillEl.style.width = "100%";
+        }
+        if (detailEl) {
+          detailEl.textContent = loaded > 0
+            ? `下载完成（${formatBytes(loaded)}），正在解析剧情数据…`
+            : "下载完成，正在解析剧情数据…";
+        }
+        evMetaEl.textContent = `${found.b.title || ""} · 100%`;
+      }
+    };
+
+    if (shouldShowLoadingCard) {
       state.bundleData = null;
       evTitleEl.textContent = "正在加载分册数据...";
-      evMetaEl.textContent = found.b.title || "";
-      scriptScroll.innerHTML = `<div class="node-row" style="color:var(--muted);padding:16px;">⏳ 正在加载「${escHtml(found.b.title)}」剧情数据，请稍候…（左侧事件目录已就绪，可先点击你想看的事件）</div>`;
+      evMetaEl.textContent = `${found.b.title || ""} · 0%`;
+      scriptScroll.innerHTML = `
+        <div class="bundle-load-card" id="bundleLoadCard">
+          <div class="bundle-load-head">
+            <span>⏳ 正在加载「${escHtml(found.b.title)}」剧情数据</span>
+            <span class="bundle-load-pct" id="bundleLoadPct">0%</span>
+          </div>
+          <div class="media-prog-track">
+            <div class="media-prog-fill indeterminate" id="bundleLoadFill"></div>
+          </div>
+          <div class="bundle-load-detail" id="bundleLoadDetail">正在连接服务器获取分册数据…（左侧事件目录已就绪，可先点击你想看的事件）</div>
+          <div class="bundle-load-net-tip" id="bundleLoadNetTip">🌐 提示：剧情数据托管于 GitHub Pages，若长时间未加载完成或进度停滞，通常是因为需要开启梯子（代理 / VPN）才能正常访问。</div>
+          <div class="bundle-load-actions" id="bundleLoadSlowActions" style="display:none;">
+            <button class="btn primary" id="btnSlowRetryBundleLoad" type="button">↻ 重新加载「${escHtml(found.b.title)}」</button>
+          </div>
+        </div>`;
+      pctEl = document.getElementById("bundleLoadPct");
+      fillEl = document.getElementById("bundleLoadFill");
+      detailEl = document.getElementById("bundleLoadDetail");
+      tipEl = document.getElementById("bundleLoadNetTip");
+      slowActionsEl = document.getElementById("bundleLoadSlowActions");
+      const slowRetryBtn = document.getElementById("btnSlowRetryBundleLoad");
+      if (slowRetryBtn) {
+        slowRetryBtn.addEventListener("click", () => {
+          selectBundle(bundleId, targetEvNum, onLoaded, { ...opts, forceRetry: true });
+        });
+      }
+      state.bundleLoadTimer = setInterval(() => {
+        if (loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) {
+          clearBundleLoadTimer();
+          return;
+        }
+        const elapsedSec = Math.floor((Date.now() - loadStartedAt) / 1000);
+        if (elapsedSec >= 6 && tipEl) {
+          tipEl.classList.add("is-slow");
+          tipEl.textContent = `⚠️ 已等待 ${elapsedSec} 秒仍未加载完成，这通常是因为国内网络直连 GitHub 受阻，需要开启或切换梯子（代理 / VPN）后再试。`;
+          if (slowActionsEl) slowActionsEl.style.display = "flex";
+        }
+      }, 1000);
     }
 
     loadBundle(
       found.b,
       (data) => {
         if (loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) {
+          clearBundleLoadTimer();
           if (typeof opts.onSettled === "function") opts.onSettled(false);
           return;
         }
+        clearBundleLoadTimer();
         state.bundleData = data;
         const pending = state.pendingBundleEvent;
         state.pendingBundleEvent = null;
@@ -9044,27 +9467,38 @@
         if (typeof onLoaded === "function") onLoaded(data);
         if (typeof opts.onSettled === "function") opts.onSettled(true);
       },
-      () => {
+      (err) => {
         if (loadSeq !== state.bundleLoadSeq || state.bundleId !== bundleId) {
+          clearBundleLoadTimer();
           if (typeof opts.onSettled === "function") opts.onSettled(false);
           return;
         }
+        clearBundleLoadTimer();
         state.bundleData = null;
         evTitleEl.textContent = "加载分册失败：" + found.b.title;
         evMetaEl.textContent = found.b.js || "";
+        const errDetail = err && err.message ? escHtml(err.message) : "网络连接中断或超时";
         scriptScroll.innerHTML = `
-          <div class="node-row" style="padding:16px; color:#fca5a5;">
-            ⚠️ 分册数据加载失败（可能是网络波动），请检查连接后重试。
-            <div style="margin-top:10px;">
+          <div class="bundle-load-card is-error">
+            <div class="bundle-load-head">
+              <span>⚠️ 分册「${escHtml(found.b.title)}」加载失败</span>
+              <span class="bundle-load-pct">失败</span>
+            </div>
+            <div class="bundle-load-detail">错误信息：${errDetail}</div>
+            <div class="bundle-load-net-tip">🌐 提示：剧情数据托管于 GitHub Pages，若长时间无法加载或请求失败，通常是因为需要开启或切换梯子（代理 / VPN）才能正常访问。</div>
+            <div class="bundle-load-actions">
               <button class="btn primary" id="btnRetryBundleLoad" type="button">↻ 重新加载「${escHtml(found.b.title)}」</button>
             </div>
           </div>`;
         const retryBtn = document.getElementById("btnRetryBundleLoad");
         if (retryBtn) {
-          retryBtn.addEventListener("click", () => selectBundle(bundleId, targetEvNum, onLoaded, opts));
+          retryBtn.addEventListener("click", () => {
+            selectBundle(bundleId, targetEvNum, onLoaded, { ...opts, forceRetry: true });
+          });
         }
         if (typeof opts.onSettled === "function") opts.onSettled(false);
-      }
+      },
+      { onProgress: applyBundleProgressUI, forceRetry }
     );
   }
 

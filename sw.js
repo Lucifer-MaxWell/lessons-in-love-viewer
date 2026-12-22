@@ -1,5 +1,5 @@
-const SW_VERSION = "lil-sw-v29";
-const SHELL_CACHE = "lil-shell-v26";
+const SW_VERSION = "lil-sw-v30";
+const SHELL_CACHE = "lil-shell-v27";
 const DATA_CACHE = "lil-data-v4";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
@@ -16,6 +16,11 @@ function isHtmlRequest(request, url) {
     url.pathname.endsWith("/viewer") ||
     url.pathname.endsWith("/renpy_save_engine.js")
   );
+}
+
+function isVersionedBundleRequest(url) {
+  if (url.origin !== self.location.origin) return false;
+  return url.pathname.includes("/viewer_data/bundles/") && url.searchParams.has("v");
 }
 
 function isViewerDataRequest(url) {
@@ -137,12 +142,15 @@ async function handleHtmlShell(request) {
   }
 }
 
-async function handleNetworkFirst(request, cacheName) {
+async function handleNetworkFirst(request, cacheName, event) {
   const cache = await caches.open(cacheName);
   try {
     const networkRes = await fetch(request, { cache: "no-cache" });
     if (networkRes && networkRes.ok && networkRes.status === 200) {
-      await cache.put(request, networkRes.clone());
+      const bgWrite = cache.put(request, networkRes.clone()).catch(() => {});
+      if (event && typeof event.waitUntil === "function") {
+        event.waitUntil(bgWrite);
+      }
     }
     return networkRes;
   } catch (err) {
@@ -152,6 +160,21 @@ async function handleNetworkFirst(request, cacheName) {
     if (cached) return cached;
     throw err;
   }
+}
+
+async function handleCacheFirstBg(request, cacheName, event) {
+  const cache = await caches.open(cacheName);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  const networkRes = await fetch(request);
+  if (networkRes && networkRes.ok && networkRes.status === 200) {
+    const bgWrite = cache.put(request, networkRes.clone()).catch(() => {});
+    if (event && typeof event.waitUntil === "function") {
+      event.waitUntil(bgWrite);
+    }
+  }
+  return networkRes;
 }
 
 async function handleCacheFirst(request, cacheName, maxEntries) {
@@ -266,8 +289,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  if (isVersionedBundleRequest(url)) {
+    event.respondWith(handleCacheFirstBg(request, DATA_CACHE, event));
+    return;
+  }
+
   if (isViewerDataRequest(url)) {
-    event.respondWith(handleNetworkFirst(request, DATA_CACHE));
+    event.respondWith(handleNetworkFirst(request, DATA_CACHE, event));
     return;
   }
 
