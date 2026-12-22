@@ -5490,6 +5490,7 @@
   </div>
   <div class="rbb-side">
     <button class="btn" id="btnBottomNextEv" type="button">下一事件 ▶</button>
+    <button class="btn" id="btnToggleInspectorPanel" type="button" title="收起右侧「音频设置 / 分支与变量 / 存档状态」面板">◨ 收起面板</button>
   </div>
 </div>
 
@@ -6591,6 +6592,7 @@
     keymap: "fixed",
     menuBarCollapsed: false,
     sidebarCollapsed: false,
+    inspectorCollapsed: false,
     mrShowBg: true,
     mrLoopMode: "list",
   };
@@ -6739,6 +6741,7 @@
       keymap: state.keymap,
       menuBarCollapsed: Boolean(state.menuBarCollapsed),
       sidebarCollapsed: Boolean(state.sidebarCollapsed),
+      inspectorCollapsed: Boolean(state.inspectorCollapsed),
       mrShowBg: Boolean(state.mrShowBg),
       mrLoopMode: state.mrLoopMode,
     };
@@ -6761,7 +6764,7 @@
     const boolKeys = [
       "showVisuals", "enableMusic", "enableSound", "preloadMedia", "showLogic",
       "showBranches", "showVars", "showMediaNodes", "showFlow",
-      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "mrShowBg",
+      "syncScroll", "menuBarCollapsed", "sidebarCollapsed", "inspectorCollapsed", "mrShowBg",
     ];
     for (const k of boolKeys) {
       if (typeof raw[k] === "boolean") state[k] = raw[k];
@@ -8313,14 +8316,26 @@
     document.getElementById("selCgLang").classList.toggle("dimmed", !state.showVisuals);
     const cardSavePanel = document.getElementById("cardSaveStatusPanel");
     const inspShell = document.getElementById("cardInspectorShell");
+    const isMob = isMobileViewport();
     const hasInspectorTabs = !showDesktopZenStage && (state.showLogic || state.enableMusic || state.enableSound || state.loadedSave);
-    if (inspShell) inspShell.classList.toggle("hidden", !hasInspectorTabs);
+    const showInspectorShell = hasInspectorTabs && (isMob || !state.inspectorCollapsed);
+    if (inspShell) inspShell.classList.toggle("hidden", !showInspectorShell);
     if (cardSavePanel) {
       // keep tab panel controlled by active inspector tab
     }
+    const toggleInspBtn = document.getElementById("btnToggleInspectorPanel");
+    if (toggleInspBtn) {
+      toggleInspBtn.style.display = hasInspectorTabs ? "" : "none";
+      const collapsed = Boolean(state.inspectorCollapsed);
+      toggleInspBtn.textContent = collapsed ? "◧ 展开面板" : "◨ 收起面板";
+      toggleInspBtn.title = collapsed
+        ? "展开右侧「音频设置 / 分支与变量 / 存档状态」面板"
+        : "收起右侧「音频设置 / 分支与变量 / 存档状态」面板";
+      toggleInspBtn.classList.toggle("active", collapsed);
+    }
     syncAnchorLine.classList.toggle("hidden", !state.syncScroll);
     syncAnchorLine.style.top = (state.syncAnchorRatio * 100) + "%";
-    const anyRight = state.showVisuals || hasInspectorTabs;
+    const anyRight = state.showVisuals || showInspectorShell;
     rightPane.classList.toggle("hidden", (isZen && !showDesktopZenStage) || !anyRight);
     rightPane.classList.toggle("mobile-no-visual", !state.showVisuals);
     document.body.classList.toggle("mobile-visuals-on", Boolean(state.showVisuals));
@@ -13469,12 +13484,20 @@
   const rbbSfxRep = document.getElementById("rbbSfxReplay");
   const rbbSfxStp = document.getElementById("rbbSfxStop");
   const rbbVis = document.getElementById("rbbToggleVisuals");
+  const rbbToggleInsp = document.getElementById("btnToggleInspectorPanel");
   if (rbbPrev) rbbPrev.addEventListener("click", () => { state.jumpCarryBgm = null; selectEvent(state.evIdx - 1); });
   if (rbbNext) rbbNext.addEventListener("click", () => { state.jumpCarryBgm = null; selectEvent(state.evIdx + 1); });
   if (rbbPlayPause) rbbPlayPause.addEventListener("click", () => document.getElementById("btnAudioPlayPause").click());
   if (rbbSfxRep) rbbSfxRep.addEventListener("click", () => document.getElementById("btnSfxReplay").click());
   if (rbbSfxStp) rbbSfxStp.addEventListener("click", () => document.getElementById("btnSfxStop").click());
   if (rbbVis) rbbVis.addEventListener("click", () => setShowVisuals(!state.showVisuals));
+  if (rbbToggleInsp) {
+    rbbToggleInsp.addEventListener("click", () => {
+      state.inspectorCollapsed = !state.inspectorCollapsed;
+      updateLayoutVisibility();
+      saveUserSettings();
+    });
+  }
 
   const syncRbbStatus = () => {
     const tEl = document.getElementById("rbbTrackName");
