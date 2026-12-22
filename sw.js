@@ -1,6 +1,6 @@
-const SW_VERSION = "lil-sw-v30";
-const SHELL_CACHE = "lil-shell-v27";
-const DATA_CACHE = "lil-data-v4";
+const SW_VERSION = "lil-sw-v31";
+const SHELL_CACHE = "lil-shell-v28";
+const DATA_CACHE = "lil-data-v5";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
 
@@ -18,9 +18,9 @@ function isHtmlRequest(request, url) {
   );
 }
 
-function isVersionedBundleRequest(url) {
+function isVersionedDataRequest(url) {
   if (url.origin !== self.location.origin) return false;
-  return url.pathname.includes("/viewer_data/bundles/") && url.searchParams.has("v");
+  return url.pathname.includes("/viewer_data/") && url.searchParams.has("v");
 }
 
 function isViewerDataRequest(url) {
@@ -154,9 +154,7 @@ async function handleNetworkFirst(request, cacheName, event) {
     }
     return networkRes;
   } catch (err) {
-    const cached =
-      (await cache.match(request)) ||
-      (await cache.match(request, { ignoreSearch: true }));
+    const cached = await cache.match(request);
     if (cached) return cached;
     throw err;
   }
@@ -289,7 +287,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  if (isVersionedBundleRequest(url)) {
+  if (isVersionedDataRequest(url)) {
     event.respondWith(handleCacheFirstBg(request, DATA_CACHE, event));
     return;
   }

@@ -2810,6 +2810,26 @@
     width: 45%;
     animation: mediaIndet 1.2s ease-in-out infinite;
   }
+  .data-sync-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 16px;
+    background: rgba(245, 158, 11, 0.14);
+    border-bottom: 1px solid rgba(245, 158, 11, 0.42);
+    color: #fde68a;
+    font-size: 12.5px;
+    line-height: 1.45;
+    z-index: 380;
+  }
+  .data-sync-banner.show { display: flex; flex-wrap: wrap; }
+  .data-sync-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
   .bundle-load-card {
     margin: 18px 16px;
     padding: 16px 18px;
@@ -5074,6 +5094,14 @@
   </div>
 </header>
 
+<div class="data-sync-banner" id="dataSyncBanner" role="status" aria-live="polite">
+  <span id="dataSyncBannerText">🔄 检测到新版页面与剧情数据已上线，刷新即可同步最新版本。</span>
+  <div class="data-sync-banner-actions">
+    <button class="btn primary" id="btnDataSyncReload" type="button" style="padding:4px 10px; font-size:12px;">↻ 立即刷新同步</button>
+    <button class="btn" id="btnDataSyncDismiss" type="button" style="padding:4px 8px; font-size:12px;">稍后</button>
+  </div>
+</div>
+
 <div class="reader-media-banner" id="readerMediaBanner" role="status" aria-live="polite">
   <div class="rmb-row">
     <span id="readerMediaBannerText" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
@@ -6197,18 +6225,18 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261222b"></script>
-<script src="./viewer_data/music_catalog.js?v=20261222b"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261222b"></script>
-<script src="./viewer_data/game_defaults.js?v=20261222b"></script>
-<script src="./viewer_data/cipher_annotations.js?v=20261222b"></script>
-<script src="./viewer_data/hint_mod_data.js?v=20261222b"></script>
-<script src="./viewer_data/scene_transitions.js?v=20261222b"></script>
-<script src="./viewer_data/hub_dispatchers.js?v=20261222b"></script>
+<script src="./viewer_data/catalog.js?v=20261222c"></script>
+<script src="./viewer_data/music_catalog.js?v=20261222c"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261222c"></script>
+<script src="./viewer_data/game_defaults.js?v=20261222c"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261222c"></script>
+<script src="./viewer_data/hint_mod_data.js?v=20261222c"></script>
+<script src="./viewer_data/scene_transitions.js?v=20261222c"></script>
+<script src="./viewer_data/hub_dispatchers.js?v=20261222c"></script>
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
-  const DATA_REV = "20261222b";
+  const DATA_REV = "20261222c";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -6219,7 +6247,37 @@
     return;
   }
 
-  const BUNDLE_RAW_BYTES = {"01_Main_Story__01_Chapter_1_Main":4074050,"01_Main_Story__02_Chapter_2_Main":6657939,"01_Main_Story__03_Chapter_3_Main":6359733,"01_Main_Story__04_Chapter_4_Main":8084378,"02_Secret_Happy_Events__01_Secret_Happy_Events":1298192,"03_Character_Routes__01_Chika":1928043,"03_Character_Routes__02_Yumi":1674887,"03_Character_Routes__03_Ayane":2480952,"03_Character_Routes__04_Sana":1692666,"03_Character_Routes__05_Makoto":1916772,"03_Character_Routes__06_Miku":1727310,"03_Character_Routes__07_Futaba":1821174,"03_Character_Routes__08_Rin":1939457,"03_Character_Routes__09_Ami":1988605,"03_Character_Routes__10_Maya":1922416,"03_Character_Routes__11_Molly":1331084,"03_Character_Routes__12_Tsuneyo":1433353,"03_Character_Routes__13_Uta":1396681,"03_Character_Routes__14_Io":1424969,"03_Character_Routes__15_Nodoka":1655996,"03_Character_Routes__16_Otoha":1119357,"03_Character_Routes__17_Touka":1218954,"03_Character_Routes__18_Yasu":1200079,"03_Character_Routes__19_Noriko":1386702,"03_Character_Routes__20_Kirin":1703904,"03_Character_Routes__21_Sara":1277240,"03_Character_Routes__22_Haruka":1551380,"03_Character_Routes__23_Kaori":1083502,"03_Character_Routes__24_Chinami":843554,"03_Character_Routes__25_Karin":862427,"03_Character_Routes__26_Maki":1117767,"03_Character_Routes__27_Yuki":820514,"03_Character_Routes__28_Niki":1149136,"03_Character_Routes__29_Wakana":843069,"03_Character_Routes__30_Osako":636923,"03_Character_Routes__31_Tsubasa":770444,"03_Character_Routes__32_Tsukasa":659844,"03_Character_Routes__33_Imani":845652,"03_Character_Routes__34_Rika":601927,"03_Character_Routes__35_Nao":627315,"04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops":282488,"04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics":1182459,"05_Minigames_and_Side_Modes__01_Sensei_Quest":93586,"05_Minigames_and_Side_Modes__03_Final_Warning":18961,"05_Minigames_and_Side_Modes__04_Headpat_Central":994695,"05_Minigames_and_Side_Modes__05_Math_Homework":149255,"06_Bonus_Subscribestar_and_Extras__01_Subscribestar_Animated_and_Exclusive":5403748,"06_Bonus_Subscribestar_and_Extras__02_Deleted_Scenes":323100,"06_Bonus_Subscribestar_and_Extras__03_Fanfest_25":926699,"06_Bonus_Subscribestar_and_Extras__04_Nothing_Is_Beautiful_NIB":188128,"06_Bonus_Subscribestar_and_Extras__05_Fanfest_26_TL_Only":555087,"06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels":97590};
+  const BUNDLE_RAW_BYTES = {"01_Main_Story__01_Chapter_1_Main":4074068,"01_Main_Story__02_Chapter_2_Main":6657890,"01_Main_Story__03_Chapter_3_Main":6359751,"01_Main_Story__04_Chapter_4_Main":8084396,"02_Secret_Happy_Events__01_Secret_Happy_Events":1298210,"03_Character_Routes__01_Chika":1928061,"03_Character_Routes__02_Yumi":1674905,"03_Character_Routes__03_Ayane":2480970,"03_Character_Routes__04_Sana":1692684,"03_Character_Routes__05_Makoto":1916790,"03_Character_Routes__06_Miku":1727328,"03_Character_Routes__07_Futaba":1821192,"03_Character_Routes__08_Rin":1939475,"03_Character_Routes__09_Ami":1988623,"03_Character_Routes__10_Maya":1922434,"03_Character_Routes__11_Molly":1331102,"03_Character_Routes__12_Tsuneyo":1433371,"03_Character_Routes__13_Uta":1396699,"03_Character_Routes__14_Io":1424987,"03_Character_Routes__15_Nodoka":1656014,"03_Character_Routes__16_Otoha":1119375,"03_Character_Routes__17_Touka":1218972,"03_Character_Routes__18_Yasu":1200097,"03_Character_Routes__19_Noriko":1386720,"03_Character_Routes__20_Kirin":1703841,"03_Character_Routes__21_Sara":1277190,"03_Character_Routes__22_Haruka":1551398,"03_Character_Routes__23_Kaori":1083520,"03_Character_Routes__24_Chinami":843572,"03_Character_Routes__25_Karin":862445,"03_Character_Routes__26_Maki":1117785,"03_Character_Routes__27_Yuki":820532,"03_Character_Routes__28_Niki":1149154,"03_Character_Routes__29_Wakana":843087,"03_Character_Routes__30_Osako":636941,"03_Character_Routes__31_Tsubasa":770462,"03_Character_Routes__32_Tsukasa":659862,"03_Character_Routes__33_Imani":845670,"03_Character_Routes__34_Rika":601945,"03_Character_Routes__35_Nao":627333,"04_Daily_Hubs_and_Generics__01_Daily_Hub_Loops":282506,"04_Daily_Hubs_and_Generics__02_Dorm_and_Chapter_Generics":1182477,"05_Minigames_and_Side_Modes__01_Sensei_Quest":93604,"05_Minigames_and_Side_Modes__03_Final_Warning":18961,"05_Minigames_and_Side_Modes__04_Headpat_Central":994713,"05_Minigames_and_Side_Modes__05_Math_Homework":149273,"06_Bonus_Subscribestar_and_Extras__01_Subscribestar_Animated_and_Exclusive":5403766,"06_Bonus_Subscribestar_and_Extras__02_Deleted_Scenes":323118,"06_Bonus_Subscribestar_and_Extras__03_Fanfest_25":926717,"06_Bonus_Subscribestar_and_Extras__04_Nothing_Is_Beautiful_NIB":188146,"06_Bonus_Subscribestar_and_Extras__05_Fanfest_26_TL_Only":555105,"06_Bonus_Subscribestar_and_Extras__06_Misc_Remaining_Labels":97608};
+
+  function showDataSyncBanner(message) {
+    const banner = document.getElementById("dataSyncBanner");
+    const txt = document.getElementById("dataSyncBannerText");
+    if (!banner) return;
+    if (txt && message) txt.textContent = message;
+    banner.classList.add("show");
+  }
+  const btnSyncReload = document.getElementById("btnDataSyncReload");
+  if (btnSyncReload) {
+    btnSyncReload.addEventListener("click", async () => {
+      try {
+        if (typeof caches !== "undefined" && typeof caches.keys === "function") {
+          const keys = await caches.keys();
+          await Promise.all(keys.filter((k) => k.startsWith("lil-data-") || k.startsWith("lil-shell-")).map((k) => caches.delete(k)));
+        }
+      } catch (_) {}
+      location.reload();
+    });
+  }
+  const btnSyncDismiss = document.getElementById("btnDataSyncDismiss");
+  if (btnSyncDismiss) {
+    btnSyncDismiss.addEventListener("click", () => {
+      const banner = document.getElementById("dataSyncBanner");
+      if (banner) banner.classList.remove("show");
+    });
+  }
+  if (CAT.rev && CAT.rev !== DATA_REV) {
+    showDataSyncBanner(`⚠️ 检测到页面版本 (${DATA_REV}) 与目录数据版本 (${CAT.rev}) 不一致，已启用自动校准，建议刷新页面同步最新版本。`);
+  }
 
   const bundleCache = new Map();
   const bundleInFlight = new Map(); // bundleId -> { promise, resolve, reject, progressListeners, lastProgress, emitProgress, abort }
@@ -6256,7 +6314,7 @@
   function loadBundle(bundleMeta, cb, onError, opts = {}) {
     const onProgress = opts && typeof opts.onProgress === "function" ? opts.onProgress : null;
     const forceRetry = !!(opts && opts.forceRetry);
-    const knownRawBytes = BUNDLE_RAW_BYTES[bundleMeta.id] || 0;
+    const knownRawBytes = (bundleMeta && bundleMeta.bytes) || BUNDLE_RAW_BYTES[bundleMeta.id] || 0;
 
     if (bundleCache.has(bundleMeta.id)) {
       if (onProgress) {
@@ -9451,17 +9509,56 @@
         const pending = state.pendingBundleEvent;
         state.pendingBundleEvent = null;
 
+        // Reconcile catalog event metadata against real loaded bundle to eliminate cache-skew shifts
+        const catEvs = Array.isArray(found.b.events) ? found.b.events : [];
+        const realEvs = Array.isArray(data.events) ? data.events : [];
+        const revSkew = Boolean(data.rev && CAT.rev && data.rev !== CAT.rev);
+        let catalogSkewed = revSkew || catEvs.length !== realEvs.length;
+        if (!catalogSkewed) {
+          for (let ci = 0; ci < realEvs.length; ci++) {
+            const ce = catEvs[ci];
+            const re = realEvs[ci];
+            if (!ce || ce.idx !== re.idx || ce.rl !== re.rl) {
+              catalogSkewed = true;
+              break;
+            }
+          }
+        }
+        if (catalogSkewed && realEvs.length) {
+          found.b.events = realEvs.map((ev) => {
+            let sc = 0;
+            let lc = 0;
+            const ns = Array.isArray(ev.nodes) ? ev.nodes : [];
+            for (let ni = 0; ni < ns.length; ni++) {
+              const k = ns[ni] && ns[ni].k;
+              if (k === "say" || k === "choice") sc++;
+              else if (k && k !== "sublabel") lc++;
+            }
+            return { idx: ev.idx, rl: ev.rl, en: ev.en || ev.rl, zh: ev.zh || "", sc, lc };
+          });
+          showDataSyncBanner("⚠️ 检测到本地目录缓存与分册版本不一致，已自动按分册真实数据校准当前目录。建议刷新同步全站最新数据。");
+        }
+
         let idxInArr = initialArrIdx;
         let finalOpts = opts;
+        let desiredRl = (pending && pending.bundleId === bundleId && pending.targetRl) ? pending.targetRl : "";
         if (pending && pending.bundleId === bundleId) {
           if (typeof pending.arrIdx === "number") idxInArr = pending.arrIdx;
           if (pending.opts) finalOpts = pending.opts;
         }
-        if (targetEvNum !== null && targetEvNum !== undefined && (!pending || pending.arrIdx === initialArrIdx)) {
-          const k = data.events.findIndex((e) => e.idx === targetEvNum);
+        if (desiredRl) {
+          const byRl = realEvs.findIndex((e) => e.rl === desiredRl);
+          if (byRl >= 0) idxInArr = byRl;
+        } else if (targetEvNum !== null && targetEvNum !== undefined && (!pending || pending.arrIdx === initialArrIdx)) {
+          const k = realEvs.findIndex((e) => e.idx === targetEvNum);
           if (k >= 0) idxInArr = k;
         }
-        idxInArr = Math.max(0, Math.min(data.events.length - 1, idxInArr));
+        idxInArr = Math.max(0, Math.min(realEvs.length - 1, idxInArr));
+
+        if (catalogSkewed) {
+          state.evIdx = idxInArr;
+          renderEventList(found.b);
+        }
 
         selectEvent(idxInArr, finalOpts);
         if (typeof onLoaded === "function") onLoaded(data);
@@ -9512,6 +9609,8 @@
       const div = document.createElement("div");
       div.className = "ev-item" + (i === state.evIdx ? " active" : "");
       div.dataset.arrIdx = i;
+      div.dataset.rl = ev.rl || "";
+      div.dataset.evIdx = String(ev.idx);
       const disp = titleZh && titleZh !== titleEn ? `${titleZh} / ${titleEn}` : titleEn;
       const starHtml = isEventBookmarked(bundleMeta.id, ev.idx) ? `<span class="ev-star" title="已收藏">★</span>` : "";
       const effStore = getEffectiveSaveStore();
@@ -9535,6 +9634,7 @@
           state.pendingBundleEvent = {
             bundleId: bundleMeta.id,
             arrIdx: i,
+            targetRl: ev.rl || "",
             opts: { switchMobileToScript: true },
           };
           if (isMobileViewport() && state.mobilePane === "dir") {
@@ -9543,7 +9643,12 @@
           }
           return;
         }
-        selectEvent(i, { switchMobileToScript: true });
+        let targetArrIdx = i;
+        if (ev.rl && Array.isArray(state.bundleData.events)) {
+          const byRl = state.bundleData.events.findIndex((e) => e.rl === ev.rl);
+          if (byRl >= 0) targetArrIdx = byRl;
+        }
+        selectEvent(targetArrIdx, { switchMobileToScript: true });
       });
       eventListEl.appendChild(div);
     });
@@ -12441,12 +12546,20 @@
     if (m) m.classList.remove("open");
   }
 
+  let swHadControllerAtBoot = false;
   function registerServiceWorker() {
     const badge = document.getElementById("swCacheBadge");
     if (IS_LOCAL_HOST || !("serviceWorker" in navigator)) {
       if (badge) badge.textContent = IS_LOCAL_HOST ? "本地调试" : "不支持";
       return;
     }
+    swHadControllerAtBoot = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (swHadControllerAtBoot) {
+        showDataSyncBanner("🔄 检测到新版页面与剧情数据已上线，点击「立即刷新同步」即可避免目录或编号错位。");
+      }
+      swHadControllerAtBoot = true;
+    });
     navigator.serviceWorker
       .register("./sw.js")
       .then((reg) => {
