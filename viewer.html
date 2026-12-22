@@ -6125,18 +6125,18 @@
   <button class="floating-fs-btn" id="btnFloatingToggleVisuals" type="button" title="显示或隐藏游戏画面预览">🖼️ 显示画面</button>
 </div>
 
-<script src="./viewer_data/catalog.js?v=20261221a"></script>
-<script src="./viewer_data/music_catalog.js?v=20261221a"></script>
-<script src="./viewer_data/audio_lite_map.js?v=20261221a"></script>
-<script src="./viewer_data/game_defaults.js?v=20261221a"></script>
-<script src="./viewer_data/cipher_annotations.js?v=20261221a"></script>
-<script src="./viewer_data/hint_mod_data.js?v=20261221a"></script>
-<script src="./viewer_data/scene_transitions.js?v=20261221a"></script>
-<script src="./viewer_data/hub_dispatchers.js?v=20261221a"></script>
+<script src="./viewer_data/catalog.js?v=20261222b"></script>
+<script src="./viewer_data/music_catalog.js?v=20261222b"></script>
+<script src="./viewer_data/audio_lite_map.js?v=20261222b"></script>
+<script src="./viewer_data/game_defaults.js?v=20261222b"></script>
+<script src="./viewer_data/cipher_annotations.js?v=20261222b"></script>
+<script src="./viewer_data/hint_mod_data.js?v=20261222b"></script>
+<script src="./viewer_data/scene_transitions.js?v=20261222b"></script>
+<script src="./viewer_data/hub_dispatchers.js?v=20261222b"></script>
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
-  const DATA_REV = "20261222a";
+  const DATA_REV = "20261222b";
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -9088,7 +9088,7 @@
         <div class="ev-title">${saveSeenHtml}${starHtml}[${String(ev.idx).padStart(3, "0")}] ${escHtml(disp)}</div>
         <div class="ev-sub">
           <span class="mono">${escHtml(ev.rl)}</span>
-          <span class="ev-count-tag">${ev.xr ? "跨区引用" : `${ev.sc}句 · ${ev.lc}逻辑`}</span>
+          <span class="ev-count-tag">${ev.sc}句 · ${ev.lc}逻辑</span>
         </div>
       `;
       div.addEventListener("click", () => {
@@ -9315,7 +9315,11 @@
           `${lineBadge}<span class="badge b-flow">↩️ RETURN</span></div>`;
       }
       const curEv = state.bundleData && state.bundleData.events ? state.bundleData.events[state.evIdx] : null;
-      const canJump = Boolean((n.tg && CAT.label_index[n.tg]) || (curEv && n.tg && findLabelInEvent(curEv, n.tg)));
+      const canJump = Boolean(
+        (n.tg && CAT.label_index[n.tg]) ||
+        (n.tg && HUB_DATA && HUB_DATA.namedMenus && HUB_DATA.namedMenus[n.tg]) ||
+        (curEv && n.tg && findLabelInEvent(curEv, n.tg))
+      );
       const link = canJump
         ? `<span class="jump-link mono" data-jump="${escHtml(n.tg)}">${escHtml(n.tg)}</span>`
         : `<code class="mono">${escHtml(n.tg)}</code>`;
@@ -9373,12 +9377,12 @@
 
     if (ev.xr) {
       evMetaEl.innerHTML = `根标签: <span class="mono">${escHtml(ev.rl)}</span>`;
-      scriptScroll.innerHTML = `
-        <div class="node-row logic-flow" style="padding:14px;">
-          ※ 本事件已收录在 <strong>${escHtml(ev.xr)}</strong>，
-          <span class="jump-link" data-jump="${escHtml(ev.rl)}">点击直接跳转至原收录位置 (${escHtml(ev.rl)})</span>
-        </div>`;
-      bindJumpLinks();
+      scriptScroll.innerHTML = "";
+      if (ev.rl) {
+        jumpToLabel(ev.rl, { recordHistory: false });
+      } else {
+        scriptScroll.innerHTML = `<div class="node-row logic-flow" style="padding:14px;">暂无可显示的正文内容。</div>`;
+      }
       return;
     }
 
@@ -9450,7 +9454,7 @@
   }
 
   function findLabelInEvent(ev, labelName) {
-    if (!ev || !Array.isArray(ev.nodes) || !labelName) return null;
+    if (!ev || ev.xr || !Array.isArray(ev.nodes) || !ev.nodes.length || !labelName) return null;
     for (let i = 0; i < ev.nodes.length; i++) {
       const nd = ev.nodes[i];
       if (nd && nd.k === "sublabel" && nd.lb === labelName) {
@@ -9533,7 +9537,8 @@
       ? CSS.escape(labelName)
       : String(labelName).replace(/"/g, '\\"');
     const el = scriptScroll.querySelector(`.sublabel-divider[data-ni="${target.idx}"]`)
-      || scriptScroll.querySelector(`.sublabel-divider[data-sublabel="${escLb}"]`);
+      || scriptScroll.querySelector(`.sublabel-divider[data-sublabel="${escLb}"]`)
+      || scriptScroll.querySelector(`.node-row[data-ni="${target.idx}"]`);
 
     activateNode(target.idx, "click");
     let targetTop = Math.round(scriptScroll.scrollTop || 0);
@@ -9554,7 +9559,8 @@
     }
     if (opts.silentToast !== true) {
       const lnNum = ev.nodes[target.idx] ? ev.nodes[target.idx].ln : "";
-      showToast(`↪️ 已跳转至子标签：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
+      const kindLabel = target.kind === "menu" ? "菜单" : "子标签";
+      showToast(`↪️ 已跳转至${kindLabel}：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
     }
     return true;
   }
@@ -9569,7 +9575,8 @@
       return scrollToLabelInCurrentEvent(labelName, opts);
     }
 
-    const loc = CAT.label_index[labelName];
+    const menuLoc = HUB_DATA && HUB_DATA.namedMenus ? HUB_DATA.namedMenus[labelName] : null;
+    const loc = CAT.label_index[labelName] || (menuLoc ? [menuLoc[0], menuLoc[1]] : null);
     if (!loc) {
       showToast("未在已提取目录中找到标签: " + labelName);
       return false;
@@ -9581,12 +9588,13 @@
         carryEnv: opts.carryVnEnv,
         envOverride: opts.vnEnv,
         carrySceneNode: opts.carrySceneNode || null,
+        targetNodeIdx: menuLoc && typeof menuLoc[2] === "number" ? menuLoc[2] : undefined,
         preserveRollback: opts.preserveRollback !== false,
       });
       return;
     }
       const inTarget = findLabelInEvent(ev, labelName);
-      if (inTarget && inTarget.kind === "sublabel") {
+      if (inTarget && (inTarget.kind === "sublabel" || inTarget.kind === "menu")) {
         scrollToLabelInCurrentEvent(labelName, { smooth: false, recordHistory: false, silentToast: true });
         const curHist = state.navHistory[state.navHistoryIdx];
         if (curHist && curHist.mode === "reader" && curHist.bundleId === state.bundleId && curHist.evIdx === state.evIdx) {
@@ -9598,7 +9606,15 @@
           updateNavHistoryButtons();
         }
         const lnNum = ev.nodes[inTarget.idx] ? ev.nodes[inTarget.idx].ln : "";
-        showToast(`↪️ 已跳转至子标签：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
+        const kindLabel = inTarget.kind === "menu" ? "菜单" : "子标签";
+        showToast(`↪️ 已跳转至${kindLabel}：${labelName}${lnNum ? ` (L${lnNum})` : ""}`);
+      } else if (menuLoc && typeof menuLoc[2] === "number" && ev && Array.isArray(ev.nodes) && menuLoc[2] >= 0 && menuLoc[2] < ev.nodes.length) {
+        expandAncestorsOfNode(ev, menuLoc[2]);
+        renderCurrentEvent();
+        activateNode(menuLoc[2], "click");
+        const row = scriptScroll.querySelector(`.node-row[data-ni="${menuLoc[2]}"]`);
+        if (row) scrollRowToAnchor(row, false);
+        showToast(`↪️ 已跳转至菜单：${labelName}`);
       }
     };
 
@@ -14538,11 +14554,12 @@
       if (!stepOpts.isSkipping) return;
     }
     const ev = state.bundleData && state.bundleData.events[state.evIdx];
-    if (!ev || !ev.nodes || !ev.nodes.length) return;
-    if (ev.xr) {
+    if (!ev) return;
+    if (ev.xr && ev.rl) {
       jumpToLabel(ev.rl, { preserveRollback: true });
       return;
     }
+    if (!ev.nodes || !ev.nodes.length) return;
     const overlay = document.getElementById("vnChoiceOverlay");
     if (overlay && overlay.classList.contains("show")) return;
 
