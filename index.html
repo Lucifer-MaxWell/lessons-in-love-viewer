@@ -579,6 +579,108 @@
     border-color: rgba(96, 165, 250, 0.55);
     color: var(--accent-text);
   }
+  .ev-prereq-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    background: rgba(91, 141, 239, 0.08);
+    border: 1px solid rgba(91, 141, 239, 0.28);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .ev-prereq-bar.hidden { display: none; }
+  .ev-prereq-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+  }
+  .ev-prereq-row.is-prev {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .ev-prereq-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    color: #c7d2fe;
+    flex-shrink: 0;
+  }
+  .ev-prereq-row.is-prev .ev-prereq-badge {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.34);
+    color: #cbd5e1;
+  }
+  .ev-prereq-text {
+    display: inline;
+    word-break: break-word;
+  }
+  .ev-prereq-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 7px;
+    margin: 0 1px;
+    border-radius: 99px;
+    border: 1px solid rgba(96, 165, 250, 0.48);
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    font-size: 11.5px;
+    font-family: inherit;
+    line-height: 1.5;
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.12s;
+  }
+  .ev-prereq-link:hover {
+    background: rgba(59, 130, 246, 0.3);
+    border-color: rgba(147, 197, 253, 0.85);
+    color: #ffffff;
+    text-decoration: underline;
+  }
+  .ev-prereq-row.is-prev .ev-prereq-link {
+    border-color: rgba(148, 163, 184, 0.38);
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+    font-size: 11px;
+  }
+  .ev-prereq-row.is-prev .ev-prereq-link:hover {
+    background: rgba(91, 141, 239, 0.24);
+    border-color: rgba(147, 197, 253, 0.65);
+    color: #fff;
+  }
+  .ev-prereq-footer {
+    margin: 26px 0 12px;
+    padding: 13px 15px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(59, 130, 246, 0.07) 100%);
+    border: 1px solid rgba(129, 140, 248, 0.36);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .ev-prereq-bar.ev-prereq-mobile-top { display: none; }
+  @media (max-width: 860px) {
+    .ev-prereq-bar.ev-prereq-mobile-top {
+      display: flex;
+      margin: 2px 0 12px;
+    }
+    .ev-prereq-bar.ev-prereq-mobile-top.hidden { display: none; }
+  }
+  .ev-prereq-footer-title {
+    font-weight: 700;
+    color: #c7d2fe;
+    font-size: 12.5px;
+  }
 
   .script-wrap {
     position: relative;
@@ -5426,6 +5528,7 @@
           <button class="ev-chip-btn" id="btnLaunchGameHere" type="button" title="切换为游戏模式继续体验当前剧情">🎮 游玩本段</button>
         </div>
       </div>
+      <div class="ev-prereq-bar hidden" id="evPrereqBar"></div>
       <div style="display:none;">
         <button id="btnPrevEv"></button>
         <button id="btnNextEv"></button>
@@ -6311,10 +6414,12 @@
 <script src="./viewer_data/hint_mod_data.js?v=20261222c"></script>
 <script src="./viewer_data/scene_transitions.js?v=20261222c"></script>
 <script src="./viewer_data/hub_dispatchers.js?v=20261222c"></script>
+<script src="./viewer_data/event_prereqs.js?v=20261222d"></script>
 <script src="./renpy_save_engine.js?v=20261221i"></script>
 <script>
 (function () {
   const DATA_REV = "20261222c";
+  const EVENT_PREREQS = window.__LIL_EVENT_PREREQS__ || { refs: {}, byKey: {}, byLabel: {} };
   const HUB_DATA = window.__LIL_HUB_DATA__ || { defaultVars: {}, dispatchers: {}, namedMenus: {}, phoneContacts: [] };
   const GAME_DEFAULTS = window.__LIL_GAME_DEFAULTS__ || { vars: {}, chars: { byId: {}, byName: {} }, gui: {} };
   const SAVE_ENGINE = window.LilSaveEngine || null;
@@ -9919,6 +10024,60 @@
     return rootItems;
   }
 
+  function getEventPrereqEntry(bundleId, ev) {
+    if (!ev || !EVENT_PREREQS) return null;
+    const byKey = EVENT_PREREQS.byKey || {};
+    const byLabel = EVENT_PREREQS.byLabel || {};
+    const direct = byKey[`${bundleId}:${ev.idx}`];
+    if (direct) return direct;
+    if (ev.rl && byLabel[ev.rl] && byKey[byLabel[ev.rl]]) return byKey[byLabel[ev.rl]];
+    return null;
+  }
+
+  function renderPrereqTokensHtml(tokens) {
+    const refs = (EVENT_PREREQS && EVENT_PREREQS.refs) || {};
+    return (tokens || []).map((tok) => {
+      if (typeof tok === "string") return escHtml(tok);
+      if (!Array.isArray(tok) || !tok.length) return "";
+      const disp = String(tok[0]);
+      const key = String(tok.length > 1 ? tok[1] : tok[0]);
+      const target = refs[key];
+      if (!target) return `<span>${escHtml(disp)}</span>`;
+      const [bid, evIdx, rl, title] = target;
+      const tip = title ? `跳转到 ${title}` : `跳转到 ${key}`;
+      return `<button type="button" class="ev-prereq-link" data-prereq-bid="${escHtml(bid)}" data-prereq-ev="${escHtml(String(evIdx))}" data-prereq-rl="${escHtml(rl || "")}" title="${escHtml(tip)}">${escHtml(disp)}</button>`;
+    }).join("");
+  }
+
+  function jumpToPrereqRef(bid, evIdx, rl) {
+    if (!bid) return;
+    state.jumpCarryBgm = null;
+    const numEv = Number(evIdx);
+    if (state.bundleId === bid && state.bundleData && Array.isArray(state.bundleData.events)) {
+      let arrIdx = -1;
+      if (rl) arrIdx = state.bundleData.events.findIndex((e) => e.rl === rl);
+      if (arrIdx < 0 && Number.isFinite(numEv)) arrIdx = state.bundleData.events.findIndex((e) => e.idx === numEv);
+      if (arrIdx >= 0) {
+        selectEvent(arrIdx, { switchMobileToScript: true });
+        return;
+      }
+    }
+    selectBundle(bid, Number.isFinite(numEv) ? numEv : null, null, { switchMobileToScript: true });
+  }
+
+  (function bindPrereqLinkDelegation() {
+    const onPrereqClick = (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest(".ev-prereq-link") : null;
+      if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      jumpToPrereqRef(btn.dataset.prereqBid, btn.dataset.prereqEv, btn.dataset.prereqRl);
+    };
+    const barEl = document.getElementById("evPrereqBar");
+    if (barEl) barEl.addEventListener("click", onPrereqClick);
+    if (scriptScroll) scriptScroll.addEventListener("click", onPrereqClick);
+  })();
+
   function countDescendants(items) {
     let c = 0;
     for (const it of items) {
@@ -10108,6 +10267,39 @@
     const lbs = (ev.lbs || []).join(", ");
     evMetaEl.innerHTML = `来源: <span class="mono">${escHtml(ev.sf || "")}</span> (L${ev.ln || 0}) | 标签: <span class="mono">${escHtml(lbs)}</span>`;
 
+    const prereqEntry = getEventPrereqEntry(state.bundleId, ev);
+    const prereqBarEl = document.getElementById("evPrereqBar");
+    let prereqMobileTopHtml = "";
+    let prereqFooterHtml = "";
+    if (prereqEntry) {
+      const hasP = Array.isArray(prereqEntry.p) && prereqEntry.p.length > 0;
+      const hasV = Array.isArray(prereqEntry.v) && prereqEntry.v.length > 0;
+      if (hasP || hasV) {
+        let barHtml = "";
+        if (hasP) {
+          const pLines = prereqEntry.p.map((toks) => `<span class="ev-prereq-text">${renderPrereqTokensHtml(toks)}</span>`).join(" ");
+          barHtml += `<div class="ev-prereq-row"><span class="ev-prereq-badge">🔗 前置事件</span>${pLines}</div>`;
+          const fLines = prereqEntry.p.map((toks) => `<div class="ev-prereq-text">${renderPrereqTokensHtml(toks)}</div>`).join("");
+          prereqFooterHtml = `<div class="ev-prereq-footer"><div class="ev-prereq-footer-title">🧭 阅读指引 · 本事件为以下后续事件的前置</div>${fLines}</div>`;
+        }
+        if (hasV) {
+          const vLinks = prereqEntry.v.map((rk) => renderPrereqTokensHtml([[rk]])).join(" ");
+          barHtml += `<div class="ev-prereq-row is-prev"><span class="ev-prereq-badge">↩️ 需先完成</span><span class="ev-prereq-text">${vLinks}</span></div>`;
+        }
+        if (prereqBarEl) {
+          prereqBarEl.innerHTML = barHtml;
+          prereqBarEl.classList.remove("hidden");
+        }
+        prereqMobileTopHtml = `<div class="ev-prereq-bar ev-prereq-mobile-top">${barHtml}</div>`;
+      } else if (prereqBarEl) {
+        prereqBarEl.innerHTML = "";
+        prereqBarEl.classList.add("hidden");
+      }
+    } else if (prereqBarEl) {
+      prereqBarEl.innerHTML = "";
+      prereqBarEl.classList.add("hidden");
+    }
+
     const useBranchTree = state.showLogic && state.showBranches;
     let html = "";
     if (useBranchTree) {
@@ -10120,7 +10312,8 @@
       });
     }
 
-    scriptScroll.innerHTML = html || `<div style="color:var(--muted);padding:20px;">当前过滤条件下无内容显示。</div>`;
+    const bodyHtml = html || `<div style="color:var(--muted);padding:20px;">当前过滤条件下无内容显示。</div>`;
+    scriptScroll.innerHTML = prereqMobileTopHtml + bodyHtml + prereqFooterHtml;
     syncFloatingRightPaneLayout();
 
     scriptScroll.querySelectorAll(".node-row[data-ni]").forEach((row) => {
