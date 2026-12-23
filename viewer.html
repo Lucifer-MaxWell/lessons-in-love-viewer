@@ -7475,6 +7475,9 @@
     } catch (_) {}
 
     applyUserSettingsToDom();
+    if (typeof populateVersionSelect === "function") populateVersionSelect();
+    if (typeof applySidebarModeUi === "function") applySidebarModeUi();
+    if (typeof renderVersionGuideSidebar === "function") renderVersionGuideSidebar();
 
     const mrBgChk = document.getElementById("chkMrBg");
     const mrCover = document.getElementById("mrCoverBox");
