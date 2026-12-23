@@ -1,5 +1,5 @@
-const SW_VERSION = "lil-sw-v37";
-const SHELL_CACHE = "lil-shell-v34";
+const SW_VERSION = "lil-sw-v38";
+const SHELL_CACHE = "lil-shell-v35";
 const DATA_CACHE = "lil-data-v5";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
@@ -31,6 +31,12 @@ function isViewerDataRequest(url) {
 function isGuiAssetRequest(url) {
   if (url.origin !== self.location.origin) return false;
   return url.pathname.includes("/assets/gui/");
+}
+
+function isAppBundleAsset(url) {
+  if (url.origin !== self.location.origin) return false;
+  if (!url.pathname.includes("/assets/") || url.pathname.includes("/assets/gui/")) return false;
+  return url.pathname.endsWith(".js") || url.pathname.endsWith(".css");
 }
 
 function isExternalImageRequest(url) {
@@ -299,6 +305,11 @@ self.addEventListener("fetch", (event) => {
 
   if (isGuiAssetRequest(url)) {
     event.respondWith(handleCacheFirst(request, DATA_CACHE, 0));
+    return;
+  }
+
+  if (isAppBundleAsset(url)) {
+    event.respondWith(handleCacheFirstBg(request, SHELL_CACHE, event));
     return;
   }
 
