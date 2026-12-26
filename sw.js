@@ -1,5 +1,5 @@
-const SW_VERSION = "lil-sw-v43";
-const SHELL_CACHE = "lil-shell-v40";
+const SW_VERSION = "lil-sw-v44";
+const SHELL_CACHE = "lil-shell-v41";
 const DATA_CACHE = "lil-data-v6";
 const MEDIA_CACHE = "lil-media-v1";
 const MAX_MEDIA_ENTRIES = 600;
